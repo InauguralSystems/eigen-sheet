@@ -51,6 +51,10 @@ define stat(label, st) as:
 stat of ["A1:A4", $PKG_NAME.range_stats of [s, 0, 0, 0, 3]]
 stat of ["A1:B2", $PKG_NAME.range_stats of [s, 0, 0, 1, 1]]
 stat of ["B2:A1", $PKG_NAME.range_stats of [s, 1, 1, 0, 0]]
+$PKG_NAME.set_cell of [s, "J1", "1E308"]
+$PKG_NAME.set_cell of [s, "J2", "1E308"]
+$PKG_NAME.recalc of s
+stat of ["J1:J2", $PKG_NAME.range_stats of [s, 9, 0, 9, 1]]
 # copy A3 (=A1+A2) and paste to B3: relative refs shift to =B1+B2 = 31+4
 cp1 is $PKG_NAME.copy_block of [s, 0, 2, 0, 2]
 $PKG_NAME.paste_block of [s, cp1, 1, 2]
@@ -176,6 +180,7 @@ order=["A3", "B2", "A4", "B1", "C1"]
 A1:A4 sum=32 count=4
 A1:B2 sum=43 count=4
 B2:A1 sum=43 count=4
+J1:J2 sum=#NUM! count=2
 paste B3=35 raw==B1+B2
 E1=8 E2=3 E3=16 E4=16
 S1=hi World S2=HI! S3=5 S4=orl S5=53 S6=yes S7=#VALUE!

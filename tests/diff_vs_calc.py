@@ -251,6 +251,10 @@ CELLS = {
     "BN1": "=SUM(1>0,2)",
     "BN2": '=SUM("5",15,TRUE())',
     "BN3": "=AVERAGE(1>0,3)",
+    # Round scaling and REPT lengths beyond Excel's 32767-character cap.
+    "BN4": "=ROUND(1E308,2)",
+    "BN5": "=ROUND(1E305,5)",
+    "BN6": '=LEN(REPT("ab",16384))',
     # ---- issue #70: approximate lookups ignore blank range positions ----
     "BQ1": "1", "BQ2": "3", "BQ3": "5",  # BQ4 deliberately blank
     "BR1": "=VLOOKUP(6,BQ1:BQ4,1)",

@@ -620,8 +620,11 @@ define _round_dp(x, nd, mode) as:
     local ax is x
     if ax < 0:
         ax is 0 - ax
+    # At magnitudes where scaling would overflow, x has no representable
+    # fractional digits left to round. Calc returns the unchanged binary64
+    # value rather than turning a presentation operation into #NUM!.
     if factor > 1 and ax > 1.7976931348623157e308 / factor:
-        return {"round_error": 1}
+        return x
     local y is x * factor
     local ay is y
     if ay < 0:
@@ -2038,7 +2041,9 @@ define _eval_factor_raw(st) as:
                     return ""
                 local repeat_text is _to_text of targs[0]
                 local repeat_count is floor of (_to_num of [st, targs[1]])
-                if repeat_count < 0 or repeat_count > 32767 or repeat_count * (len of repeat_text) > 32767:
+                # 32767 is Excel's cell-text limit, not Calc's. EigenScript's
+                # own allocation limits remain the runaway-allocation guard.
+                if repeat_count < 0:
                     st.err is "#VALUE!"
                     return ""
                 return _rept of [repeat_text, repeat_count]
@@ -2293,7 +2298,19 @@ define _eval_factor_raw(st) as:
                 elif (_is_bool of aggregate_arg.v) == 1:
                     append of [vals, aggregate_arg.v.b]
                 elif (type of aggregate_arg.v) == "str" and (_is_number of aggregate_arg.v) == 1:
-                    append of [vals, num of aggregate_arg.v]
+                    # Normalize before reduction: `num` may choose int64 for
+                    # integer-looking text, which would make a spreadsheet
+                    # aggregate trap on integer overflow instead of using
+                    # binary64. Calc rejects text operands for PRODUCT; SUM's
+                    # existing direct-text coercion is retained where its
+                    # conversion is representable exactly enough for Calc.
+                    if fname == "PRODUCT":
+                        st.err is "#VALUE!"
+                    elif (len of aggregate_arg.v) > 15:
+                        st.err is "#VALUE!"
+                    else:
+                        local text_num is (num of aggregate_arg.v) + 0.0
+                        append of [vals, text_num]
                 elif fname != "COUNT" and fname != "COUNTA" and fname != "COUNTBLANK":
                     st.err is "#VALUE!"
             else:
@@ -2419,8 +2436,19 @@ define _eval_term(st) as:
     loop while (_peek of st) != null and (_peek of st).t == "op" and ((_peek of st).v == "*" or (_peek of st).v == "/"):
         local op is (_peek of st).v
         st.i is st.i + 1
+        # Parse the complete RHS even after a left error. For multiplicative
+        # operators Calc gives either operand's arithmetic error precedence
+        # over a type mismatch (both 1/0*"a" and "a"*(1/0) are #DIV/0!).
+        local left_err is st.err
+        st.err is ""
+        local raw_r is _eval_power of st
+        if st.err != "":
+            continue
+        if left_err != "":
+            st.err is left_err
+            continue
         v is _to_num of [st, v]
-        local r is _to_num of [st, _eval_power of st]
+        local r is _to_num of [st, raw_r]
         if st.err != "":
             continue
         if op == "*":
@@ -2902,7 +2930,9 @@ define range_stats(sheet, c0, r0, c1, r1) as:
     # Status-bar sums historically display integral totals without a decimal;
     # formula values remain binary64, but this presentation-only result does
     # not need to expose their storage representation.
-    if total == floor of total:
+    if total != total or total > 1.7976931348623157e308 or total < -1.7976931348623157e308:
+        total is "#NUM!"
+    elif total == floor of total:
         total is floor of total
     return {"sum": total, "count": count}
 
