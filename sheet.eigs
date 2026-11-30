@@ -592,11 +592,16 @@ define _replace_str(text, start1, count, new) as:
 
 # Repeat text n times.
 define _rept(text, n) as:
+    # Doubling, not one append per copy: a count in the millions stays fast.
     local out is ""
+    local piece is text
     local k is floor of n
     loop while k > 0:
-        out is out + text
-        k is k - 1
+        if k % 2 == 1:
+            out is out + piece
+        k is floor of (k / 2)
+        if k > 0:
+            piece is piece + piece
     return out
 
 # ---- numeric functions (scalar) ------------------------------------
@@ -2041,9 +2046,15 @@ define _eval_factor_raw(st) as:
                     return ""
                 local repeat_text is _to_text of targs[0]
                 local repeat_count is floor of (_to_num of [st, targs[1]])
-                # 32767 is Excel's cell-text limit, not Calc's. EigenScript's
-                # own allocation limits remain the runaway-allocation guard.
+                # Calc's rule (ScRept): a negative count is an error, and so is
+                # a result of 2^31-1 characters or more (string overflow).
+                # 32767 is Excel's cell-text limit, not Calc's.
                 if repeat_count < 0:
+                    st.err is "#VALUE!"
+                    return ""
+                if (len of repeat_text) == 0 or repeat_count == 0:
+                    return ""
+                if (repeat_count + 0.0) * (len of repeat_text) >= 2147483647.0:
                     st.err is "#VALUE!"
                     return ""
                 return _rept of [repeat_text, repeat_count]
