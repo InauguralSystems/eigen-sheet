@@ -617,6 +617,11 @@ define _round_dp(x, nd, mode) as:
     if nd > 308 or nd < -308:
         return {"round_error": 1}
     local factor is pow of [10, floor of nd]
+    local ax is x
+    if ax < 0:
+        ax is 0 - ax
+    if factor > 1 and ax > 1.7976931348623157e308 / factor:
+        return {"round_error": 1}
     local y is x * factor
     local ay is y
     if ay < 0:
@@ -2032,7 +2037,7 @@ define _eval_factor_raw(st) as:
                     st.err is "#ERROR"
                     return ""
                 local repeat_text is _to_text of targs[0]
-                local repeat_count is _to_num of [st, targs[1]]
+                local repeat_count is floor of (_to_num of [st, targs[1]])
                 if repeat_count < 0 or repeat_count > 32767 or repeat_count * (len of repeat_text) > 32767:
                     st.err is "#VALUE!"
                     return ""
@@ -2307,7 +2312,7 @@ define _eval_factor_raw(st) as:
                         if (_cell_is_num of [st.cells, ad]) == 1:
                             local cv is _cellval of [st, ad]
                             if (type of cv) == "num":
-                                append of [vals, cv]
+                                append of [vals, cv + 0.0]
                         ac is ac + 1
                     ar is ar + 1
         if fname == "SUM" or fname == "AVG" or fname == "AVERAGE" or fname == "MIN" or fname == "MAX" or fname == "PRODUCT":
@@ -2394,7 +2399,7 @@ define _eval_power(st) as:
         v is _to_num of [st, v]
         local r is _to_num of [st, _eval_factor of st]
         if st.err != "":
-            return v
+            continue
         local av is v
         if av < 0:
             av is 0 - av
@@ -2417,7 +2422,7 @@ define _eval_term(st) as:
         v is _to_num of [st, v]
         local r is _to_num of [st, _eval_power of st]
         if st.err != "":
-            return v
+            continue
         if op == "*":
             local av is v
             local ar is r
@@ -2454,10 +2459,23 @@ define _eval_expr(st) as:
     loop while (_peek of st) != null and (_peek of st).t == "op" and ((_peek of st).v == "+" or (_peek of st).v == "-"):
         local op is (_peek of st).v
         st.i is st.i + 1
+        # Parse the RHS with a clean error channel.  Its error happened later
+        # in evaluation order and therefore takes precedence; if it is clean,
+        # coercing this operator may itself replace an earlier LHS error (for
+        # example 1/0+"a" is #VALUE!, while "a"+1/0 is #DIV/0!).
+        local left_err is st.err
+        st.err is ""
+        local raw_r is _eval_term of st
+        local right_err is st.err
+        if right_err != "":
+            continue
+        st.err is ""
         v is _to_num of [st, v]
-        local r is _to_num of [st, _eval_term of st]
+        local r is _to_num of [st, raw_r]
+        if st.err == "" and left_err != "":
+            st.err is left_err
         if st.err != "":
-            return v
+            continue
         if op == "+":
             if (v > 0 and r > 0 and v > 1.7976931348623157e308 - r) or (v < 0 and r < 0 and v < -1.7976931348623157e308 - r):
                 st.err is "#NUM!"
@@ -2481,7 +2499,7 @@ define _eval_concat(st) as:
         st.i is st.i + 1
         local r is _eval_expr of st
         if st.err != "":
-            return v
+            continue
         v is (_to_text of v) + (_to_text of r)
     return v
 
@@ -2881,6 +2899,11 @@ define range_stats(sheet, c0, r0, c1, r1) as:
                         count is count + 1
             r is r + 1
         c is c + 1
+    # Status-bar sums historically display integral totals without a decimal;
+    # formula values remain binary64, but this presentation-only result does
+    # not need to expose their storage representation.
+    if total == floor of total:
+        total is floor of total
     return {"sum": total, "count": count}
 
 # A shallow copy of a cells dict (values are strings) — one undo snapshot.

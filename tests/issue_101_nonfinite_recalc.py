@@ -94,8 +94,22 @@ TARGETS = [
     ("=SUM(9223372036854775807,1)", "9.223372036854776e+18"),
     ("=PRODUCT(100000,100000,100000,100000)", "1e+20"),
     ("=STDEV(1E200,-1E200)", "#NUM!"),
+    ("=IFERROR(1/0+2+3,7)", "7"),
+    ("=IFERROR(1/0*2*3,7)", "7"),
+    ('=IFERROR("a"+1+1,7)', "7"),
+    ('=IF(ISERROR(1/0+1+1),"e","n")', "e"),
+    ("=IFERROR(1/0+1+1,7)+1", "8"),
+    ("=IFERROR(MOD(7,0)+1+1,9)", "9"),
+    ("=IFERROR(SQRT(-1)+1+1,9)", "9"),
+    ("=IFERROR(NA()/2/3,7)", "7"),
+    ("=IFERROR(ROUND(1E308,2),7)", "7"),
+    ("=PRODUCT(Z1:Z2)", "2.5e+19"),
+    ('=LEN(REPT("ab",16383.9))', "32766"),
+    ('=1/0+"a"', "#VALUE!"),
+    ('="a"+1/0', "#DIV/0!"),
 ]
 lines.append('sheet.set_cell of [s,"Z1","5000000000"]')
+lines.append('sheet.set_cell of [s,"Z2","5000000000"]')
 for ti, (tf, _) in enumerate(TARGETS):
     lines.append("sheet.set_cell of [s,%s,%s]" % (q("D%d" % (ti+1)), q(tf)))
 # Move recalc and all output to the end, after target cells.
