@@ -28,12 +28,80 @@ The status-bar rows (position `status`) have no Calc column (`-`): Calc has
 no status bar. Each runs in its own process, because a crash there must not
 stop the other rows; a crash is recorded as `CRASH`.
 """
-import csv, glob, os, shutil, subprocess, sys, tempfile
+import csv, glob, os, re, shutil, subprocess, sys, tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TABLE = os.path.join(REPO, "tests", "behaviour_table.tsv")
 CHANGES = os.path.join(REPO, "tests", "behaviour_changes.tsv")
 SOFFICE = next((b for b in ("libreoffice", "soffice", "localc") if shutil.which(b)), None)
+
+# Exceptions to Calc equality must name one of these bounds verbatim. `value`
+# is the frozen-table value which makes the exception applicable; `reason`
+# records why matching Calc is deliberately not required.
+BOUNDS = [
+    {"name": "REPT_ALLOCATION_LIMIT", "value": "1000000",
+     "reason": "REPT refuses results above one million characters to bound allocation"},
+    {"name": "MAIN_HANG_ANSWERS", "value": "HANG",
+     "reason": "a formula which hung on main now returns an answer"},
+    {"name": "MAIN_CRASH_ANSWERS", "value": "CRASH",
+     "reason": "a formula which crashed on main now returns an answer"},
+]
+
+
+def normalize_calc_number(value):
+    """Spell Calc CSV numbers as eigen-sheet displays them.
+
+    The stated cases are: lowercase the exponent marker, retain an explicit
+    exponent sign, and remove leading zeroes from the exponent. Non-numbers
+    (including formatted numbers containing currency, commas or percent) are
+    unchanged.
+    """
+    match = re.fullmatch(r"([+-]?(?:\d+(?:\.\d*)?|\.\d+))[Ee]([+-]?)(\d+)", value)
+    if not match:
+        return value
+    mantissa, sign, exponent = match.groups()
+    exponent = exponent.lstrip("0") or "0"
+    return "%se%s%s" % (mantissa, sign, exponent)
+
+
+def is_error(value):
+    return value.startswith("#") or value.startswith("Err:")
+
+
+def ledger_accepts(change, row):
+    new, calc = change["new"], row["calc"]
+    if new == normalize_calc_number(calc):
+        return True
+    if is_error(new) and is_error(calc):
+        return True
+    for bound in BOUNDS:
+        if bound["name"] in change["reason"]:
+            if bound["name"] == "REPT_ALLOCATION_LIMIT":
+                return "REPT(" in row.get("formula", "")
+            return row["main"] == bound["value"]
+    return False
+
+
+def ledger_plants():
+    """Three deliberately bad ledger rows, plus a clean control for each."""
+    controls_and_plants = [
+        ({"new": "1e+308", "reason": "Calc value"},
+         {"new": "1e+309", "reason": "one character off"},
+         {"id": "plant-number", "main": "old", "calc": "1E+308"}),
+        ({"new": "42", "reason": "Calc value"},
+         {"new": "#VALUE!", "reason": "error against number"},
+         {"id": "plant-error", "main": "old", "calc": "42"}),
+        ({"new": "answer", "reason": "MAIN_CRASH_ANSWERS"},
+         {"new": "answer", "reason": "UNKNOWN_BOUND"},
+         {"id": "plant-bound", "main": "CRASH", "calc": "-"}),
+    ]
+    for control, plant, row in controls_and_plants:
+        if not ledger_accepts(control, row):
+            raise AssertionError("ledger plant clean control failed: " + row["id"])
+        if ledger_accepts(plant, row):
+            raise AssertionError("ledger plant was not red: " + row["id"])
+        print("PLANT-RED LEDGER-WRONG id=%s new=%s calc=%s" %
+              (row["id"], plant["new"], row["calc"]))
 
 # Input cells, one per value kind. `literal` is the same value written inside
 # a formula; None means the kind has no literal form.
@@ -362,12 +430,21 @@ def load(path):
 
 
 def check():
+    ledger_plants()
     eigs = os.environ.get("EIGENSCRIPT", "eigenscript")
     _h, table = load(TABLE)
     changes = {}
     if os.path.exists(CHANGES):
         _h2, ch = load(CHANGES)
         changes = {c["id"]: c for c in ch}
+    table_by_id = {t["id"]: t for t in table}
+    ledger_bad = 0
+    for cid, change in changes.items():
+        row = table_by_id.get(cid)
+        if row is not None and not ledger_accepts(change, row):
+            ledger_bad += 1
+            print("LEDGER-WRONG id=%s new=%s calc=%s" %
+                  (cid, change["new"], row["calc"]))
     tr = rows()
     nform = sum(1 for t in table if t["position"] != "status")
     if nform != len(tr) or len(table) != len(tr) + len(STATUS_SELECTIONS) or not tr:
@@ -378,7 +455,7 @@ def check():
             sys.exit("behaviour_table: row %s is %s, the generator makes %s" % (t["id"], t["formula"], f))
     got, status = eigen_values(os.path.join(REPO, "sheet.eigs"), eigs, tr)
     now = [esc(g) for g in got] + [esc(s[3]) for s in status]
-    bad = changed_ok = 0
+    bad, changed_ok = ledger_bad, 0
     for t, v in zip(table, now):
         c = changes.get(t["id"])
         want = c["new"] if c else t["main"]
