@@ -201,8 +201,14 @@ def population(rows):
     return out
 
 
-def calc_answers(cells):
-    """Calc's displayed text for each (key, code, value)."""
+def calc_answers(cells, group=lambda code: code):
+    """Calc's displayed text for each (key, code, value).
+
+    Cells are recorded in one fresh document per `group(code)`; the default
+    gives every distinct code a document of its own.  In one document Calc
+    can answer a code with the format of an earlier code that differs only
+    in letter case (`[$EUR]0.00E+0` then `[$eur]0.00E+0` both show `EUR...`),
+    so codes that compare equal case-insensitively must never share one."""
     import uno
     from com.sun.star.beans import PropertyValue
     from com.sun.star.lang import Locale
@@ -221,6 +227,10 @@ def calc_answers(cells):
                              "--accept=pipe,name=%s;urp;" % pipe],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             env=env, start_new_session=True)
+    groups = {}
+    for i, (_k, code, _v) in enumerate(cells):
+        groups.setdefault(group(code), []).append(i)
+    answers = [None] * len(cells)
     try:
         lctx = uno.getComponentContext()
         res = lctx.ServiceManager.createInstanceWithContext("com.sun.star.bridge.UnoUrlResolver", lctx)
@@ -233,40 +243,48 @@ def calc_answers(cells):
                 time.sleep(0.5)
         assert ctx is not None, "LibreOffice did not answer on its pipe"
         desk = ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", ctx)
-        doc = desk.loadComponentFromURL("private:factory/scalc", "_blank", 0, (prop("Hidden", True),))
-        nf = doc.NumberFormats
         loc = Locale("en", "US", "")
-        sh = doc.Sheets.getByIndex(0)
-        keys = {}
-        for code in sorted({c for _k, c, _v in cells}):
-            try:
-                k = nf.queryKey(code, loc, False)
-                keys[code] = k if k != -1 else nf.addNew(code, loc)
-            except Exception as e:
-                if "MalformedNumberFormat" not in type(e).__name__ + repr(e):
-                    raise
-                keys[code] = None
-        shown = []
-        for r, (_k, code, value) in enumerate(cells):
-            cell = sh.getCellByPosition(0, r)
-            if keys[code] is None:
-                shown.append(None)
-                continue
-            if value.startswith('"'):
-                cell.setString(json.loads(value))
-            else:
-                cell.setValue(float(value))
-            cell.NumberFormat = keys[code]
-            shown.append(cell.getString())
-        out = os.path.join(tmp, "shown.csv")
-        doc.storeToURL("file://" + out, (prop("FilterName", SHOWN_FILTER),
-                                          prop("FilterOptions", SHOWN_OPTIONS)))
-        doc.close(True)
+        for g, idx in enumerate(groups.values()):
+            doc = desk.loadComponentFromURL("private:factory/scalc", "_blank", 0, (prop("Hidden", True),))
+            nf = doc.NumberFormats
+            sh = doc.Sheets.getByIndex(0)
+            keys = {}
+            for code in dict.fromkeys(cells[i][1] for i in idx):
+                try:
+                    k = nf.queryKey(code, loc, False)
+                    keys[code] = k if k != -1 else nf.addNew(code, loc)
+                except Exception as e:
+                    if "MalformedNumberFormat" not in type(e).__name__ + repr(e):
+                        raise
+                    keys[code] = None
+            shown = []
+            for r, i in enumerate(idx):
+                _k, code, value = cells[i]
+                cell = sh.getCellByPosition(0, r)
+                if keys[code] is None:
+                    shown.append(None)
+                    continue
+                if value.startswith('"'):
+                    cell.setString(json.loads(value))
+                else:
+                    cell.setValue(float(value))
+                cell.NumberFormat = keys[code]
+                shown.append(cell.getString())
+            out = os.path.join(tmp, "shown%d.csv" % g)
+            doc.storeToURL("file://" + out, (prop("FilterName", SHOWN_FILTER),
+                                              prop("FilterOptions", SHOWN_OPTIONS)))
+            doc.close(True)
+            grid = list(csv.reader(open(out, newline="", encoding="utf-8")))
+            for r, (i, s) in enumerate(zip(idx, shown)):
+                if s is None:
+                    continue
+                got = grid[r][0] if r < len(grid) and grid[r] else ""
+                assert got == s, "%r: CSV %r but the cell shows %r" % (cells[i][1], got, s)
+                answers[i] = got
         try:
             desk.terminate()
         except Exception:
             pass
-        grid = list(csv.reader(open(out, newline="", encoding="utf-8")))
     finally:
         try:
             proc.wait(timeout=60)
@@ -274,14 +292,6 @@ def calc_answers(cells):
             os.killpg(proc.pid, 9)
             proc.wait()
         shutil.rmtree(tmp, ignore_errors=True)
-    answers = []
-    for r, s in enumerate(shown):
-        if s is None:
-            answers.append(None)
-            continue
-        got = grid[r][0] if r < len(grid) and grid[r] else ""
-        assert got == s, "row %d %r: CSV %r but the cell shows %r" % (r, cells[r][1], got, s)
-        answers.append(got)
     return answers
 
 
