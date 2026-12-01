@@ -3159,40 +3159,100 @@ define _fmt_number(value, code) as:
         selected is substr of [selected, 5, (len of selected) - 5]
     code is selected
 
-    # Scientific formats are not fixed-point formats with a literal E suffix.
-    # Follow Calc's mantissa precision and explicit exponent sign.
-    if (_contains of [code, "E"]) == 1:
+    # Scientific formats interpret the mantissa and exponent placeholders.
+    local epos is 0 - 1
+    for ei in range of (len of code):
+        if (char_at of [code, ei]) == "E":
+            epos is ei
+    if epos >= 0:
         local av is value
         local sign is ""
         if av < 0:
             sign is "-"
             av is 0 - av
-        if av == 0:
-            return sign + "0.00E+00"
-        local rawparts is split of [str of av, "e"]
+
+        local dotpos is 0 - 1
+        local integer_places is 0
+        local decimals is 0
+        for si in range of epos:
+            local sc is char_at of [code, si]
+            if sc == ".":
+                dotpos is si
+            elif sc == "0" or sc == "#":
+                if dotpos < 0:
+                    integer_places is integer_places + 1
+                else:
+                    decimals is decimals + 1
+        if integer_places < 1:
+            integer_places is 1
+
+        local exponent_digits is 0
+        local exponent_plus is 0
+        local xi is epos + 1
+        loop while xi < (len of code):
+            local xc is char_at of [code, xi]
+            if xc == "0":
+                exponent_digits is exponent_digits + 1
+            elif xc == "+":
+                exponent_plus is 1
+            xi is xi + 1
+        if exponent_digits < 1:
+            exponent_digits is 1
+
         local exponent is 0
         local mantissa is av
-        if (len of rawparts) == 2:
-            exponent is num of rawparts[1]
-            mantissa is num of rawparts[0]
-        else:
-            loop while mantissa >= 10:
-                mantissa is mantissa / 10
-                exponent is exponent + 1
-            loop while mantissa < 1:
-                mantissa is mantissa * 10
-                exponent is exponent - 1
-        local rounded is floor of (mantissa * 100 + 0.5) / 100
+        if av != 0:
+            local rawparts is split of [str of av, "e"]
+            if (len of rawparts) == 2:
+                exponent is num of rawparts[1]
+                mantissa is num of rawparts[0]
+            else:
+                loop while mantissa >= 10:
+                    mantissa is mantissa / 10
+                    exponent is exponent + 1
+                loop while mantissa < 1:
+                    mantissa is mantissa * 10
+                    exponent is exponent - 1
+            # Multiple integer placeholders request engineering-style groups.
+            if integer_places > 1:
+                local shift is exponent % integer_places
+                if shift < 0:
+                    shift is shift + integer_places
+                mantissa is mantissa * (pow of [10, shift])
+                exponent is exponent - shift
+
+        local factor is pow of [10, decimals]
+        local rounded is floor of (mantissa * factor + 0.5) / factor
+        local limit is pow of [10, integer_places]
+        if rounded >= limit:
+            rounded is rounded / limit
+            exponent is exponent + integer_places
+        # A negative input which rounds to zero is displayed as positive zero.
+        if rounded == 0:
+            sign is ""
+
         local mtext is _number_text of rounded
-        if (_contains of [mtext, "."]) == 0:
-            mtext is mtext + ".00"
-        elif (len of (split of [mtext, "."])[1]) == 1:
-            mtext is mtext + "0"
-        local esign is "+"
+        if decimals > 0:
+            if (_contains of [mtext, "."]) == 0:
+                mtext is mtext + "."
+            local mparts is split of [mtext, "."]
+            local have is 0
+            if (len of mparts) == 2:
+                have is len of mparts[1]
+            loop while have < decimals:
+                mtext is mtext + "0"
+                have is have + 1
+
+        local esign is ""
         if exponent < 0:
             esign is "-"
             exponent is 0 - exponent
-        return sign + mtext + "e" + esign + (str of exponent)
+        elif exponent_plus == 1:
+            esign is "+"
+        local etext is _number_text of exponent
+        loop while (len of etext) < exponent_digits:
+            etext is "0" + etext
+        return sign + mtext + "e" + esign + etext
     local n is len of code
     local ns is 0 - 1
     local ne is 0 - 1
@@ -3261,7 +3321,7 @@ define _fmt_number(value, code) as:
         loop while (len of fs) < decimals:
             fs is "0" + fs
         body is body + "." + fs
-    if neg == 1:
+    if neg == 1 and scaled != 0:
         if (len of prefix) > 0 and (char_at of [prefix, 0]) == "-":
             return prefix + body + suffix
         return "-" + prefix + body + suffix
@@ -3323,30 +3383,6 @@ define _apply_text_format(value, code) as:
         return "#FMT"
     return _apply_format of [value, code]
 
-# Calc exports a cell's numeric value in General form.  Percentage cells are
-# the exception: their scaling and percent suffix remain part of that value.
-define _display_formatted_cell(value, code) as:
-    if (_contains of [code, "%"]) == 1 and value <= 1.7976931348623157e306 and value >= -1.7976931348623157e306:
-        local scaled is value * 100
-        local spelling is _number_text of scaled
-        local ep is split of [spelling, "e"]
-        if (len of ep) == 2 and (num of ep[1]) < 0:
-            local negative is ""
-            local digits is ep[0]
-            if (len of digits) > 0 and (char_at of [digits, 0]) == "-":
-                negative is "-"
-                digits is substr of [digits, 1, (len of digits) - 1]
-            local compact is ""
-            for i in range of (len of digits):
-                if (char_at of [digits, i]) != ".":
-                    compact is compact + (char_at of [digits, i])
-            spelling is negative + "0."
-            for z in range of ((0 - (num of ep[1])) - 1):
-                spelling is spelling + "0"
-            spelling is spelling + compact
-        return spelling + "%"
-    return _number_text of value
-
 # Display string for a cell: error token, number, text literal, or "".
 define display(sheet, addr) as:
     local a is _upper of addr
@@ -3364,12 +3400,12 @@ define display(sheet, addr) as:
                 return "TRUE"
             return "FALSE"
         if (has_key of [sheet.formats, a]):
-            return _display_formatted_cell of [v, sheet.formats[a]]
+            return _apply_format of [v, sheet.formats[a]]
         return _fmt of v
     if (_is_number of raw) == 1:
         local nv is num of raw
         if (has_key of [sheet.formats, a]):
-            return _display_formatted_cell of [nv, sheet.formats[a]]
+            return _apply_format of [nv, sheet.formats[a]]
         return _fmt of nv
     return raw
 

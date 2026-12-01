@@ -220,11 +220,17 @@ FORMAT_VALUES = [
     ("neg_huge", "-1E308", -1e308),
     ("tiny", "0.000000000000001", 1e-15),
     ("ordinary", "1234.5", 1234.5),
+    ("very_small", "0.000000000000001", 1e-15),
+    ("carry", "9.999", 9.999),
+    ("negative_zero", "-0.004", -0.004),
 ]
 FORMAT_CODES = [
     ("fixed", "0.00"),
     ("percent", "0.00%"),
     ("scientific", "0.00E+00"),
+    ("scientific_3dp", "0.000E+00"),
+    ("scientific_3exp", "0.0E+000"),
+    ("scientific_hash", "##0.0E+0"),
     ("thousands", "#,##0.00"),
     ("currency", "$#,##0.00"),
     ("negative_section", "0.00;[RED]-0.00"),
@@ -479,11 +485,17 @@ def freeze(main_src, eigs):
 def freeze_formats(main_src, eigs):
     if SOFFICE is None: sys.exit("behaviour_table: no LibreOffice")
     head, prior = load(TABLE)
-    if any(r["position"] in ("text-format", "cell-format") for r in prior):
-        sys.exit("behaviour_table: formatter rows are already frozen")
-    fr = format_rows()
-    main = format_eigen_values(main_src, eigs)
-    calc = calc_values(fr)
+    fr_all = format_rows()
+    existing = {(r["formula"], r["kind"], r["position"]) for r in prior
+                if r["position"] in ("text-format", "cell-format")}
+    indices = [i for i, row in enumerate(fr_all) if row not in existing]
+    if not indices:
+        sys.exit("behaviour_table: no new formatter rows to freeze")
+    main_all = format_eigen_values(main_src, eigs)
+    calc_all = calc_values(fr_all)
+    fr = [fr_all[i] for i in indices]
+    main = [main_all[i] for i in indices]
+    calc = [calc_all[i] for i in indices]
     formulas = [r for r in prior if r["position"] != "status"]
     status = [r for r in prior if r["position"] == "status"]
     with open(TABLE, "w") as fh:

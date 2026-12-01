@@ -119,8 +119,8 @@ $PKG_NAME.set_cell of [s, "P2", "=P1+1"]
 $PKG_NAME.set_cell of [s, "P3", "=SUM(P1:P2)"]
 $PKG_NAME.recalc of s
 print of ("prop P2=" + ($PKG_NAME.display of [s, "P2"]) + " P3=" + ($PKG_NAME.display of [s, "P3"]))
-# Per-cell formats preserve Calc's General display spelling (and percent
-# scaling); TEXT applies an explicit fixed/grouped rendering.
+# per-cell number formats: set_format changes DISPLAY (not the stored value).
+# Q1 a literal, Q2 a formula result; the format logic itself is Calc-checked
 # via TEXT() in the string oracle.
 $PKG_NAME.set_cell of [s, "Q1", "1234.5"]
 $PKG_NAME.set_format of [s, "Q1", "#,##0.00"]
@@ -190,7 +190,7 @@ cleared A3=5 A2=[]
 abs O11=44 raw==$A$1+$A3+B$1
 xlookup=200,-1 selfrc=7,11
 prop P2=#DIV/0! P3=#DIV/0!
-fmt Q1=1234.5 Q2=12.5% val=1234.5
+fmt Q1=1,234.50 Q2=12.50% val=1234.5
 udf R1=11 R2=98
 roundtrip==IF(A1&"x"="5x",SUM(A1:A3)+1,MIN(A1:A2)*2)
 errs=#NAME?,#DIV/0!,100000,#ERROR gapavg=15
