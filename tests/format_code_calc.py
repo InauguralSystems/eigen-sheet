@@ -180,7 +180,7 @@ def population(rows):
             codes = generated(r["key"])
         else:
             codes = r["examples"]
-        for c in codes:
+        for c in dict.fromkeys(codes):   # a control code may be listed more than once
             for v in VALUE_SETS[r["values"]]:
                 out.append((r["key"], c, v))
     return out

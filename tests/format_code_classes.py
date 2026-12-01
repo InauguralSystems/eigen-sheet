@@ -9,6 +9,10 @@ the document:
   keywords  the NfKeywordIndex enum of nfkeytab.hxx
   chars     every `case '<c>':` group of every switch in zforscan.cxx,
             with its `default:` arm, keyed by function, switch and ordinal
+  brackets  the BracketFormatSymbolType enum of zformat.cxx
+  operators the NUMBERFORMAT_OP_* values zformat.cxx's bracket parser
+            assigns to eSymbolType
+  sections  the bound of zformat.cxx's subformat loop
 
 Each type and keyword must be named (in backticks) in exactly one class row;
 the document's transcribed type list must equal the enum; each character
@@ -154,6 +158,28 @@ def char_groups(text):
     return groups
 
 
+def sections(code):
+    """The number of top-level sections: `;` outside quotes, brackets and
+    after a backslash."""
+    n, quote, depth, i = 1, False, 0, 0
+    while i < len(code):
+        c = code[i]
+        if quote:
+            quote = c != '"'
+        elif c == '"':
+            quote = True
+        elif c == "\\":
+            i += 1
+        elif c == "[":
+            depth += 1
+        elif c == "]":
+            depth -= 1
+        elif c == ";" and depth == 0:
+            n += 1
+        i += 1
+    return n
+
+
 def report(name, examined, derived):
     ok = examined == derived > 0
     print("%s: examined=%d derived=%d%s" % (name, examined, derived, "" if ok else "  <-- MISMATCH"))
@@ -171,7 +197,7 @@ def main():
             if got != m.group(1):
                 fail("%s sha256 %s, SOURCE says %s" % (m.group(2), got, m.group(1)))
             pinned += 1
-    report("vendored files", pinned, 3)
+    report("vendored files", pinned, 4)
 
     text = open(fcc.DOC, encoding="utf-8").read()
     rows = fcc.class_rows(text)
@@ -189,7 +215,13 @@ def main():
     if sorted(listed) != sorted(types):
         fail("the document's type list differs from nfsymbol.hxx: missing %s, extra %s"
              % (sorted(set(types) - set(listed)), sorted(set(listed) - set(types))))
-    for name, members in (("NfSymbolType", types), ("NfKeywordIndex", keywords)):
+    zformat = read("zformat.cxx")
+    brackets = enum_members(zformat, "BracketFormatSymbolType")
+    operators = sorted(set(re.findall(r"\beSymbolType\s*=\s*(NUMBERFORMAT_OP_\w+)\s*;",
+                                      strip_comments(zformat))))
+    for name, members in (("NfSymbolType", types), ("NfKeywordIndex", keywords),
+                          ("BracketFormatSymbolType", brackets),
+                          ("zformat.cxx condition operators", operators)):
         examined = 0
         for tok in members:
             owners = [r["key"] for r in rows if tok in fcc.spans(r["tokens"])]
@@ -198,6 +230,30 @@ def main():
             else:
                 fail("%s %s has %d class rows %s (expected one)" % (name, tok, len(owners), owners))
         report(name, examined, len(members))
+
+    # sections: the subformat loop's bound is the SUPPORT row's, and a code
+    # with one more section sits in a REFUSE row
+    loops = re.findall(r"for\s*\(\s*nIndex\s*=\s*0\s*;\s*nIndex\s*<\s*(\d+)\s*&&\s*!bCancel",
+                       strip_comments(zformat))
+    examined = 0
+    if len(loops) != 1:
+        fail("zformat.cxx has %d subformat loops (expected one)" % len(loops))
+    else:
+        n = int(loops[0])
+        sec = [r for r in rows if r["key"] == "sections"]
+        support_max = max(sections(c) for r in rows if r["verdict"] == "SUPPORT"
+                          for c in fcc.generated(r["key"]))
+        refused_over = [c for r in rows if r["verdict"] == "REFUSE" for c in r["examples"]
+                        if sections(c) > n]
+        if not sec or not re.search(r"\bUp to %d sections\b" % n, sec[0]["meaning"]):
+            fail("the sections row does not say 'Up to %d sections'" % n)
+        elif support_max != n:
+            fail("SUPPORT codes reach %d sections; zformat.cxx allows %d" % (support_max, n))
+        elif not refused_over:
+            fail("no REFUSE code has more than %d sections" % n)
+        else:
+            examined = 1
+    report("zformat.cxx section bound", examined, 1)
 
     # character groups: the table equals the derived set, both ways
     derived = char_groups(read("zforscan.cxx"))
