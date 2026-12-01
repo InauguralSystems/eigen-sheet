@@ -313,6 +313,29 @@ define _cell_is_num(cells, addr) as:
         return 1
     return 0
 
+# Calc's MIN and MAX read their arguments from the interpreter's stack, the
+# last argument first and a range's cells in order, and keep the first value
+# met among equal ones (ScMin/ScMax: `if (nMin > nVal)`), so MIN(-0,0) is 0
+# and MIN(0,-0) is -0. `starts` holds the index in vals where each argument's
+# values begin.
+define _extreme(fname, vals, starts) as:
+    local best is 0
+    local have is 0
+    local g is (len of starts) - 1
+    loop while g >= 0:
+        local hi is len of vals
+        if g + 1 < (len of starts):
+            hi is starts[g + 1]
+        local j is starts[g]
+        loop while j < hi:
+            local v is vals[j]
+            if have == 0 or (fname == "MIN" and v < best) or (fname == "MAX" and v > best):
+                best is v
+                have is 1
+            j is j + 1
+        g is g - 1
+    return best
+
 # Reduce a list of range values by function name.
 define _aggregate(fname, vals) as:
     local n is len of vals
@@ -2204,8 +2227,13 @@ define _eval_factor_raw(st) as:
                 if d == 0:
                     st.err is "#DIV/0!"
                     return 0
-                # result takes the sign of the divisor, like a spreadsheet
-                return x - d * (floor of (x / d))
+                # result takes the sign of the divisor, like a spreadsheet;
+                # Calc's ScMod (approxSub of the floored product) never
+                # gives a negative zero: MOD(-0,3) is 0.
+                local mod_r is x - d * (floor of (x / d))
+                if mod_r == 0:
+                    return abs of mod_r
+                return mod_r
             if fname == "POWER":
                 if nn < 2:
                     st.err is "#ERROR"
@@ -2326,8 +2354,10 @@ define _eval_factor_raw(st) as:
         local aggregate_args is _parse_args2 of st
         if (len of aggregate_args) == 0 and st.err == "":
             st.err is "#ERROR"
+        local starts is []           # where each argument's values begin
         for ai in range of (len of aggregate_args):
             local aggregate_arg is aggregate_args[ai]
+            append of [starts, len of vals]
             if aggregate_arg.r == 0:
                 n_nonempty is n_nonempty + 1
                 # Calc coerces direct booleans and numeric text, but does not
@@ -2366,6 +2396,8 @@ define _eval_factor_raw(st) as:
                                 append of [vals, cv + 0.0]
                         ac is ac + 1
                     ar is ar + 1
+        if (fname == "MIN" or fname == "MAX") and (len of vals) > 0:
+            return _extreme of [fname, vals, starts]
         if fname == "SUM" or fname == "AVG" or fname == "AVERAGE" or fname == "MIN" or fname == "MAX" or fname == "PRODUCT":
             return _aggregate of [fname, vals]
         # statistical reducers. COUNT counts numbers; COUNTA counts non-empty
