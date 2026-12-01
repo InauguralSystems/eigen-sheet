@@ -8,8 +8,7 @@ below (the document lists a few of them and the count); REFUSE and OUT OF
 SCOPE rows list their codes in the document.  Every code is crossed with
 the row's values:
 
-  num   1234.5, -1234.5, 0
-  date  num + 45000.75 (2023-03-15 18:00)
+  num   1234.5, -1234.5, 0, 45000.75 (the serial of 2023-03-15 18:00)
   +text the text cell "each" as well
 
 One headless LibreOffice session (a fresh profile under /tmp/es103-bar or
@@ -37,11 +36,10 @@ DOC = os.path.join(ROOT, "docs", "format-code-syntax.md")
 TSV = os.path.join(ROOT, "tests", "format_code_calc.tsv")
 VERDICTS = ("SUPPORT", "REFUSE", "OUT OF SCOPE")
 VALUE_SETS = {
-    "num": ["1234.5", "-1234.5", "0"],
-    "date": ["1234.5", "-1234.5", "0", "45000.75"],
-    "num+text": ["1234.5", "-1234.5", "0", '"each"'],
-    "date+text": ["1234.5", "-1234.5", "0", "45000.75", '"each"'],
+    "num": ["1234.5", "-1234.5", "0", "45000.75"],
+    "num+text": ["1234.5", "-1234.5", "0", "45000.75", '"each"'],
 }
+LIBREOFFICE = "LibreOffice 24.2.7.2"   # the version the table was recorded with
 SHOWN_FILTER = "Text - txt - csv (StarCalc)"
 SHOWN_OPTIONS = "44,34,76,1,,0,false,true,true"
 
@@ -89,7 +87,7 @@ def _exponent():
 def _literal():
     out = []
     for affix in ('"items"', '"each"', '"e"', '"E"', '"Each"', '"EACH"', '" e"',
-                  "\\E", "\\e", "\\x", "\\0", "$", "+", "(", ")", "\\-", "\\ "):
+                  "\\E", "\\e", "\\x", "\\0", "$", "+", "-", "(", ")", "\\-", "\\ "):
         out.append(affix + "0")
         out.append("0" + affix)
     out += ['(0)', '"$"0.00', '0" each e"', '"a;b"0']
@@ -97,9 +95,10 @@ def _literal():
 
 
 def _sections():
-    return ["0;-0", "0;(0)", "0;-0;\"zero\"", "0;-0;\"zero\";@", "0;-0;0;@",
-            "0;", "0;;", "0;;;", ";;", ";;;", "0;@", "0;-0;@", "0;;\"z\"",
-            ";-0", "0.0;-0.00;\"z\";\"t\"@", "0;\"neg\"", "\"p\";\"n\";\"z\";\"t\""]
+    # Text sections with `@` are the `text` row's (REFUSE).
+    return ["0;-0", "0;(0)", "0;-0;\"zero\"", "0;-0;\"zero\";\"t\"", "0;-0;0;\"t\"",
+            "0;", "0;;", "0;;;", ";;", ";;;", "0;;\"z\"", ";-0", "0.0;-0.00;\"z\"",
+            "0;\"neg\"", "\"p\";\"n\";\"z\";\"t\""]
 
 
 def _colour():
@@ -279,7 +278,18 @@ def render(cells, answers):
     return "\n".join(lines) + "\n"
 
 
+def version():
+    soffice = next(b for b in ("soffice", "libreoffice") if shutil.which(b))
+    out = subprocess.run([soffice, "--version"], capture_output=True, text=True, timeout=120).stdout
+    return out.strip()
+
+
 def main():
+    v = version()
+    print("format_code_calc: %s" % v)
+    if not v.startswith(LIBREOFFICE + " "):
+        print("format_code_calc: the table was recorded with %s; refusing to compare or rewrite" % LIBREOFFICE)
+        sys.exit(1)
     rows = class_rows(open(DOC, encoding="utf-8").read())
     cells = population(rows)
     assert cells, "empty population"
