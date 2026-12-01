@@ -27,6 +27,7 @@ LibreOffice is missing (CI treats that as a failure).
 import csv, glob, os, random, shutil, subprocess, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True  # importing the table tool must not leave tests/__pycache__
 from behaviour_table import FORMAT_CODES, lua_quote, run_capped  # noqa: E402
 
 EIGS = os.environ.get("EIGENSCRIPT", "eigenscript")
