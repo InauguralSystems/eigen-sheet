@@ -3364,8 +3364,8 @@ define _calc_round(x, decimals) as:
 
 # ---- number-format codes, read as LibreOffice's scanner reads them --------
 # A code is split into symbols the way zforscan.cxx's Next_Symbol does
-# (758-1013), each section is typed the way FinalScan's number and date
-# branches type it (1811-2470), and a value is written by walking those
+# (758-1014), each section is typed the way FinalScan's number and date
+# branches type it (1811-2469 and 2470), and a value is written by walking those
 # symbols backwards, as zformat.cxx's ImpGetNumberOutput (4351),
 # ImpDecimalFill (4468), ImpNumberFillWithThousands (4589), ImpDigitFill
 # (4750), ImpNumberFill (4777) and ImpGetScientificOutput (2664) do. Nothing
@@ -3418,8 +3418,8 @@ define _fc_date_keyword(code, i) as:
     return up
 
 # Split a code into sections of symbols (Next_Symbol, zforscan.cxx 758):
-#   str    text shown as written: "quoted", \x, and the bare $ + ( ) (785-830);
-#   del    one of # 0 ? . , % - space / (791-806), typed per section below;
+#   str    text shown as written: "quoted", \x, and the bare $ + ( ) (823-840);
+#   del    one of # 0 ? . , % - space / (795-811), typed per section below;
 #   exp    E or e with its sign: an exponent only when the next character
 #          is + - 0 or # (895-916); any other E is a keyword this code refuses;
 #   date   a date keyword;
@@ -3498,7 +3498,7 @@ define _fc_is_del(sym, chars) as:
     return 0
 
 # A section with no placeholder and no date field: literal text only
-# (FinalScan's TEXT/DEFINED branch, 1784-1806). A - or space is text here.
+# (FinalScan's TEXT/DEFINED branch, 1787-1809). A - or space is text here.
 define _fc_text_section(syms, start) as:
     local toks is []
     for i in range of (len of syms):
@@ -3529,10 +3529,10 @@ define _fc_date_section(syms, start) as:
     return {"kind": "date", "toks": toks}
 
 # A number section, typed as FinalScan's NUMBER branch types it
-# (zforscan.cxx 1811-2468): digit runs (1965-1990), the first decimal
-# separator (2220-2240), a comma between placeholders groups (2058-2069)
-# and commas right after a placeholder divide by 1000 each (2070-2143),
-# one percent sign (2380), and the exponent (1849-1867). Text, a - and a
+# (zforscan.cxx 1811-2469): digit runs (1964-1993), the first decimal
+# separator (2165-2203), a comma between placeholders groups (2057-2069)
+# and commas right after a placeholder divide by 1000 each (2070-2147),
+# one percent sign (2341-2345), and the exponent (1849-1868). Text, a - and a
 # space stand only before the first placeholder or after the last.
 define _fc_number_section(syms, start) as:
     local out is []
@@ -3575,7 +3575,7 @@ define _fc_number_section(syms, start) as:
             counter is counter + 1
         elif sym.s == "-":
             # Right after the decimal separator it is the dash placeholder
-            # (1992-2027), a class this code refuses.
+            # (1994-2031), a class this code refuses.
             if (len of out) > 0 and out[(len of out) - 1].t == "decsep":
                 return null
             append of [out, _fc_sym of ["str", "-"]]
@@ -3673,7 +3673,7 @@ define _fc_number_section(syms, start) as:
                 if h != first_group:
                     append of [kept, out[h]]
             out is kept
-    # Adjacent placeholders form one digit symbol (2453-2466).
+    # Adjacent placeholders form one digit symbol (2454-2468).
     local toks is []
     local run is ""
     for k in range of (len of out):
@@ -4029,7 +4029,7 @@ define _fc_builtin_e(code) as:
 # The section a number takes (zformat.cxx GetSubformatIndex, 2450, with
 # the default conditions of 1123-1129 and 1361-1367): one section for all;
 # two: >= 0 and < 0; three or four: > 0, < 0 and = 0. A number shown by the
-# second section has its sign removed (2585-2590).
+# second section has its sign removed (2582-2587).
 define _fc_pick(secs, value) as:
     local m is len of secs
     if m > 3:

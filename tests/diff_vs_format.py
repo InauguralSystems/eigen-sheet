@@ -18,8 +18,9 @@ Three parts, each counted:
            against a live Calc.  The sample: every protected-context SUPPORT
            code (an `e`/`E` inside quotes or after `\\`, or a `[$...]`
            bracket), PER_CLASS codes of each SUPPORT class drawn with seed
-           SEED, the 24 codes the earlier rounds named (LEGACY) and the
-           regression code of the third review (REGRESSION).
+           SEED, the 24 codes the earlier rounds named (LEGACY), the
+           regression code of the third review (REGRESSION) and the
+           built-in scientific codes in lower case (BUILTIN).
   live     For each sampled bar code, the live Calc's answers on the bar's
            values must equal the TSV's (else the live channel is not the
            bar's, and the run fails).
@@ -59,6 +60,9 @@ LEGACY = ["0.00", "0.00%", "0.00E+00", "0.000E+00", "0.0E+000", "##0.0E+0", "#,#
 # The third review's regression: the first `e` anywhere was read as the
 # exponent (Calc: 1234.50 each). Not a bar code; measured live.
 REGRESSION = ['0.00 "each"']
+# The en-US built-in scientific codes in another letter case, which Calc
+# answers with the built-in (E), and a near code it does not (keeps e).
+BUILTIN = ["0.00e+00", "0.00e+000", "##0.00e+00", "##0.0e+00"]
 
 # Values written out on purpose: the review probe's five, zero, integers,
 # values that round to zero, values that carry, half-way cases, and the ends
@@ -208,6 +212,8 @@ def cross_codes(classes, verdict):
         named.setdefault(c, "legacy")
     for c in REGRESSION:
         named.setdefault(c, "regression")
+    for c in BUILTIN:
+        named.setdefault(c, "builtin")
     return named
 
 
