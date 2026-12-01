@@ -1,0 +1,7 @@
+behaviour_table: rows=2566 same-as-main=2435 listed-changes=0 differ=131
+behaviour_table: rows=2566 same-as-main=2467 listed-changes=0 differ=99
+behaviour_table: rows=2566 same-as-main=2467 listed-changes=0 differ=99
+behaviour_table: rows=2566 same-as-main=2476 listed-changes=90 differ=0
+behaviour_table: rows=2566 same-as-main=2476 listed-changes=90 differ=0
+behaviour_table: rows=2566 same-as-main=2476 listed-changes=90 differ=0
+behaviour_table: rows=2566 same-as-main=2467 listed-changes=99 differ=0

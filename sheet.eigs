@@ -626,8 +626,7 @@ define _round_dp(x, nd, mode) as:
     if ax < 0:
         ax is 0 - ax
     # At magnitudes where scaling would overflow, x has no representable
-    # fractional digits left to round. Calc returns the unchanged binary64
-    # value rather than turning a presentation operation into #NUM!.
+    # fractional digits left to round, so the value is already rounded.
     if factor > 1 and ax > 1.7976931348623157e308 / factor:
         return x
     local y is x * factor
@@ -2046,15 +2045,16 @@ define _eval_factor_raw(st) as:
                     return ""
                 local repeat_text is _to_text of targs[0]
                 local repeat_count is floor of (_to_num of [st, targs[1]])
-                # Calc's rule (ScRept): a negative count is an error, and so is
-                # a result of 2^31-1 characters or more (string overflow).
-                # 32767 is Excel's cell-text limit, not Calc's.
+                # Negative counts are invalid.  Independently of Calc's much
+                # larger 2^31-1 string ceiling, cap a cell at one million
+                # characters so a formula cannot exhaust the sheet process's
+                # address space while constructing its result.
                 if repeat_count < 0:
                     st.err is "#VALUE!"
                     return ""
                 if (len of repeat_text) == 0 or repeat_count == 0:
                     return ""
-                if (repeat_count + 0.0) * (len of repeat_text) >= 2147483647.0:
+                if (repeat_count + 0.0) * (len of repeat_text) > 1000000.0:
                     st.err is "#VALUE!"
                     return ""
                 return _rept of [repeat_text, repeat_count]
@@ -2209,7 +2209,14 @@ define _eval_factor_raw(st) as:
                 if dn < 3:
                     st.err is "#ERROR"
                     return 0
-                return _date_serial of [floor of (_to_num of [st, dargs[0]]), floor of (_to_num of [st, dargs[1]]), floor of (_to_num of [st, dargs[2]])]
+                local date_year is floor of (_to_num of [st, dargs[0]])
+                # The civil-date arithmetic is intentionally bounded to the
+                # four-digit year domain accepted by Calc.  Beyond it a serial
+                # is not a representable spreadsheet date, not a giant number.
+                if date_year > 9999:
+                    st.err is "#NUM!"
+                    return 0
+                return _date_serial of [date_year, floor of (_to_num of [st, dargs[1]]), floor of (_to_num of [st, dargs[2]])]
             if fname == "TIME":
                 if dn < 3:
                     st.err is "#ERROR"
@@ -2309,19 +2316,11 @@ define _eval_factor_raw(st) as:
                 elif (_is_bool of aggregate_arg.v) == 1:
                     append of [vals, aggregate_arg.v.b]
                 elif (type of aggregate_arg.v) == "str" and (_is_number of aggregate_arg.v) == 1:
-                    # Normalize before reduction: `num` may choose int64 for
-                    # integer-looking text, which would make a spreadsheet
-                    # aggregate trap on integer overflow instead of using
-                    # binary64. Calc rejects text operands for PRODUCT; SUM's
-                    # existing direct-text coercion is retained where its
-                    # conversion is representable exactly enough for Calc.
-                    if fname == "PRODUCT":
-                        st.err is "#VALUE!"
-                    elif (len of aggregate_arg.v) > 15:
-                        st.err is "#VALUE!"
-                    else:
-                        local text_num is (num of aggregate_arg.v) + 0.0
-                        append of [vals, text_num]
+                    # Normalize by numeric value, never by source spelling or
+                    # length.  Adding 0.0 also prevents integer-looking text
+                    # from selecting an overflowing int64 reduction path.
+                    local text_num is (num of aggregate_arg.v) + 0.0
+                    append of [vals, text_num]
                 elif fname != "COUNT" and fname != "COUNTA" and fname != "COUNTBLANK":
                     st.err is "#VALUE!"
             else:
@@ -2934,16 +2933,19 @@ define range_stats(sheet, c0, r0, c1, r1) as:
                     # ignores it (adding a string would be a type error).
                     local gv is get of [sheet, addr]
                     if (type of gv) == "num":
-                        total is total + gv
+                        # Preserve the last finite total when binary64 addition
+                        # would overflow.  This is the status bar's historical
+                        # saturating display behaviour, without ever replacing
+                        # the numeric accumulator with an error string.
+                        if not ((total > 0 and gv > 0 and total > 1.7976931348623157e308 - gv) or (total < 0 and gv < 0 and total < -1.7976931348623157e308 - gv)):
+                            total is total + gv
                         count is count + 1
             r is r + 1
         c is c + 1
-    # Status-bar sums historically display integral totals without a decimal;
-    # formula values remain binary64, but this presentation-only result does
-    # not need to expose their storage representation.
-    if total != total or total > 1.7976931348623157e308 or total < -1.7976931348623157e308:
-        total is "#NUM!"
-    elif total == floor of total:
+    # Keep non-finite totals numeric: _fmt is the presentation boundary that
+    # renders them as #NUM!.  In particular the renderer must still be able to
+    # divide an overflowing total to compute the selection average.
+    if total == total and total <= 1.7976931348623157e308 and total >= -1.7976931348623157e308 and total == floor of total:
         total is floor of total
     return {"sum": total, "count": count}
 
@@ -3122,6 +3124,27 @@ define _group_thousands(s) as:
         out is out + (char_at of [s, i])
     return out
 
+# Expand a positive scientific spelling (for example 1e+308) as an integer.
+# This is used only when fixed-point scaling itself would overflow binary64.
+define _expand_positive_scientific(value) as:
+    local parts is split of [str of value, "e"]
+    if (len of parts) != 2:
+        return str of value
+    local mantissa is parts[0]
+    local exponent is num of parts[1]
+    local digits is ""
+    local before_dot is len of mantissa
+    for i in range of (len of mantissa):
+        local ch is char_at of [mantissa, i]
+        if ch == ".":
+            before_dot is i
+        else:
+            digits is digits + ch
+    local integer_digits is before_dot + exponent
+    loop while (len of digits) < integer_digits:
+        digits is digits + "0"
+    return digits
+
 # Apply a NUMBER format code: prefix + grouped/decimal number + suffix.
 # Decimals = count of '0' after '.'; grouping if the integer part has ','; a '%'
 # anywhere scales by 100. Everything outside the 0/#/,/. run is a literal.
@@ -3160,6 +3183,18 @@ define _fmt_number(value, code) as:
         neg is 1
         v is 0 - v
     local factor is pow of [10, decimals]
+    # Rounding a huge value by multiplying it first produces infinity.  At
+    # this magnitude every requested fractional digit is necessarily zero, so
+    # expand the scientific spelling directly instead.
+    if factor > 1 and v > 1.7976931348623157e308 / factor:
+        local huge_body is _expand_positive_scientific of v
+        if grouping == 1:
+            huge_body is _group_thousands of huge_body
+        if decimals > 0:
+            huge_body is huge_body + "."
+            for z in range of decimals:
+                huge_body is huge_body + "0"
+        return prefix + huge_body + suffix
     local scaled is floor of (v * factor + 0.5)
     local intval is floor of (scaled / factor)
     local ints is _number_text of intval

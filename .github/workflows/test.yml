@@ -25,6 +25,8 @@ jobs:
         run: python3 tools/check_ci_wiring.py --self-test
       - name: Model oracle (recalc byte-diff)
         run: bash tests/test_smoke.sh
+      - name: Frozen spreadsheet behaviour table
+        run: python3 tests/behaviour_table.py --check
       - name: Issue 78 error-path and recalc oracle
         run: python3 tests/issue_78_error_paths_test.py
       - name: Issue 98 every dispatcher function x malformed arguments recalcs
