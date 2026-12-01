@@ -126,7 +126,12 @@ def wide_values():
             "-4503599627370495.5", "2251799813685247.5", "1125899906842623.25",
             "9007199254740991", "9007199254740992", "9007199254740993", "4503599627370496.5",
             "-0.0", "-0", "-0.0000001", "-0.00049", "-4E-16", "-0.5", "-0.05",
-            "123.456", "10", "0.1234", "-123.456"]
+            "123.456", "10", "0.1234", "-123.456",
+            # the two doubles either side of where the C library's log10
+            # rounds up to the next exponent (Calc's GetPrecExp reads it)
+            "9999999999.99998", "9999999999.999979", "99999999999.9998", "99999999999.99979",
+            "999999999999.9979", "999999999999.9978", "9999999999999.98", "9999999999999.979",
+            "99999999999999.81", "99999999999999.8"]
     # Random 15 to 17 significant digits from the same seed.
     rng = random.Random("%d-digits" % SEED)
     while len(out) < 160:
@@ -147,12 +152,13 @@ VALUES += [v for v in wide_values() if v not in VALUES]
 # reason. They are measured in a separate, fresh document that holds only
 # these cells (one conversion), and the run fails if Calc no longer gives
 # the declared text or eigen-sheet starts to agree (a stale declaration).
-TEXT_LOWER_E = ("Calc's TEXT() reuses the document's format entry for a code equal to it "
-                "ignoring case, so it writes E only when such an entry exists: a built-in "
-                "(0.00E+00, 0.00E+000, ##0.00E+00, xlsx's ##0.0E+0) or a code used elsewhere "
-                "in the document; otherwise it keeps the pattern's e. eigen-sheet has no "
-                "per-document format table and always writes E in TEXT(), which is Calc's "
-                "answer whenever the uppercase twin exists (as in the main population above).")
+TEXT_LOWER_E = ("Measured: Calc's TEXT() with a lowercase-e code writes E in a document "
+                "that also uses the code's uppercase twin, and in a fresh document for "
+                "0.00e+00, 0.00e+000, ##0.00e+00 and ##0.0e+0 (the first three are Calc's "
+                "en-US built-ins; the reason for the fourth was not established); for other "
+                "lowercase codes in a fresh document it keeps e. eigen-sheet always writes E "
+                "in TEXT() (its choice), which is Calc's answer on every row of the main "
+                "population, where each lowercase code has its uppercase twin.")
 DECLARED = [
     ("1234.5", "0.000e+00", "text-format", "1.235e+03", TEXT_LOWER_E),
     ("1234.5", "0.0e-0", "text-format", "1.2e3", TEXT_LOWER_E),

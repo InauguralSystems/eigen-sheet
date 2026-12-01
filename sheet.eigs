@@ -3228,32 +3228,30 @@ define _lo_d2s(a, fixed, decimals) as:
         return _round_digits of [dg, dg.e - nround + 1]
     return dg
 
-# floor(log10(a)) as the C library's log10 gives it: just below a power of
-# ten, log10 rounds up to that power's exponent (log10(9999999999999.98) is
-# 13.0), so Calc counts one more integer digit there. The true logarithm is
-# t - delta with t the next exponent; it rounds to t when delta is under
-# half the spacing of doubles next to t.
+# log10 as the C library computes it (glibc's __ieee754_log10, from
+# fdlibm): x = m * 2^k, then k*log10(2) in two parts plus log(m)/ln(10).
+# Calc takes floor(log10(x)) in GetPrecExp and approxValue, and just below a
+# power of ten this log10 rounds up to it (log10(9999999999999.98) is 13.0,
+# log10(9999999999999.979) is 12.999999999999998), so the same arithmetic
+# is done here, on the same doubles.
+define _lo_log10(x) as:
+    local k is 0
+    local m is x
+    loop while m >= 2:
+        m is m / 2
+        k is k + 1
+    loop while m < 1:
+        m is m * 2
+        k is k - 1
+    local y is k * 1.0
+    if k < 0:
+        m is m / 2
+        y is (k + 1) * 1.0
+    local z is y * 3.694239077158931e-13 + 0.4342944819032518 * (log of m)
+    return z + y * 0.30102999566361177
+
 define _lo_floor_log10(a) as:
-    local k is (_spelling of a).e
-    local t is k + 1
-    if t == 0 or t > 308:
-        return k
-    local p is pow of [10, t]
-    if a >= p:
-        return t
-    local delta is (p - a) / (p * (log of 10))
-    # the spacing of doubles just below t (t > 0) or just above |t| (t < 0)
-    local mag is t
-    if t < 0:
-        mag is 0 - t
-    local p2 is 1
-    loop while p2 * 2 <= mag:
-        p2 is p2 * 2
-    if t > 0 and p2 == t:
-        p2 is p2 / 2
-    if delta < p2 * (pow of [2, 0 - 53]):
-        return t
-    return k
+    return floor of (_lo_log10 of a)
 
 # Calc's count of integer digits (svl's GetPrecExp): log10 outside
 # [1e-7, 1e7], repeated scaling by ten inside it.
@@ -3476,7 +3474,10 @@ define _fmt_number(value, code, in_text) as:
         loop while (len of etext) < exponent_digits:
             etext is "0" + etext
         # A formatted cell keeps the pattern's letter ("0.00e+00" shows
-        # 1.23e+02); TEXT() writes E whatever the pattern spells (1.23E+02).
+        # 1.23e+02). TEXT() writing E for every pattern is eigen-sheet's
+        # choice: Calc's TEXT() writes E when its document already holds the
+        # code's uppercase twin or a built-in, else e (DECLARED in
+        # tests/diff_vs_format.py).
         local letter is char_at of [code, epos]
         if in_text == 1:
             letter is "E"
