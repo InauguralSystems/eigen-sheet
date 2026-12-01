@@ -6,6 +6,9 @@
       Evaluates every row with that sheet.eigs and runtime (main's sheet.eigs
       on the v0.48.0 release when the table is frozen) and with headless
       Calc, and writes tests/behaviour_table.tsv.
+  tests/behaviour_table.py --freeze-formats <main-sheet.eigs> <eigenscript>
+      Freezes only the formatter matrix, preserving every prior row byte for
+      byte (apart from the status-row IDs displaced by the inserted rows).
   tests/behaviour_table.py [--check]
       Evaluates every row with this tree's sheet.eigs on $EIGENSCRIPT and
       compares it with the table's `main` column. A row may differ from main
@@ -58,6 +61,34 @@ STATUS_CELLS = [("K13", "5000000000000000000"), ("K14", "5000000000000000000")]
 
 SPECIAL_ROWS = [('=TEXT(-1E308,"0.00")', "neg_huge", "literal")]
 
+# The formatter matrix deliberately crosses each supported number-format shape
+# with values on both sides of the overflow boundary that prompted review #3.
+# `cell-format` rows exercise display() rather than reaching the shared helper
+# only through TEXT().
+FORMAT_VALUES = [
+    ("huge", "1E308", 1e308),
+    ("neg_huge", "-1E308", -1e308),
+    ("tiny", "0.000000000000001", 1e-15),
+    ("ordinary", "1234.5", 1234.5),
+]
+FORMAT_CODES = [
+    ("fixed", "0.00"),
+    ("percent", "0.00%"),
+    ("scientific", "0.00E+00"),
+    ("thousands", "#,##0.00"),
+    ("currency", "$#,##0.00"),
+    ("negative_section", "0.00;[RED]-0.00"),
+]
+
+
+def format_rows():
+    out = []
+    for kind, literal, _value in FORMAT_VALUES:
+        for _shape, code in FORMAT_CODES:
+            out.append(('=TEXT(%s,"%s")' % (literal, code), kind, "text-format"))
+            out.append(('format(%s,"%s")' % (literal, code), kind, "cell-format"))
+    return out
+
 # Formula templates; {} is the argument under test.
 TEMPLATES = [
     "{}", "{}+1", "{}*2", "-{}", "{}/2", "{}^2", '{}&"x"', "{}=12", "{}>1",
@@ -93,7 +124,7 @@ def rows():
     for f, k, p in out:
         if (f, k, p) not in seen:
             seen.add((f, k, p)); uniq.append(("=" + f, k, p))
-    return uniq + SPECIAL_ROWS
+    return uniq + SPECIAL_ROWS + format_rows()
 
 
 # Status bar: the renderer's own expression (sheet.eigs run loop) over a
@@ -171,6 +202,20 @@ def one_row(eigs, rd, formula):
     return first if rc == 0 else "CRASH"
 
 
+def one_cell_format(eigs, rd, literal, code):
+    lines = ["import sheet", "s is sheet.new_sheet of null",
+             'sheet.set_cell of [s, "M1", "%s"]' % literal,
+             'sheet.set_format of [s, "M1", "%s"]' % lua_quote(code),
+             "sheet.recalc of s", 'print of (sheet.display of [s, "M1"])']
+    app = os.path.join(rd, "one-format.eigs")
+    open(app, "w").write("\n".join(lines) + "\n")
+    rc, out = run_capped(eigs, app, rd, 30)
+    if rc == "timeout":
+        return "HANG"
+    first = out.split("\n")[0] if out else ""
+    return first if rc == 0 else "CRASH"
+
+
 BATCH = 100  # rows per eigen-sheet process: one sheet's recalc grows faster than linearly
 
 
@@ -179,7 +224,8 @@ def eigen_values(sheet_src, eigs, table_rows):
     try:
         rd = run_dir(sheet_src, tmp)
         got = []
-        regular_rows = table_rows[:-len(SPECIAL_ROWS)] if SPECIAL_ROWS else table_rows
+        special_count = len(SPECIAL_ROWS) + len(format_rows())
+        regular_rows = table_rows[:-special_count] if special_count else table_rows
         for b0 in range(0, len(regular_rows), BATCH):
             part = regular_rows[b0:b0 + BATCH]
             lines = ["import sheet", "s is sheet.new_sheet of null"] + input_lines()
@@ -198,6 +244,10 @@ def eigen_values(sheet_src, eigs, table_rows):
                 out = [one_row(eigs, rd, f) for f, _k, _p in part]
             got += out
         got += [one_row(eigs, rd, f) for f, _k, _p in SPECIAL_ROWS]
+        for kind, literal, _value in FORMAT_VALUES:
+            for _shape, code in FORMAT_CODES:
+                got.append(one_row(eigs, rd, '=TEXT(%s,"%s")' % (literal, code)))
+                got.append(one_cell_format(eigs, rd, literal, code))
         status = []
         for a, b, kind in STATUS_SELECTIONS:
             c0, r0 = col_row(a); c1, r1 = col_row(b)
@@ -219,8 +269,17 @@ def calc_values(table_rows):
         wb = openpyxl.Workbook(); ws = wb.active
         for _k, cell, _raw, x, _l in KINDS:
             if x is not None: ws[cell] = x
-        for i, (f, _k, _p) in enumerate(table_rows, 1):
-            ws.cell(i, 13).value = f
+        format_lookup = {(kind, code): (literal, value)
+                         for kind, literal, value in FORMAT_VALUES
+                         for _shape, code in FORMAT_CODES}
+        for i, (f, kind, position) in enumerate(table_rows, 1):
+            cell = ws.cell(i, 13)
+            if position == "cell-format":
+                code = f[len('format(' + next(v[1] for v in FORMAT_VALUES if v[0] == kind) + ',"'):-2]
+                cell.value = format_lookup[(kind, code)][1]
+                cell.number_format = code
+            else:
+                cell.value = f
         wb.calculation.fullCalcOnLoad = True
         xlsx = os.path.join(tmp, "table.xlsx"); wb.save(xlsx)
         profile = "file://" + os.path.join(tmp, "profile")
@@ -231,6 +290,20 @@ def calc_values(table_rows):
         if not csvs: sys.exit("behaviour_table: LibreOffice produced no CSV")
         grid = list(csv.reader(open(csvs[0], newline="")))
         return [(grid[i][12] if i < len(grid) and len(grid[i]) > 12 else "") for i in range(len(table_rows))]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def format_eigen_values(sheet_src, eigs):
+    tmp = tempfile.mkdtemp(prefix="eigen-sheet-formats-")
+    try:
+        rd = run_dir(sheet_src, tmp)
+        got = []
+        for kind, literal, _value in FORMAT_VALUES:
+            for _shape, code in FORMAT_CODES:
+                got.append(one_row(eigs, rd, '=TEXT(%s,"%s")' % (literal, code)))
+                got.append(one_cell_format(eigs, rd, literal, code))
+        return got
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -251,6 +324,34 @@ def freeze(main_src, eigs):
         for f, k, p, m in status:
             n += 1; fh.write("%d\t%s\t%s\t%s\t%s\t-\n" % (n, esc(f), k, p, esc(m)))
     print("froze %d rows (%d formula, %d status) into %s" % (n, len(tr), len(status), TABLE))
+
+
+def freeze_formats(main_src, eigs):
+    if SOFFICE is None: sys.exit("behaviour_table: no LibreOffice")
+    head, prior = load(TABLE)
+    if any(r["position"] in ("text-format", "cell-format") for r in prior):
+        sys.exit("behaviour_table: formatter rows are already frozen")
+    fr = format_rows()
+    main = format_eigen_values(main_src, eigs)
+    calc = calc_values(fr)
+    formulas = [r for r in prior if r["position"] != "status"]
+    status = [r for r in prior if r["position"] == "status"]
+    with open(TABLE, "w") as fh:
+        fh.write("\t".join(head) + "\n")
+        n = 0
+        for r in formulas:
+            n += 1
+            fh.write("%d\t%s\t%s\t%s\t%s\t%s\n" %
+                     (n, r["formula"], r["kind"], r["position"], r["main"], r["calc"]))
+        for (f, k, p), m, c in zip(fr, main, calc):
+            n += 1
+            fh.write("%d\t%s\t%s\t%s\t%s\t%s\n" % (n, esc(f), k, p, esc(m), esc(c)))
+        for r in status:
+            n += 1
+            fh.write("%d\t%s\t%s\t%s\t%s\t%s\n" %
+                     (n, r["formula"], r["kind"], r["position"], r["main"], r["calc"]))
+    print("froze %d formatter rows with main + Calc; preserved %d prior rows" %
+          (len(fr), len(prior)))
 
 
 def load(path):
@@ -300,6 +401,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["--freeze"] and len(a) == 3:
         freeze(a[1], a[2])
+    elif a[:1] == ["--freeze-formats"] and len(a) == 3:
+        freeze_formats(a[1], a[2])
     elif a in ([], ["--check"]):
         sys.exit(check())
     else:

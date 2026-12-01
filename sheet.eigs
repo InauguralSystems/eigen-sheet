@@ -3126,7 +3126,7 @@ define _group_thousands(s) as:
 
 # Expand a positive scientific spelling (for example 1e+308) as an integer.
 # This is used only when fixed-point scaling itself would overflow binary64.
-define _expand_positive_scientific(value) as:
+define _expand_positive_scientific(value, exponent_offset) as:
     local parts is split of [str of value, "e"]
     if (len of parts) != 2:
         return str of value
@@ -3140,7 +3140,7 @@ define _expand_positive_scientific(value) as:
             before_dot is i
         else:
             digits is digits + ch
-    local integer_digits is before_dot + exponent
+    local integer_digits is before_dot + exponent + exponent_offset
     loop while (len of digits) < integer_digits:
         digits is digits + "0"
     return digits
@@ -3164,8 +3164,10 @@ define _fmt_number(value, code) as:
     local numtok is substr of [code, ns, ne - ns + 1]
     local suffix is substr of [code, ne + 1, n - (ne + 1)]
     local v is value
-    if (_contains of [code, "%"]) == 1:
-        v is v * 100
+    local neg is 0
+    if v < 0:
+        neg is 1
+        v is 0 - v
     # decimals + grouping from the token
     local decimals is 0
     local grouping is 0
@@ -3178,16 +3180,18 @@ define _fmt_number(value, code) as:
             grouping is 1
         elif c2 == "0" and seen_dot == 1:
             decimals is decimals + 1
-    local neg is 0
-    if v < 0:
-        neg is 1
-        v is 0 - v
     local factor is pow of [10, decimals]
+    local percent_places is 0
+    if (_contains of [code, "%"]) == 1:
+        percent_places is 2
     # Rounding a huge value by multiplying it first produces infinity.  At
     # this magnitude every requested fractional digit is necessarily zero, so
-    # expand the scientific spelling directly instead.
-    if factor > 1 and v > 1.7976931348623157e308 / factor:
-        local huge_body is _expand_positive_scientific of v
+    # expand the scientific spelling directly instead.  Percentage scaling is
+    # represented as an exponent offset here: multiplying a finite 1e308 by
+    # 100 first would lose both its magnitude and, for negatives, its sign.
+    local total_factor is pow of [10, decimals + percent_places]
+    if total_factor > 1 and v > 1.7976931348623157e308 / total_factor:
+        local huge_body is _expand_positive_scientific of [v, percent_places]
         if grouping == 1:
             huge_body is _group_thousands of huge_body
         if decimals > 0:
@@ -3197,6 +3201,8 @@ define _fmt_number(value, code) as:
         if neg == 1:
             huge_body is "-" + huge_body
         return prefix + huge_body + suffix
+    if percent_places == 2:
+        v is v * 100
     local scaled is floor of (v * factor + 0.5)
     local intval is floor of (scaled / factor)
     local ints is _number_text of intval
