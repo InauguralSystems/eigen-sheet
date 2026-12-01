@@ -6,3 +6,4 @@
 #
 # An entry without a reason, for a missing file, or for a file a workflow
 # already runs is itself a failure. Adding an entry is a review decision.
+tests/format_code_calc.py  # records LibreOffice 24.2.7.2's answers into tests/format_code_calc.tsv; run by hand (--check regenerates and compares) when the bar changes; CI's format_code_classes.py checks the table against the document

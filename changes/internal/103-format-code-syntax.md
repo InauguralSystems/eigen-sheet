@@ -1,1 +1,1 @@
-- Document Calc's closed number-format syntax inventory and check every scanner token class is mapped (#103).
+- Derive the format-code syntax bar's populations from the vendored LibreOffice scanner and pin every SUPPORT/REFUSE code's Calc answer in tests/format_code_calc.tsv (#103).

@@ -1,28 +1,294 @@
 #!/usr/bin/env python3
-"""Check that the documented Calc scanner symbol population is fully mapped."""
+"""The format-code syntax bar (docs/format-code-syntax.md) against its source.
 
-from pathlib import Path
-import re
+Populations are read from the vendored LibreOffice files
+(tests/vendor/libreoffice-d1b4743f, hashes in its SOURCE file), never from
+the document:
+
+  types     the NfSymbolType enum of nfsymbol.hxx
+  keywords  the NfKeywordIndex enum of nfkeytab.hxx
+  chars     every `case '<c>':` group of every switch in zforscan.cxx,
+            with its `default:` arm, keyed by function, switch and ordinal
+
+Each type and keyword must be named (in backticks) in exactly one class row;
+the document's transcribed type list must equal the enum; each character
+group must have exactly one line in the character table, and that table
+no other line.  Every class row has one verdict (SUPPORT, REFUSE or OUT OF
+SCOPE); a SUPPORT or REFUSE row may not contain the words in VAGUE; and
+tests/format_code_calc.tsv must hold exactly the row's codes x values.
+
+Prints one `examined=N derived=N` line per set and exits 1 on any failure.
+"""
+import hashlib, os, re, sys
+
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import format_code_calc as fcc  # noqa: E402
+
+VENDOR = os.path.join(HERE, "vendor", "libreoffice-d1b4743f")
+VAGUE = ("depends", "usually", "where applicable", "subject to", "according to")
+failures = []
 
 
-ROOT = Path(__file__).resolve().parents[1]
-DOC = ROOT / "docs" / "format-code-syntax.md"
-text = DOC.read_text(encoding="utf-8")
+def fail(msg):
+    failures.append(msg)
+    print("FAIL: " + msg)
 
-block = re.search(
-    r"<!-- scanner-types-begin -->\s*```text\n(.*?)\n```\s*<!-- scanner-types-end -->",
-    text,
-    re.DOTALL,
-)
-assert block, "scanner type population block is missing"
-types = set(re.findall(r"^NF_SYMBOLTYPE_[A-Z0-9_]+$", block.group(1), re.MULTILINE))
 
-rows = [line for line in text.splitlines() if line.startswith("| ")]
-examined = set()
-for token in types:
-    owners = [row for row in rows if re.search(r"`" + re.escape(token) + r"`", row)]
-    assert len(owners) == 1, "%s has %d class rows (expected exactly one)" % (token, len(owners))
-    examined.add(token)
+def read(name):
+    return open(os.path.join(VENDOR, name), encoding="utf-8").read()
 
-assert examined == types and len(types) > 0
-print("examined=%d types=%d" % (len(examined), len(types)))
+
+def strip_comments(s):
+    """C++ text with comments blanked (newlines kept), literals untouched."""
+    out, i, n = [], 0, len(s)
+    while i < n:
+        if s.startswith("//", i):
+            j = s.find("\n", i)
+            i = n if j < 0 else j
+        elif s.startswith("/*", i):
+            j = s.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append("\n" * s.count("\n", i, j))
+            i = j
+        elif s[i] in "\"'":
+            j = skip_literal(s, i)
+            out.append(s[i:j])
+            i = j
+        else:
+            out.append(s[i])
+            i += 1
+    return "".join(out)
+
+
+def skip_literal(s, i):
+    q, j = s[i], i + 1
+    while j < len(s) and s[j] != q:
+        j += 2 if s[j] == "\\" else 1
+    return j + 1
+
+
+def closing(s, i, o, c):
+    d, j = 0, i
+    while True:
+        if s[j] in "\"'":
+            j = skip_literal(s, j)
+            continue
+        d += (s[j] == o) - (s[j] == c)
+        if d == 0:
+            return j
+        j += 1
+
+
+def enum_members(text, name):
+    code = strip_comments(text)
+    m = re.search(r"\benum\s+%s\s*\{" % name, code)
+    assert m, "enum %s not found" % name
+    body = code[m.end():closing(code, m.end() - 1, "{", "}")]
+    return [re.match(r"\s*(\w+)", item).group(1) for item in body.split(",") if item.strip()]
+
+
+CASE = re.compile(r"case\s+('(?:\\.|[^'\\])')\s*:|case\s+[^:']+?\s*:|default\s*:")
+
+
+def char_groups(text):
+    """{(site, group)}: site is `Function(discriminant)#k`, group the
+    space-joined labels of one fall-through run (SP for a space,
+    `default` for the default arm)."""
+    code = strip_comments(text)
+    heads = [(m.start(), m.group(1)) for m in
+             re.finditer(r"^[A-Za-z][^\n;]*?\b(\w+)\s*\([^\n;]*$", code, re.MULTILINE)]
+    groups, seen, labels = set(), {}, 0
+    for m in re.finditer(r"\bswitch\s*\(", code):
+        pe = closing(code, m.end() - 1, "(", ")")
+        disc = "".join(code[m.end():pe].split())
+        bs = code.index("{", pe)
+        body = code[bs + 1:closing(code, bs, "{", "}")]
+        runs, cur, last, d, i = [], [], 0, 0, 0
+        while i < len(body):
+            ch = body[i]
+            if ch in "\"'":
+                i = skip_literal(body, i)
+                continue
+            if ch in "{(":
+                d += 1
+            elif ch in "})":
+                d -= 1
+            elif d == 0 and (i == 0 or not (body[i - 1].isalnum() or body[i - 1] == "_")):
+                mm = CASE.match(body, i)
+                if mm:
+                    if body[last:i].strip() and cur:
+                        runs.append(cur)
+                        cur = []
+                    lit = mm.group(1)
+                    cur.append("default" if mm.group(0).startswith("default") else
+                               (lit if lit else "<other>"))
+                    last = i = mm.end()
+                    continue
+            i += 1
+        if cur:
+            runs.append(cur)
+        flat = [l for r in runs for l in r]
+        if not any(l.startswith("'") for l in flat):
+            continue
+        assert all(l.startswith("'") or l == "default" for l in flat), \
+            "switch (%s) mixes character and other labels" % disc
+        func = [h for p, h in heads if p < m.start()][-1]
+        base = "%s(%s)" % (func, disc)
+        seen[base] = seen.get(base, 0) + 1
+        site = "%s#%d" % (base, seen[base])
+        for r in runs:
+            names = []
+            for l in r:
+                if l == "default":
+                    names.append("default")
+                    continue
+                c = l[1:-1].encode().decode("unicode_escape")
+                names.append("SP" if c == " " else c)
+                labels += 1
+            groups.add((site, " ".join(names)))
+    # An independent count of the character labels the walk must have seen.
+    expect = len(re.findall(r"\bcase\s+'(?:\\.|[^'\\])'\s*:", code))
+    assert labels == expect > 0, "walked %d character labels, the file has %d" % (labels, expect)
+    return groups
+
+
+def report(name, examined, derived):
+    ok = examined == derived > 0
+    print("%s: examined=%d derived=%d%s" % (name, examined, derived, "" if ok else "  <-- MISMATCH"))
+    if not ok:
+        fail("%s: examined %d of %d" % (name, examined, derived))
+
+
+def main():
+    # The vendored files are the ones SOURCE names.
+    pinned = 0
+    for line in open(os.path.join(VENDOR, "SOURCE"), encoding="utf-8"):
+        m = re.match(r"([0-9a-f]{64})  (\S+)  ", line)
+        if m:
+            got = hashlib.sha256(open(os.path.join(VENDOR, m.group(2)), "rb").read()).hexdigest()
+            if got != m.group(1):
+                fail("%s sha256 %s, SOURCE says %s" % (m.group(2), got, m.group(1)))
+            pinned += 1
+    report("vendored files", pinned, 3)
+
+    text = open(fcc.DOC, encoding="utf-8").read()
+    rows = fcc.class_rows(text)
+    keys = [r["key"] for r in rows]
+    for k in set(keys):
+        if keys.count(k) != 1:
+            fail("row key %s occurs %d times" % (k, keys.count(k)))
+
+    # types and keywords: exactly one owning row each
+    types = enum_members(read("nfsymbol.hxx"), "NfSymbolType")
+    keywords = enum_members(read("nfkeytab.hxx"), "NfKeywordIndex")
+    m = re.search(r"<!-- scanner-types-begin -->\s*```text\n(.*?)\n```\s*<!-- scanner-types-end -->",
+                  text, re.DOTALL)
+    listed = m.group(1).split() if m else []
+    if sorted(listed) != sorted(types):
+        fail("the document's type list differs from nfsymbol.hxx: missing %s, extra %s"
+             % (sorted(set(types) - set(listed)), sorted(set(listed) - set(types))))
+    for name, members in (("NfSymbolType", types), ("NfKeywordIndex", keywords)):
+        examined = 0
+        for tok in members:
+            owners = [r["key"] for r in rows if tok in fcc.spans(r["tokens"])]
+            if len(owners) == 1:
+                examined += 1
+            else:
+                fail("%s %s has %d class rows %s (expected one)" % (name, tok, len(owners), owners))
+        report(name, examined, len(members))
+
+    # character groups: the table equals the derived set, both ways
+    derived = char_groups(read("zforscan.cxx"))
+    documented = {}
+    for cells in fcc.table(text, "chars"):
+        site, group, owner = (fcc.spans(c) for c in cells[:3])
+        k = (site[0], group[0])
+        if k in documented:
+            fail("character group %s %r listed twice" % k)
+        documented[k] = owner
+    for k in sorted(set(documented) - derived):
+        fail("character table line %s %r is not a group of zforscan.cxx" % k)
+    examined = 0
+    for k in sorted(derived):
+        if k not in documented:
+            fail("zforscan.cxx group %s %r has no line in the character table" % k)
+        elif not documented[k] or set(documented[k]) - set(keys):
+            fail("character group %s %r names unknown rows %s" % (k[0], k[1], documented[k]))
+        else:
+            examined += 1
+    report("zforscan.cxx character groups", examined, len(derived))
+
+    # verdicts and vague words
+    examined = 0
+    for r in rows:
+        if r["verdict"] not in fcc.VERDICTS:
+            fail("row %s has verdict %r" % (r["key"], r["verdict"]))
+            continue
+        if r["verdict"] == "OUT OF SCOPE" and len(r["answer"]) < 20:
+            fail("OUT OF SCOPE row %s gives no reason" % r["key"])
+            continue
+        if r["verdict"] != "OUT OF SCOPE":
+            row = " ".join(r[f] for f in ("name", "tokens", "meaning", "codes", "answer")).lower()
+            bad = [w for w in VAGUE if re.search(r"\b%s\b" % w, row)]
+            if bad:
+                fail("%s row %s says %s" % (r["verdict"], r["key"], bad))
+                continue
+        examined += 1
+    report("class rows with one verdict", examined, len(rows))
+
+    # SUPPORT rows: the stated count and the examples are the generator's
+    examined = 0
+    support = [r for r in rows if r["verdict"] == "SUPPORT"]
+    for r in support:
+        if r["key"] not in fcc.GENERATED:
+            fail("SUPPORT row %s has no generator" % r["key"])
+            continue
+        gen = fcc.generated(r["key"])
+        n = re.search(r"generated \((\d+) codes\)", r["codes"])
+        if not n or int(n.group(1)) != len(gen):
+            fail("SUPPORT row %s states %s codes; the generator makes %d"
+                 % (r["key"], n.group(1) if n else "no count of", len(gen)))
+        elif len(r["examples"]) < 3 or set(r["examples"]) - set(gen):
+            fail("SUPPORT row %s examples not generated: %s"
+                 % (r["key"], sorted(set(r["examples"]) - set(gen))))
+        else:
+            examined += 1
+    report("SUPPORT rows generated", examined, len(support))
+    for k in sorted(set(fcc.GENERATED) - {r["key"] for r in support}):
+        fail("generator %s has no SUPPORT row" % k)
+
+    # Calc's table holds exactly the population, every row answered
+    want = fcc.population(rows)
+    lines = open(fcc.TSV, encoding="utf-8").read().split("\n") if os.path.exists(fcc.TSV) else []
+    if not lines or lines[0] != "key\tcode\tvalue\tcalc":
+        fail("tests/format_code_calc.tsv is missing or has no header")
+    have = []
+    for l in lines[1:]:
+        if not l:
+            continue
+        f = l.split("\t")
+        if len(f) != 4 or not (f[3] == "REJECTED" or f[3].startswith('"')):
+            fail("malformed TSV line %r" % l)
+            continue
+        have.append(tuple(f[:3]))
+        if f[3] == "REJECTED" and f[0] in fcc.GENERATED:
+            fail("Calc rejects the SUPPORT code %r of row %s" % (f[1], f[0]))
+    for c in sorted(set(want) - set(have)):
+        fail("format_code_calc.tsv has no answer for %r" % (c,))
+    for c in sorted(set(have) - set(want)):
+        fail("format_code_calc.tsv answers %r, which no row asks" % (c,))
+    if len(have) != len(set(have)):
+        fail("format_code_calc.tsv repeats a line")
+    report("Calc answers (codes x values)", len(set(want) & set(have)), len(want))
+    for r in rows:
+        if r["verdict"] != "OUT OF SCOPE" and "format_code_calc.tsv" not in r["answer"]:
+            fail("row %s does not cite tests/format_code_calc.tsv" % r["key"])
+
+    print("format_code_classes: %s" % ("FAIL (%d)" % len(failures) if failures else "all sets examined"))
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

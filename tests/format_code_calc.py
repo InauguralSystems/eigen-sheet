@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Calc's answers for every example code of docs/format-code-syntax.md.
+
+The document's class table (between `<!-- classes-begin -->` and
+`<!-- classes-end -->`) names, per row, a key, a verdict, its codes and the
+values they are applied to.  SUPPORT rows take their codes from GENERATED
+below (the document lists a few of them and the count); REFUSE and OUT OF
+SCOPE rows list their codes in the document.  Every code is crossed with
+the row's values:
+
+  num   1234.5, -1234.5, 0
+  date  num + 45000.75 (2023-03-15 18:00)
+  +text the text cell "each" as well
+
+One headless LibreOffice session (a fresh profile under /tmp/es103-bar or
+$TMPDIR) builds one sheet: each cell holds the value and, as its number
+format, the code added with locale en-US through the API (the code reaches
+Calc's own format-code scanner unchanged; no xlsx import mapping).  A code
+the scanner refuses (MalformedNumberFormatException) is recorded as
+REJECTED.  The sheet is stored with the CSV filter
+`Text - txt - csv (StarCalc)` and options `44,34,76,1,,0,false,true,true`
+("save cell contents as shown"), and each CSV text must equal the cell's
+displayed string read through the API, or the run fails.
+
+Writes tests/format_code_calc.tsv: key, code, value, calc.  `value` is a
+number literal or a JSON string for text; `calc` is a JSON string or the
+bare token REJECTED.
+
+Usage: format_code_calc.py            write the table
+       format_code_calc.py --check    regenerate and fail if it differs
+"""
+import csv, json, os, re, shutil, subprocess, sys, tempfile, time
+
+sys.dont_write_bytecode = True
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOC = os.path.join(ROOT, "docs", "format-code-syntax.md")
+TSV = os.path.join(ROOT, "tests", "format_code_calc.tsv")
+VERDICTS = ("SUPPORT", "REFUSE", "OUT OF SCOPE")
+VALUE_SETS = {
+    "num": ["1234.5", "-1234.5", "0"],
+    "date": ["1234.5", "-1234.5", "0", "45000.75"],
+    "num+text": ["1234.5", "-1234.5", "0", '"each"'],
+    "date+text": ["1234.5", "-1234.5", "0", "45000.75", '"each"'],
+}
+SHOWN_FILTER = "Text - txt - csv (StarCalc)"
+SHOWN_OPTIONS = "44,34,76,1,,0,false,true,true"
+
+
+def _digits():
+    # Each placeholder kind alone: 1..4 integer places x 0..4 decimals,
+    # then the boundaries: long integer runs and long decimal runs.
+    out = []
+    for k in "0#?":
+        for n in range(1, 5):
+            for m in range(0, 5):
+                out.append(k * n + ("." + k * m if m else ""))
+    for n in (10, 15, 16, 20):
+        out.append("0" * n)
+    for m in (9, 14, 15, 16, 20):
+        out.append("0." + "0" * m)
+    # Mixed kinds in one run.
+    out += ["#0", "#00", "##0.0#", "?0.0?", "#?0.00", "0.0#?", "#,##0.0?"]
+    return out
+
+
+def _decsep():
+    return ["0.", "#.", "?.", ".0", ".00", ".#", "0.0", "#.#"]
+
+
+def _thsep():
+    return ["#,##0", "#,###", "0,000", "#,##0.00", "##,##0", "#,#,#0",
+            "0,", "0,,", "0,,,", "0.0,", "0.00,,", "#,##0,", "#,##0.0,,"]
+
+
+def _percent():
+    return ["0%", "0.0%", "0.00%", "#,##0%", "%0", "0 %", "#%", "0.00 %"]
+
+
+def _exponent():
+    out = []
+    for mant in ("0", "0.0", "0.00", "##0.0", "#.##", "00.0"):
+        for e in ("E+", "E-", "e+", "e-"):
+            for n in (1, 2, 3):
+                out.append(mant + e + "0" * n)
+    out += ["0E0", "0e00", "0.0E#", "0.0E+#0"]
+    return out
+
+
+def _literal():
+    out = []
+    for affix in ('"items"', '"each"', '"e"', '"E"', '"Each"', '"EACH"', '" e"',
+                  "\\E", "\\e", "\\x", "\\0", "$", "+", "(", ")", "\\-", "\\ "):
+        out.append(affix + "0")
+        out.append("0" + affix)
+    out += ['(0)', '"$"0.00', '0" each e"', '"a;b"0']
+    return out
+
+
+def _sections():
+    return ["0;-0", "0;(0)", "0;-0;\"zero\"", "0;-0;\"zero\";@", "0;-0;0;@",
+            "0;", "0;;", "0;;;", ";;", ";;;", "0;@", "0;-0;@", "0;;\"z\"",
+            ";-0", "0.0;-0.00;\"z\";\"t\"@", "0;\"neg\"", "\"p\";\"n\";\"z\";\"t\""]
+
+
+def _colour():
+    out = ["[%s]0" % c for c in ("BLACK", "BLUE", "GREEN", "CYAN", "RED", "MAGENTA",
+                                  "BROWN", "GREY", "YELLOW", "WHITE")]
+    out += ["[red]0", "[Red]0.0", "[COLOR1]0", "[COLOR5]0.0E+0", "[COLOR56]0",
+            "[COLOR57]0", "[COLOR64]0", "[RED]0;[BLUE]-0", "0;[RED]0"]
+    return out
+
+
+def _date_numeric():
+    out = []
+    for order in ("YMD", "DMY", "MDY"):
+        for sep in ("-", "/", "."):
+            for y in ("YY", "YYYY"):
+                for m in ("M", "MM"):
+                    for d in ("D", "DD"):
+                        part = {"Y": y, "M": m, "D": d}
+                        out.append(sep.join(part[c] for c in order))
+    return out
+
+
+GENERATED = {
+    "literal": _literal,
+    "digits": _digits,
+    "decsep": _decsep,
+    "thsep": _thsep,
+    "percent": _percent,
+    "exponent": _exponent,
+    "sections": _sections,
+    "colour": _colour,
+    "date-numeric": _date_numeric,
+}
+
+
+def generated(key):
+    codes = GENERATED[key]()
+    assert len(codes) == len(set(codes)) > 0, "generator %s repeats a code" % key
+    return codes
+
+
+def table(text, name):
+    """The rows of the markdown table between `<!-- name-begin -->` and
+    `<!-- name-end -->`, as lists of cells (header and rule removed)."""
+    m = re.search(r"<!-- %s-begin -->\n(.*?)\n<!-- %s-end -->" % (name, name), text, re.DOTALL)
+    assert m, "table %s is missing" % name
+    lines = [l for l in m.group(1).splitlines() if l.startswith("|")]
+    assert len(lines) > 2, "table %s has no rows" % name
+    rows = []
+    for l in lines[2:]:
+        cells = [c.strip() for c in l.strip().strip("|").split("|")]
+        rows.append(cells)
+    return rows
+
+
+def spans(cell):
+    return re.findall(r"`([^`]*)`", cell)
+
+
+def class_rows(text):
+    """Each class row: key, name, tokens, meaning, codes cell, values, verdict, answer."""
+    out = []
+    for cells in table(text, "classes"):
+        assert len(cells) == 8, "class row has %d cells: %r" % (len(cells), cells[:2])
+        key, name, tokens, meaning, codes, values, verdict, answer = cells
+        key = spans(key)[0]
+        verdict = verdict.strip("*")
+        out.append(dict(key=key, name=name, tokens=tokens, meaning=meaning, codes=codes,
+                        values=spans(values)[0], verdict=verdict, answer=answer,
+                        examples=spans(codes)))
+    return out
+
+
+def population(rows):
+    """[(key, code, value)] the TSV must hold, in a fixed order."""
+    out = []
+    for r in rows:
+        if r["verdict"] == "SUPPORT":
+            codes = generated(r["key"])
+        else:
+            codes = r["examples"]
+        for c in codes:
+            for v in VALUE_SETS[r["values"]]:
+                out.append((r["key"], c, v))
+    return out
+
+
+def calc_answers(cells):
+    """Calc's displayed text for each (key, code, value)."""
+    import uno
+    from com.sun.star.beans import PropertyValue
+    from com.sun.star.lang import Locale
+
+    def prop(n, v):
+        p = PropertyValue(); p.Name = n; p.Value = v
+        return p
+
+    base = "/tmp/es103-bar" if os.path.isdir("/tmp/es103-bar") else None
+    tmp = tempfile.mkdtemp(prefix="format-code-calc-", dir=base)
+    pipe = "fcc%d" % os.getpid()
+    env = dict(os.environ, LC_ALL="C.UTF-8", LANG="C.UTF-8")
+    soffice = next(b for b in ("soffice", "libreoffice") if shutil.which(b))
+    proc = subprocess.Popen([soffice, "--headless", "--invisible", "--norestore", "--nolockcheck",
+                             "-env:UserInstallation=file://" + os.path.join(tmp, "profile"),
+                             "--accept=pipe,name=%s;urp;" % pipe],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            env=env, start_new_session=True)
+    try:
+        lctx = uno.getComponentContext()
+        res = lctx.ServiceManager.createInstanceWithContext("com.sun.star.bridge.UnoUrlResolver", lctx)
+        ctx = None
+        for _ in range(240):
+            try:
+                ctx = res.resolve("uno:pipe,name=%s;urp;StarOffice.ComponentContext" % pipe)
+                break
+            except Exception:
+                time.sleep(0.5)
+        assert ctx is not None, "LibreOffice did not answer on its pipe"
+        desk = ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", ctx)
+        doc = desk.loadComponentFromURL("private:factory/scalc", "_blank", 0, (prop("Hidden", True),))
+        nf = doc.NumberFormats
+        loc = Locale("en", "US", "")
+        sh = doc.Sheets.getByIndex(0)
+        keys = {}
+        for code in sorted({c for _k, c, _v in cells}):
+            try:
+                k = nf.queryKey(code, loc, False)
+                keys[code] = k if k != -1 else nf.addNew(code, loc)
+            except Exception as e:
+                if "MalformedNumberFormat" not in type(e).__name__ + repr(e):
+                    raise
+                keys[code] = None
+        shown = []
+        for r, (_k, code, value) in enumerate(cells):
+            cell = sh.getCellByPosition(0, r)
+            if keys[code] is None:
+                shown.append(None)
+                continue
+            if value.startswith('"'):
+                cell.setString(json.loads(value))
+            else:
+                cell.setValue(float(value))
+            cell.NumberFormat = keys[code]
+            shown.append(cell.getString())
+        out = os.path.join(tmp, "shown.csv")
+        doc.storeToURL("file://" + out, (prop("FilterName", SHOWN_FILTER),
+                                          prop("FilterOptions", SHOWN_OPTIONS)))
+        doc.close(True)
+        try:
+            desk.terminate()
+        except Exception:
+            pass
+        grid = list(csv.reader(open(out, newline="", encoding="utf-8")))
+    finally:
+        try:
+            proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, 9)
+            proc.wait()
+        shutil.rmtree(tmp, ignore_errors=True)
+    answers = []
+    for r, s in enumerate(shown):
+        if s is None:
+            answers.append(None)
+            continue
+        got = grid[r][0] if r < len(grid) and grid[r] else ""
+        assert got == s, "row %d %r: CSV %r but the cell shows %r" % (r, cells[r][1], got, s)
+        answers.append(got)
+    return answers
+
+
+def render(cells, answers):
+    lines = ["key\tcode\tvalue\tcalc"]
+    for (k, c, v), a in zip(cells, answers):
+        assert "\t" not in c and "\n" not in c
+        lines.append("\t".join([k, c, v, "REJECTED" if a is None else json.dumps(a, ensure_ascii=False)]))
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    rows = class_rows(open(DOC, encoding="utf-8").read())
+    cells = population(rows)
+    assert cells, "empty population"
+    answers = calc_answers(cells)
+    assert len(answers) == len(cells)
+    out = render(cells, answers)
+    rejected = sum(a is None for a in answers)
+    if "--check" in sys.argv[1:]:
+        same = open(TSV, encoding="utf-8").read() == out
+        print("format_code_calc: rows=%d rejected=%d %s" % (len(cells), rejected,
+              "SAME" if same else "DIFFERS from tests/format_code_calc.tsv"))
+        sys.exit(0 if same else 1)
+    open(TSV, "w", encoding="utf-8").write(out)
+    print("format_code_calc: rows=%d rejected=%d wrote tests/format_code_calc.tsv" % (len(cells), rejected))
+
+
+if __name__ == "__main__":
+    main()
