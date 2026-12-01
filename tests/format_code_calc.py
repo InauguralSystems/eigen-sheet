@@ -295,6 +295,31 @@ def calc_answers(cells, group=lambda code: code):
     return answers
 
 
+# Case-twin pairs re-recorded by --check, each code in its own document,
+# and compared with the table: in one shared document the second of each
+# pair took the first one's answer.
+TWINS = [("currency", "[$eur]0.00E+0"), ("currency", "[$EUR]0.00E+0"),
+         ("exponent", "0.00e+00"), ("exponent", "0.00E+00"),
+         ("currency", "[$eur]0.00"), ("currency", "[$EUR]0.00"),
+         ("exponent", "0.0e+0"), ("exponent", "0.0E+0")]
+
+
+def check_twins(table):
+    """Re-record TWINS in isolation; return the number of cells that differ
+    from `table` ({(key, code, value): calc text})."""
+    sample = [k for k in table if (k[0], k[1]) in TWINS]
+    assert len({(k, c) for k, c, _v in sample}) == len(TWINS), "a twin is missing from the table"
+    got = calc_answers(sample)
+    differ = 0
+    for cell, a in zip(sample, got):
+        text = "REJECTED" if a is None else json.dumps(a, ensure_ascii=False)
+        if text != table[cell]:
+            differ += 1
+            print("TWIN-DIFF %s | %s | %s | table=%s | isolated=%s" % (cell + (table[cell], text)))
+    print("format_code_calc: twins=%d cells=%d differ=%d" % (len(TWINS), len(sample), differ))
+    return differ
+
+
 def render(cells, answers):
     lines = ["key\tcode\tvalue\tcalc"]
     for (k, c, v), a in zip(cells, answers):
@@ -323,7 +348,10 @@ def main():
     out = render(cells, answers)
     rejected = sum(a is None for a in answers)
     if "--check" in sys.argv[1:]:
-        same = open(TSV, encoding="utf-8").read() == out
+        recorded = open(TSV, encoding="utf-8").read()
+        table = {tuple(l.split("\t")[:3]): l.split("\t")[3] for l in recorded.split("\n")[1:] if l}
+        twins_differ = check_twins(table)
+        same = recorded == out and twins_differ == 0
         print("format_code_calc: rows=%d rejected=%d %s" % (len(cells), rejected,
               "SAME" if same else "DIFFERS from tests/format_code_calc.tsv"))
         sys.exit(0 if same else 1)
