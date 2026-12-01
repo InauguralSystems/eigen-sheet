@@ -9,6 +9,9 @@
   tests/behaviour_table.py --freeze-formats <main-sheet.eigs> <eigenscript>
       Freezes only the formatter matrix, preserving every prior row byte for
       byte (apart from the status-row IDs displaced by the inserted rows).
+  tests/behaviour_table.py --refreeze-format-calc
+      Rewrites only the `calc` column of the cell-format rows, from the text
+      Calc displays (the CSV filter's "save cell contents as shown").
   tests/behaviour_table.py [--check]
       Evaluates every row with this tree's sheet.eigs on $EIGENSCRIPT and
       compares it with the table's `main` column. A row may differ from main
@@ -22,7 +25,8 @@ changed a result elsewhere. A frozen table makes a change in any cell show at
 once, whether or not a review looked there.
 
 Columns of behaviour_table.tsv: id, formula, kind, position, main, calc.
-`main` is eigen-sheet's display text; `calc` is Calc's CSV text. A row
+`main` is eigen-sheet's display text; `calc` is Calc's CSV text (for
+cell-format rows, the text Calc displays). A row
 where they differ is information, not a failure: the table freezes main.
 The status-bar rows (position `status`) have no Calc column (`-`): Calc has
 no status bar. Each runs in its own process, because a crash there must not
@@ -439,13 +443,26 @@ def calc_values(table_rows):
         wb.calculation.fullCalcOnLoad = True
         xlsx = os.path.join(tmp, "table.xlsx"); wb.save(xlsx)
         profile = "file://" + os.path.join(tmp, "profile")
-        subprocess.run([SOFFICE, "--headless", "--norestore", "--nolockcheck",
-                        "-env:UserInstallation=" + profile, "--convert-to", "csv",
-                        "--outdir", tmp, xlsx], capture_output=True, timeout=600)
-        csvs = glob.glob(os.path.join(tmp, "*.csv"))
-        if not csvs: sys.exit("behaviour_table: LibreOffice produced no CSV")
-        grid = list(csv.reader(open(csvs[0], newline="")))
-        return [(grid[i][12] if i < len(grid) and len(grid[i]) > 12 else "") for i in range(len(table_rows))]
+
+        def export(name, filt):
+            out = os.path.join(tmp, name); os.mkdir(out)
+            subprocess.run([SOFFICE, "--headless", "--norestore", "--nolockcheck",
+                            "-env:UserInstallation=" + profile, "--convert-to", filt,
+                            "--outdir", out, xlsx], capture_output=True, timeout=600)
+            csvs = glob.glob(os.path.join(out, "*.csv"))
+            if not csvs: sys.exit("behaviour_table: LibreOffice produced no CSV")
+            grid = list(csv.reader(open(csvs[0], newline="")))
+            return [(grid[i][12] if i < len(grid) and len(grid[i]) > 12 else "")
+                    for i in range(len(table_rows))]
+
+        # Formula rows keep the default export (the cell's value). A cell-format
+        # row's cell holds a plain number, so the default export is that number,
+        # unformatted; its oracle is the text Calc DISPLAYS, which the CSV filter
+        # writes only with token 9 ("save cell contents as shown") set.
+        raw = export("raw", "csv")
+        shown = export("shown", "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,true")
+        return [shown[i] if p == "cell-format" else raw[i]
+                for i, (_f, _k, p) in enumerate(table_rows)]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -516,6 +533,25 @@ def freeze_formats(main_src, eigs):
           (len(fr), len(prior)))
 
 
+def refreeze_format_calc():
+    """Rewrite only the `calc` column of the cell-format rows, from Calc's
+    displayed text. Every other byte of the table stays as it was."""
+    if SOFFICE is None: sys.exit("behaviour_table: no LibreOffice")
+    head, prior = load(TABLE)
+    cf = [r for r in prior if r["position"] == "cell-format"]
+    if not cf: sys.exit("behaviour_table: no cell-format rows")
+    shown = calc_values([(r["formula"], r["kind"], "cell-format") for r in cf])
+    by_id = {r["id"]: esc(v) for r, v in zip(cf, shown)}
+    changed = 0
+    with open(TABLE, "w") as fh:
+        fh.write("\t".join(head) + "\n")
+        for r in prior:
+            c = by_id.get(r["id"], r["calc"])
+            changed += c != r["calc"]
+            fh.write("\t".join([r["id"], r["formula"], r["kind"], r["position"], r["main"], c]) + "\n")
+    print("re-froze the calc column of %d cell-format rows (%d changed)" % (len(cf), changed))
+
+
 def load(path):
     with open(path) as fh:
         lines = fh.read().split("\n")
@@ -574,6 +610,8 @@ if __name__ == "__main__":
         freeze(a[1], a[2])
     elif a[:1] == ["--freeze-formats"] and len(a) == 3:
         freeze_formats(a[1], a[2])
+    elif a == ["--refreeze-format-calc"]:
+        refreeze_format_calc()
     elif a in ([], ["--check"]):
         sys.exit(check())
     else:
