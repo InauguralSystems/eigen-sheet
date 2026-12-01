@@ -1,0 +1,1 @@
+- Document Calc's closed number-format syntax inventory and check every scanner token class is mapped (#103).
