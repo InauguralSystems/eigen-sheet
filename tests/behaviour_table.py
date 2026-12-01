@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Frozen behaviour table: every formula template x every value kind x
+{cell, range, literal}, as main computes it and as LibreOffice Calc does.
+
+  tests/behaviour_table.py --freeze <main-sheet.eigs> <eigenscript>
+      Evaluates every row with that sheet.eigs and runtime (main's sheet.eigs
+      on the v0.48.0 release when the table is frozen) and with headless
+      Calc, and writes tests/behaviour_table.tsv.
+  tests/behaviour_table.py [--check]
+      Evaluates every row with this tree's sheet.eigs on $EIGENSCRIPT and
+      compares it with the table's `main` column. A row may differ from main
+      only when tests/behaviour_changes.tsv lists it with the new value; that
+      file says why (usually: the new value is Calc's). Exit 1 on any other
+      difference, on a listed change that did not happen, or on a row count
+      that is not the table's.
+
+Why: three review-driven fix rounds on #103 each fixed their targets and
+changed a result elsewhere. A frozen table makes a change in any cell show at
+once, whether or not a review looked there.
+
+Columns of behaviour_table.tsv: id, formula, kind, position, main, calc.
+`main` is eigen-sheet's display text; `calc` is Calc's CSV text. A row
+where they differ is information, not a failure: the table freezes main.
+The status-bar rows (position `status`) have no Calc column (`-`): Calc has
+no status bar. Each runs in its own process, because a crash there must not
+stop the other rows; a crash is recorded as `CRASH`.
+"""
+import csv, glob, os, shutil, subprocess, sys, tempfile
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TABLE = os.path.join(REPO, "tests", "behaviour_table.tsv")
+CHANGES = os.path.join(REPO, "tests", "behaviour_changes.tsv")
+SOFFICE = next((b for b in ("libreoffice", "soffice", "localc") if shutil.which(b)), None)
+
+# Input cells, one per value kind. `literal` is the same value written inside
+# a formula; None means the kind has no literal form.
+KINDS = [
+    # kind,          cell, raw cell content,      xlsx value,            literal
+    ("int",          "K1", "5",                   5,                     "5"),
+    ("large_int",    "K2", "5000000000",          5000000000,            "5000000000"),
+    ("float",        "K3", "1.5",                 1.5,                   "1.5"),
+    ("neg_float",    "K4", "-2.5",                -2.5,                  "-2.5"),
+    # Text that looks like a number: a formula giving text, in both engines
+    # (a cell holding 12 is a number in both).
+    ("num_text",     "K5", '="12"',               '="12"',               '"12"'),
+    ("long_num_text", "K6", '="1234567890123456"', '="1234567890123456"', '"1234567890123456"'),
+    ("tiny_num_text", "K7", '="0.000000000000001"', '="0.000000000000001"', '"0.000000000000001"'),
+    ("text",         "K8", "abc",                 "abc",                 '"abc"'),
+    ("error",        "K9", "=1/0",                "=1/0",                "1/0"),
+    ("empty",        "K10", None,                 None,                  None),
+    ("huge",         "K11", "1E308",              1e308,                 "1E308"),
+    # a second huge cell, so a selection of two overflows its sum (#103's stop, defect 1)
+    ("huge2",        "K12", "1E308",              1e308,                 None),
+]
+
+# Formula templates; {} is the argument under test.
+TEMPLATES = [
+    "{}", "{}+1", "{}*2", "-{}", "{}/2", "{}^2", '{}&"x"', "{}=12", "{}>1",
+    "ABS({})", "INT({})", "SIGN({})", "SQRT({})", "TRUNC({})", "ROUND({},2)", "ROUND(2.567,{})",
+    "ROUNDUP({},1)", "ROUNDDOWN({},1)", "CEILING({},1)", "FLOOR({},1)", "MOD({},3)", "MOD(7,{})",
+    "POWER({},2)", "POWER(2,{})",
+    "SUM({})", "SUM({},1)", "PRODUCT({})", "PRODUCT({},2)", "COUNT({})", "COUNT({},1)",
+    "COUNTA({})", "COUNTBLANK({})", "AVERAGE({})", "AVERAGE({},1)", "MIN({})", "MAX({})",
+    "MEDIAN({})", "STDEV({},1)", "VAR({},1)", "SUMPRODUCT({})",
+    'COUNTIF({},">1")', 'SUMIF({},">1")', 'AVERAGEIF({},">1")',
+    "LEN({})", "UPPER({})", "LOWER({})", "TRIM({})", "LEFT({},2)", 'LEFT("hello",{})',
+    'RIGHT("hello",{})', 'MID("hello",{},2)', 'REPT("ab",{})', "LEN(REPT(\"ab\",{}))", "VALUE({})",
+    'TEXT({},"0.00")', 'CONCATENATE({},"y")', "EXACT({},12)", "CHAR({})", "CODE({})",
+    "IF({},1,2)", "IFERROR({},7)", "IFNA({},7)", "NOT({})", "AND({},1)", "OR({},0)",
+    "ISNUMBER({})", "ISTEXT({})", "ISERROR({})", "ISBLANK({})", "ISEVEN({})", "TYPE({})",
+    "DATE({},1,1)", "YEAR({})", "MATCH({},K1:K12,0)", "INDEX(K1:K12,{})",
+]
+
+
+def lua_quote(s):
+    return s.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def rows():
+    out = []
+    for t in TEMPLATES:
+        for kind, cell, _raw, _x, lit in KINDS:
+            out.append((t.format(cell), kind, "cell"))
+            out.append((t.format(cell + ":" + cell), kind, "range"))
+            if lit is not None:
+                out.append((t.format(lit), kind, "literal"))
+    seen = set(); uniq = []
+    for f, k, p in out:
+        if (f, k, p) not in seen:
+            seen.add((f, k, p)); uniq.append(("=" + f, k, p))
+    return uniq
+
+
+# Status bar: the renderer's own expression (sheet.eigs run loop) over a
+# selection of each kind and of two kinds together.
+STATUS_SELECTIONS = [(k[1], k[1], k[0]) for k in KINDS] + [
+    ("K1", "K2", "int+large_int"), ("K11", "K12", "huge+huge2"), ("K1", "K12", "all"),
+    ("K3", "K4", "float+neg_float")]
+# load_file, not import: the renderer's _fmt is not exported.
+STATUS_APP = r'''load_file of "eigs_modules/sheet/sheet.eigs"
+s is new_sheet of null
+%s
+recalc of s
+local stats is range_stats of [s, %d, %d, %d, %d]
+if stats.count > 0:
+    local avg is stats.sum / stats.count
+    print of ("Sum: " + (_fmt of stats.sum) + "   Average: " + (_fmt of avg) + "   Count: " + (str of stats.count))
+else:
+    print of "empty"
+'''
+
+
+def input_lines():
+    out = []
+    for _k, cell, raw, _x, _l in KINDS:
+        if raw is not None:
+            out.append('sheet.set_cell of [s, "%s", "%s"]' % (cell, lua_quote(raw)))
+    return out
+
+
+def col_row(a):
+    i = 0
+    while a[i].isalpha(): i += 1
+    c = 0
+    for ch in a[:i]: c = c * 26 + (ord(ch) - 64)
+    return c - 1, int(a[i:]) - 1
+
+
+def run_dir(sheet_src, tmp):
+    md = os.path.join(tmp, "run", "eigs_modules", "sheet"); os.makedirs(md, exist_ok=True)
+    shutil.copy(sheet_src, os.path.join(md, "sheet.eigs"))
+    for extra in ("pdf.eigs", "eigs.json"):
+        shutil.copy(os.path.join(REPO, extra), md)
+    return os.path.join(tmp, "run")
+
+
+MEM_CAP = 1536 * 1024 * 1024  # address-space cap per run: a 4 GB box must not swap on REPT("ab",5E9)
+
+
+def _cap():
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (MEM_CAP, MEM_CAP))
+
+
+def run_capped(eigs, app, cwd, secs):
+    try:
+        r = subprocess.run([eigs, app], cwd=cwd, capture_output=True, text=True, timeout=secs,
+                           preexec_fn=_cap)
+        return r.returncode, r.stdout
+    except subprocess.TimeoutExpired:
+        return "timeout", ""
+
+
+def one_row(eigs, rd, formula):
+    lines = ["import sheet", "s is sheet.new_sheet of null"] + input_lines()
+    lines += ['sheet.set_cell of [s, "M1", "%s"]' % lua_quote(formula), "sheet.recalc of s",
+              'print of (sheet.display of [s, "M1"])']
+    app = os.path.join(rd, "one.eigs"); open(app, "w").write("\n".join(lines) + "\n")
+    rc, out = run_capped(eigs, app, rd, 30)
+    if rc == "timeout":
+        return "HANG"
+    first = out.split("\n")[0] if out else ""
+    return first if rc == 0 else "CRASH"
+
+
+BATCH = 100  # rows per eigen-sheet process: one sheet's recalc grows faster than linearly
+
+
+def eigen_values(sheet_src, eigs, table_rows):
+    tmp = tempfile.mkdtemp(prefix="eigen-sheet-table-")
+    try:
+        rd = run_dir(sheet_src, tmp)
+        got = []
+        for b0 in range(0, len(table_rows), BATCH):
+            part = table_rows[b0:b0 + BATCH]
+            lines = ["import sheet", "s is sheet.new_sheet of null"] + input_lines()
+            for i, (f, _k, _p) in enumerate(part, 1):
+                lines.append('sheet.set_cell of [s, "M%d", "%s"]' % (i, lua_quote(f)))
+            lines.append("sheet.recalc of s")
+            for i in range(1, len(part) + 1):
+                lines.append('print of (sheet.display of [s, "M%d"])' % i)
+            app = os.path.join(rd, "app.eigs"); open(app, "w").write("\n".join(lines) + "\n")
+            rc, out = run_capped(eigs, app, rd, 120)
+            out = out.split("\n")[:len(part)]
+            if rc != 0 or len(out) != len(part):
+                # One row stops the batch (a hang, or a refusal that ends the
+                # program): run the batch's rows one by one; the row that
+                # cannot finish records HANG or CRASH as its value.
+                out = [one_row(eigs, rd, f) for f, _k, _p in part]
+            got += out
+        status = []
+        for a, b, kind in STATUS_SELECTIONS:
+            c0, r0 = col_row(a); c1, r1 = col_row(b)
+            sapp = os.path.join(rd, "status.eigs")
+            open(sapp, "w").write(STATUS_APP % ("\n".join(l.replace("sheet.set_cell", "set_cell") for l in input_lines()), c0, r0, c1, r1))
+            src, sout = run_capped(eigs, sapp, rd, 60)
+            v = "HANG" if src == "timeout" else (sout.strip() if src == 0 else "CRASH")
+            status.append(("status(%s:%s)" % (a, b), kind, "status", v))
+        return got, status
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def calc_values(table_rows):
+    import openpyxl
+    tmp = tempfile.mkdtemp(prefix="eigen-sheet-table-calc-")
+    try:
+        wb = openpyxl.Workbook(); ws = wb.active
+        for _k, cell, _raw, x, _l in KINDS:
+            if x is not None: ws[cell] = x
+        for i, (f, _k, _p) in enumerate(table_rows, 1):
+            ws.cell(i, 13).value = f
+        wb.calculation.fullCalcOnLoad = True
+        xlsx = os.path.join(tmp, "table.xlsx"); wb.save(xlsx)
+        profile = "file://" + os.path.join(tmp, "profile")
+        subprocess.run([SOFFICE, "--headless", "--norestore", "--nolockcheck",
+                        "-env:UserInstallation=" + profile, "--convert-to", "csv",
+                        "--outdir", tmp, xlsx], capture_output=True, timeout=600)
+        csvs = glob.glob(os.path.join(tmp, "*.csv"))
+        if not csvs: sys.exit("behaviour_table: LibreOffice produced no CSV")
+        grid = list(csv.reader(open(csvs[0], newline="")))
+        return [(grid[i][12] if i < len(grid) and len(grid[i]) > 12 else "") for i in range(len(table_rows))]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def esc(v): return v.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
+
+
+def freeze(main_src, eigs):
+    if SOFFICE is None: sys.exit("behaviour_table: no LibreOffice")
+    tr = rows()
+    main, status = eigen_values(main_src, eigs, tr)
+    calc = calc_values(tr)
+    with open(TABLE, "w") as fh:
+        fh.write("id\tformula\tkind\tposition\tmain\tcalc\n")
+        n = 0
+        for (f, k, p), m, c in zip(tr, main, calc):
+            n += 1; fh.write("%d\t%s\t%s\t%s\t%s\t%s\n" % (n, esc(f), k, p, esc(m), esc(c)))
+        for f, k, p, m in status:
+            n += 1; fh.write("%d\t%s\t%s\t%s\t%s\t-\n" % (n, esc(f), k, p, esc(m)))
+    print("froze %d rows (%d formula, %d status) into %s" % (n, len(tr), len(status), TABLE))
+
+
+def load(path):
+    with open(path) as fh:
+        lines = fh.read().split("\n")
+    head, body = lines[0].split("\t"), [l for l in lines[1:] if l]
+    return head, [dict(zip(head, l.split("\t"))) for l in body]
+
+
+def check():
+    eigs = os.environ.get("EIGENSCRIPT", "eigenscript")
+    _h, table = load(TABLE)
+    changes = {}
+    if os.path.exists(CHANGES):
+        _h2, ch = load(CHANGES)
+        changes = {c["id"]: c for c in ch}
+    tr = rows()
+    nform = sum(1 for t in table if t["position"] != "status")
+    if nform != len(tr) or len(table) != len(tr) + len(STATUS_SELECTIONS) or not tr:
+        sys.exit("behaviour_table: table has %d rows (%d formula); the generator makes %d formula + %d status"
+                 % (len(table), nform, len(tr), len(STATUS_SELECTIONS)))
+    for (f, k, p), t in zip(tr, table):
+        if esc(f) != t["formula"] or k != t["kind"] or p != t["position"]:
+            sys.exit("behaviour_table: row %s is %s, the generator makes %s" % (t["id"], t["formula"], f))
+    got, status = eigen_values(os.path.join(REPO, "sheet.eigs"), eigs, tr)
+    now = [esc(g) for g in got] + [esc(s[3]) for s in status]
+    bad = changed_ok = 0
+    for t, v in zip(table, now):
+        c = changes.get(t["id"])
+        want = c["new"] if c else t["main"]
+        if v == want:
+            changed_ok += 1 if c else 0
+            continue
+        bad += 1
+        print("DIFF id=%s %s [%s/%s] main=%s calc=%s now=%s%s" % (
+            t["id"], t["formula"], t["kind"], t["position"], t["main"], t["calc"], v,
+            (" listed-change=" + c["new"]) if c else ""))
+    for cid in changes:
+        if not any(t["id"] == cid for t in table):
+            bad += 1; print("DIFF listed change id=%s is not a table row" % cid)
+    print("behaviour_table: rows=%d same-as-main=%d listed-changes=%d differ=%d"
+          % (len(table), len(table) - bad - changed_ok, changed_ok, bad))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["--freeze"] and len(a) == 3:
+        freeze(a[1], a[2])
+    elif a in ([], ["--check"]):
+        sys.exit(check())
+    else:
+        sys.exit(__doc__)
