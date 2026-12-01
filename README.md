@@ -230,7 +230,9 @@ layer, and a UDF's argument cells are captured as dependencies, so it recalcs
 in order and updates when its inputs change.
 **Number formats:** `set_format` / `TEXT` — decimals, thousands grouping,
 percent, currency, and `Y`/`M`/`D` date codes (`#,##0.00`, `0%`,
-`$#,##0.00`, `YYYY-MM-DD`). **Cell styling:** `set_style` — background fill,
+`$#,##0.00`, `YYYY-MM-DD`). The codes read the way Calc reads them are the
+SUPPORT classes of `docs/format-code-syntax.md`; any other code is refused
+whole and shows `#FMT`. **Cell styling:** `set_style` — background fill,
 text color, alignment (left/right/center), bold; applied in `draw_grid` and
 saved with the sheet. **Conditional formatting:** `set_conditional` — rules
 (`= <> > < >= <=`, `between`, `contains`) whose style applies when the cell's

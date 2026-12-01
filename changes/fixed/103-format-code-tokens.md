@@ -1,0 +1,1 @@
+- Number-format codes are read as symbols the way Calc's scanner reads them, so an `e` in quoted text, after `\` or in a date no longer turns a code scientific (`0.00 "each"` shows `1234.50 each`); `?` placeholders, divisor commas, empty and text sections, and Calc's calendar for dates follow Calc; a code outside the format-code bar's SUPPORT classes shows `#FMT` (#103).
