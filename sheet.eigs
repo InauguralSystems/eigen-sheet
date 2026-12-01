@@ -3286,89 +3286,86 @@ define _fmt_number(value, code) as:
     if (_contains of [code, "%"]) == 1 and (value >= 1.7e306 or value <= 0 - 1.7e306):
         return "#FMT"
 
-    # Scientific formats interpret the mantissa and exponent placeholders.
+    # Scientific formats interpret the pattern: the mantissa's integer
+    # placeholders (more than one asks for an exponent that is a multiple of
+    # their count, "##0.0E+0" -> 100.0E+306), its decimals, the exponent's
+    # digits and sign, and the exponent letter as the pattern spells it.
     local epos is 0 - 1
     for ei in range of (len of code):
-        if (char_at of [code, ei]) == "E":
+        if epos < 0 and (char_at of [code, ei]) == "E":
             epos is ei
     if epos >= 0:
         local av is value
-        local sign is ""
+        local neg is 0
         if av < 0:
-            sign is "-"
+            neg is 1
             av is 0 - av
 
-        local dotpos is 0 - 1
+        local ms is 0 - 1
+        local seen_dot is 0
         local integer_places is 0
+        local integer_zeros is 0
         local decimals is 0
         for si in range of epos:
             local sc is char_at of [code, si]
+            if sc == "." or sc == "0" or sc == "#":
+                if ms < 0:
+                    ms is si
             if sc == ".":
-                dotpos is si
+                seen_dot is 1
             elif sc == "0" or sc == "#":
-                if dotpos < 0:
+                if seen_dot == 0:
                     integer_places is integer_places + 1
-                else:
+                    if sc == "0":
+                        integer_zeros is integer_zeros + 1
+                elif sc == "0":
                     decimals is decimals + 1
+        if ms < 0:
+            ms is epos
         if integer_places < 1:
             integer_places is 1
+        if integer_zeros < 1:
+            integer_zeros is 1
 
         local exponent_digits is 0
         local exponent_plus is 0
         local xi is epos + 1
-        loop while xi < (len of code):
-            local xc is char_at of [code, xi]
-            if xc == "0":
-                exponent_digits is exponent_digits + 1
-            elif xc == "+":
+        loop while xi < (len of code) and ((char_at of [code, xi]) == "+" or (char_at of [code, xi]) == "-"):
+            if (char_at of [code, xi]) == "+":
                 exponent_plus is 1
+            xi is xi + 1
+        loop while xi < (len of code) and ((char_at of [code, xi]) == "0" or (char_at of [code, xi]) == "#"):
+            if (char_at of [code, xi]) == "0":
+                exponent_digits is exponent_digits + 1
             xi is xi + 1
         if exponent_digits < 1:
             exponent_digits is 1
+        local prefix is substr of [code, 0, ms]
+        local suffix is substr of [code, xi, (len of code) - xi]
 
+        # The mantissa is the displayed digits shifted by the exponent and
+        # rounded half away from zero; a mantissa that rounds up to the next
+        # power of ten (9.995 -> 10.00) moves to the next exponent instead.
         local exponent is 0
-        local mantissa is av
+        local mdg is {"d": "", "e": 0}
         if av != 0:
-            local rawparts is split of [str of av, "e"]
-            if (len of rawparts) == 2:
-                exponent is num of rawparts[1]
-                mantissa is num of rawparts[0]
-            else:
-                loop while mantissa >= 10:
-                    mantissa is mantissa / 10
-                    exponent is exponent + 1
-                loop while mantissa < 1:
-                    mantissa is mantissa * 10
-                    exponent is exponent - 1
-            # Multiple integer placeholders request engineering-style groups.
+            local dg is _calc_digits of av
+            exponent is dg.e
             if integer_places > 1:
                 local shift is exponent % integer_places
                 if shift < 0:
                     shift is shift + integer_places
-                mantissa is mantissa * (pow of [10, shift])
                 exponent is exponent - shift
-
-        local factor is pow of [10, decimals]
-        local rounded is floor of (mantissa * factor + 0.5) / factor
-        local limit is pow of [10, integer_places]
-        if rounded >= limit:
-            rounded is rounded / limit
-            exponent is exponent + integer_places
-        # A negative input which rounds to zero is displayed as positive zero.
-        if rounded == 0:
-            sign is ""
-
-        local mtext is _number_text of rounded
+            mdg is _round_digits of [dg, exponent - decimals]
+            if mdg.e >= exponent + integer_places:
+                exponent is exponent + integer_places
+                mdg is _round_digits of [dg, exponent - decimals]
+            mdg is {"d": mdg.d, "e": mdg.e - exponent}
+        local mtext is _digits_int of mdg
+        loop while (len of mtext) < integer_zeros:
+            mtext is "0" + mtext
         if decimals > 0:
-            if (_contains of [mtext, "."]) == 0:
-                mtext is mtext + "."
-            local mparts is split of [mtext, "."]
-            local have is 0
-            if (len of mparts) == 2:
-                have is len of mparts[1]
-            loop while have < decimals:
-                mtext is mtext + "0"
-                have is have + 1
+            mtext is mtext + "." + (_digits_frac of [mdg, decimals])
 
         local esign is ""
         if exponent < 0:
@@ -3376,10 +3373,13 @@ define _fmt_number(value, code) as:
             exponent is 0 - exponent
         elif exponent_plus == 1:
             esign is "+"
-        local etext is _number_text of exponent
+        local etext is str of exponent
         loop while (len of etext) < exponent_digits:
             etext is "0" + etext
-        return sign + mtext + "e" + esign + etext
+        local stext is prefix + mtext + (char_at of [code, epos]) + esign + etext + suffix
+        if neg == 1 and sections_used == 1:
+            return "-" + stext
+        return stext
     local n is len of code
     local ns is 0 - 1
     local ne is 0 - 1
