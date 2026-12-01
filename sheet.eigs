@@ -3124,26 +3124,141 @@ define _group_thousands(s) as:
         out is out + (char_at of [s, i])
     return out
 
-# Expand a positive scientific spelling (for example 1e+308) as an integer.
-# This is used only when fixed-point scaling itself would overflow binary64.
-define _expand_positive_scientific(value, exponent_offset) as:
-    local parts is split of [str of value, "e"]
-    if (len of parts) != 2:
-        return str of value
-    local mantissa is parts[0]
-    local exponent is num of parts[1]
+# ---- decimal digits as Calc shows them ---------------------------------
+# A positive finite number as a digit string `d` (no leading zeros) and the
+# decimal place `e` of its first digit: 1234.5 -> {d: "12345", e: 3}. The
+# digits are the shortest spelling that reads back as the same double.
+define _spelling(a) as:
+    # An integer-kind number spells every digit; its double's spelling is
+    # the shortest one.
+    local s is str of (a + 0.0)
+    local mant is s
+    local ex is 0
+    local parts is split of [s, "e"]
+    if (len of parts) == 2:
+        mant is parts[0]
+        ex is num of parts[1]
     local digits is ""
-    local before_dot is len of mantissa
-    for i in range of (len of mantissa):
-        local ch is char_at of [mantissa, i]
+    local intlen is 0 - 1
+    for i in range of (len of mant):
+        local ch is char_at of [mant, i]
         if ch == ".":
-            before_dot is i
+            intlen is len of digits
         else:
             digits is digits + ch
-    local integer_digits is before_dot + exponent + exponent_offset
-    loop while (len of digits) < integer_digits:
-        digits is digits + "0"
-    return digits
+    if intlen < 0:
+        intlen is len of digits
+    local lz is 0
+    loop while lz < (len of digits) - 1 and (char_at of [digits, lz]) == "0":
+        lz is lz + 1
+    digits is substr of [digits, lz, (len of digits) - lz]
+    local tz is len of digits
+    loop while tz > 1 and (char_at of [digits, tz - 1]) == "0":
+        tz is tz - 1
+    return {"d": substr of [digits, 0, tz], "e": intlen - 1 - lz + ex}
+
+# Round a digit string half away from zero so that its last digit sits at
+# decimal place `place`. A result of zero has d == "".
+define _round_digits(dg, place) as:
+    local d is dg.d
+    local e is dg.e
+    local keep is e - place + 1
+    if keep >= (len of d):
+        return dg
+    if keep < 0:
+        return {"d": "", "e": place}
+    local up is (num of (char_at of [d, keep])) >= 5
+    local head is substr of [d, 0, keep]
+    if not up:
+        return {"d": head, "e": e}
+    if keep == 0:
+        return {"d": "1", "e": e + 1}
+    # Increment the kept digits; a run of nines carries into a new digit.
+    local i is keep - 1
+    local tail is ""
+    loop while i >= 0 and (char_at of [head, i]) == "9":
+        tail is tail + "0"
+        i is i - 1
+    if i < 0:
+        return {"d": "1" + tail, "e": e + 1}
+    local bumped is str of ((num of (char_at of [head, i])) + 1)
+    return {"d": (substr of [head, 0, i]) + bumped + tail, "e": e}
+
+# Calc's displayed digits of a positive finite number: an integer below 2^53
+# in full, anything else at most 15 significant digits (its shortest
+# spelling rounded half away from zero).
+define _calc_digits(a) as:
+    local dg is _spelling of a
+    if a == (floor of a) and a < 9007199254740992:
+        return dg
+    return _round_digits of [dg, dg.e - 14]
+
+# The places 0..e of a digit string ("0" when it has none) and the places
+# -1..-decimals, padded with zeros.
+define _digits_int(dg) as:
+    if (len of dg.d) == 0 or dg.e < 0:
+        return "0"
+    local out is ""
+    for p in range of (dg.e + 1):
+        if p < (len of dg.d):
+            out is out + (char_at of [dg.d, p])
+        else:
+            out is out + "0"
+    return out
+
+define _digits_frac(dg, decimals) as:
+    local out is ""
+    for k in range of decimals:
+        local i is dg.e + k + 1
+        if i >= 0 and i < (len of dg.d):
+            out is out + (char_at of [dg.d, i])
+        else:
+            out is out + "0"
+    return out
+
+# Calc's rounding of a value to `decimals` places before it is shown
+# (rtl::math::round, "corrected" mode): no places rounds the double half away
+# from zero; otherwise the value is scaled by 10^decimals, approximated to 15
+# significant digits, and floored after adding one half. Values whose binary
+# form holds no fraction at that scale are returned unchanged.
+define _approx_value(x) as:
+    if x > 2199023255552 or x == (floor of x):
+        return x
+    local x11 is x * 2048
+    if x11 == (floor of x11):
+        return x
+    local n is 14 - (_spelling of x).e
+    local f is pow of [10, abs of n]
+    local y is x * f
+    if n < 0:
+        y is x / f
+    if y > 1.7976931348623157e308:
+        return x
+    y is round of y
+    if n < 0:
+        return y * f
+    return y / f
+
+define _calc_round(x, decimals) as:
+    if x == 0:
+        return x
+    if decimals == 0:
+        return round of x
+    if x >= 4503599627370496 or (x == (floor of x) and x < 9007199254740992):
+        return x
+    # Only as many places as the double's binary fraction can carry.
+    local be is 0
+    local t is x
+    loop while t >= 2:
+        t is t / 2
+        be is be + 1
+    loop while t < 1:
+        t is t * 2
+        be is be - 1
+    if 52 - be < decimals:
+        decimals is 52 - be
+    local f is pow of [10, decimals]
+    return (floor of (_approx_value of (x * f + 0.5))) / f
 
 # Apply a NUMBER format code: prefix + grouped/decimal number + suffix.
 # Decimals = count of '0' after '.'; grouping if the integer part has ','; a '%'
@@ -3153,11 +3268,18 @@ define _fmt_number(value, code) as:
     # colour directive affects presentation, not the returned text.
     local sections is split of [code, ";"]
     local selected is sections[0]
+    # A negative value's own section spells its sign; only a lone section
+    # gets the automatic minus.
+    local sections_used is 1
     if value < 0 and (len of sections) > 1:
         selected is sections[1]
+        sections_used is 0
     if (len of selected) >= 5 and (substr of [selected, 0, 5]) == "[RED]":
         selected is substr of [selected, 5, (len of selected) - 5]
     code is selected
+    # Work in doubles: an integer-kind cell value must not overflow int64
+    # when a percent code scales it.
+    value is value + 0.0
     # Calc refuses a percent format from 1.7E306 on (its D_MAX_D_BY_100),
     # before scaling by 100 could overflow: TEXT() and a formatted cell both
     # show #FMT.
@@ -3289,46 +3411,28 @@ define _fmt_number(value, code) as:
             grouping is 1
         elif c2 == "0" and seen_dot == 1:
             decimals is decimals + 1
-    local factor is pow of [10, decimals]
-    local percent_places is 0
     if (_contains of [code, "%"]) == 1:
-        percent_places is 2
-    # Rounding a huge value by multiplying it first produces infinity.  At
-    # this magnitude every requested fractional digit is necessarily zero, so
-    # expand the scientific spelling directly instead.  Percentage scaling is
-    # represented as an exponent offset here: multiplying a finite 1e308 by
-    # 100 first would lose both its magnitude and, for negatives, its sign.
-    local total_factor is pow of [10, decimals + percent_places]
-    if total_factor > 1 and v > 1.7976931348623157e308 / total_factor:
-        local huge_body is _expand_positive_scientific of [v, percent_places]
-        if grouping == 1:
-            huge_body is _group_thousands of huge_body
-        if decimals > 0:
-            huge_body is huge_body + "."
-            for z in range of decimals:
-                huge_body is huge_body + "0"
-        if neg == 1:
-            if (len of prefix) > 0 and (char_at of [prefix, 0]) == "-":
-                return prefix + huge_body + suffix
-            return "-" + prefix + huge_body + suffix
-        return prefix + huge_body + suffix
-    if percent_places == 2:
         v is v * 100
-    local scaled is floor of (v * factor + 0.5)
-    local intval is floor of (scaled / factor)
-    local ints is _number_text of intval
+    # Calc rounds the double, then shows at most 15 significant digits, so a
+    # huge value is written in full: 1E308 is a 1 and 308 zeros.
+    local ints is "0"
+    local fracs is _digits_frac of [{"d": "", "e": 0}, decimals]
+    local nonzero is 0
+    local r is _calc_round of [v, decimals]
+    if r != 0:
+        local dg is _round_digits of [_calc_digits of r, 0 - decimals]
+        ints is _digits_int of dg
+        fracs is _digits_frac of [dg, decimals]
+        if (len of dg.d) > 0:
+            nonzero is 1
     if grouping == 1:
         ints is _group_thousands of ints
     local body is ints
     if decimals > 0:
-        local fracval is scaled - intval * factor
-        local fs is _number_text of fracval
-        loop while (len of fs) < decimals:
-            fs is "0" + fs
-        body is body + "." + fs
-    if neg == 1 and scaled != 0:
-        if (len of prefix) > 0 and (char_at of [prefix, 0]) == "-":
-            return prefix + body + suffix
+        body is body + "." + fracs
+    # A negative value that rounds to zero is shown without its minus; the
+    # minus goes before a currency prefix ("-$1.00"), as Calc places it.
+    if neg == 1 and nonzero == 1 and sections_used == 1:
         return "-" + prefix + body + suffix
     return prefix + body + suffix
 
