@@ -3455,7 +3455,13 @@ define _fmt_number(value, code, in_text) as:
                 mdg is _lo_d2s of [av, 0, shift + decimals]
             mdg is {"d": mdg.d, "e": mdg.e - exponent}
         local mtext is _digits_int of mdg
-        loop while (len of mtext) < integer_zeros:
+        # Calc writes a negative zero as "-0..." and fills the 0 places from
+        # that text, so its minus takes one of them ("00.0E+00" gives
+        # -0.0E+00 for -0, 00.0E+00 for 0).
+        local pad_to is integer_zeros
+        if (_is_neg_zero of value) == 1:
+            pad_to is pad_to - 1
+        loop while (len of mtext) < pad_to:
             mtext is "0" + mtext
         if decimals > 0:
             mtext is mtext + "." + (_digits_frac of [mdg, decimals])

@@ -42,7 +42,9 @@ EXTRA_CODES = ["0.000E+00", "0.0E+000", "##0.0E+0", "0%", "#,##0", "0.0",
                # round 2: three decimals, lowercase-e scientific, zero padding,
                # optional digits, and a colour other than [RED]
                "0.000", "0.00e+00", "0.000e+00", "##0.0e+0", "000.00", "00000",
-               "#.##", "#.00", "0.##", "#", "0.00;[Blue]-0.00"]
+               "#.##", "#.00", "0.##", "#", "0.00;[Blue]-0.00",
+               # a zero-padded scientific mantissa
+               "00.0E+00"]
 CODES = []
 for _c in [c for _s, c in FORMAT_CODES] + EXTRA_CODES:
     if _c not in CODES:
