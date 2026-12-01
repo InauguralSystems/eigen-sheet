@@ -2105,7 +2105,7 @@ define _eval_factor_raw(st) as:
                 if na < 2:
                     st.err is "#ERROR"
                     return ""
-                return _apply_text_format of [_to_num of [st, targs[0]], _to_text of targs[1]]
+                return _apply_format of [_to_num of [st, targs[0]], _to_text of targs[1]]
             if fname == "TEXTJOIN":
                 if na < 3:
                     st.err is "#ERROR"
@@ -3158,6 +3158,11 @@ define _fmt_number(value, code) as:
     if (len of selected) >= 5 and (substr of [selected, 0, 5]) == "[RED]":
         selected is substr of [selected, 5, (len of selected) - 5]
     code is selected
+    # Calc refuses a percent format from 1.7E306 on (its D_MAX_D_BY_100),
+    # before scaling by 100 could overflow: TEXT() and a formatted cell both
+    # show #FMT.
+    if (_contains of [code, "%"]) == 1 and (value >= 1.7e306 or value <= 0 - 1.7e306):
+        return "#FMT"
 
     # Scientific formats interpret the mantissa and exponent placeholders.
     local epos is 0 - 1
@@ -3375,13 +3380,6 @@ define _apply_format(value, code) as:
     if (_contains of [code, "Y"]) == 1 or (_contains of [code, "y"]) == 1 or (_contains of [code, "D"]) == 1 or (_contains of [code, "d"]) == 1:
         return _fmt_date of [value, code]
     return _fmt_number of [value, code]
-
-# TEXT follows Calc when percent scaling a finite value would overflow: the
-# format operation fails rather than exposing an intermediate infinity.
-define _apply_text_format(value, code) as:
-    if (_contains of [code, "%"]) == 1 and (value > 1.7976931348623157e306 or value < -1.7976931348623157e306):
-        return "#FMT"
-    return _apply_format of [value, code]
 
 # Display string for a cell: error token, number, text literal, or "".
 define display(sheet, addr) as:
