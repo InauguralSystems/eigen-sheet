@@ -2549,19 +2549,21 @@ id	formula	kind	position	main	calc
 2548	=INDEX(K1:K12,1E308)	huge	literal	#REF!	Err:502
 2549	=INDEX(K1:K12,K12)	huge2	cell	#REF!	Err:502
 2550	=INDEX(K1:K12,K12:K12)	huge2	range	#REF!	Err:502
-2551	status(K1:K1)	int	status	Sum: 5   Average: 5   Count: 1	-
-2552	status(K2:K2)	large_int	status	Sum: 5000000000   Average: 5000000000   Count: 1	-
-2553	status(K3:K3)	float	status	Sum: 1.5   Average: 1.5   Count: 1	-
-2554	status(K4:K4)	neg_float	status	Sum: -2.5   Average: -2.5   Count: 1	-
-2555	status(K5:K5)	num_text	status	empty	-
-2556	status(K6:K6)	long_num_text	status	empty	-
-2557	status(K7:K7)	tiny_num_text	status	empty	-
-2558	status(K8:K8)	text	status	empty	-
-2559	status(K9:K9)	error	status	Sum: 0   Average: 0   Count: 1	-
-2560	status(K10:K10)	empty	status	empty	-
-2561	status(K11:K11)	huge	status	Sum: 1e+308   Average: 1e+308   Count: 1	-
-2562	status(K12:K12)	huge2	status	Sum: 1e+308   Average: 1e+308   Count: 1	-
-2563	status(K1:K2)	int+large_int	status	Sum: 5000000005   Average: 2500000002.5   Count: 2	-
-2564	status(K11:K12)	huge+huge2	status	Sum: 1e+308   Average: 5e+307   Count: 2	-
-2565	status(K1:K12)	all	status	Sum: 1e+308   Average: 1.4285714285714286e+307   Count: 7	-
-2566	status(K3:K4)	float+neg_float	status	Sum: -1   Average: -0.5   Count: 2	-
+2551	=TEXT(-1E308,"0.00")	neg_huge	literal	-inf.nan	-100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.00
+2552	status(K1:K1)	int	status	Sum: 5   Average: 5   Count: 1	-
+2553	status(K2:K2)	large_int	status	Sum: 5000000000   Average: 5000000000   Count: 1	-
+2554	status(K3:K3)	float	status	Sum: 1.5   Average: 1.5   Count: 1	-
+2555	status(K4:K4)	neg_float	status	Sum: -2.5   Average: -2.5   Count: 1	-
+2556	status(K5:K5)	num_text	status	empty	-
+2557	status(K6:K6)	long_num_text	status	empty	-
+2558	status(K7:K7)	tiny_num_text	status	empty	-
+2559	status(K8:K8)	text	status	empty	-
+2560	status(K9:K9)	error	status	Sum: 0   Average: 0   Count: 1	-
+2561	status(K10:K10)	empty	status	empty	-
+2562	status(K11:K11)	huge	status	Sum: 1e+308   Average: 1e+308   Count: 1	-
+2563	status(K12:K12)	huge2	status	Sum: 1e+308   Average: 1e+308   Count: 1	-
+2564	status(K1:K2)	int+large_int	status	Sum: 5000000005   Average: 2500000002.5   Count: 2	-
+2565	status(K11:K12)	huge+huge2	status	Sum: 1e+308   Average: 5e+307   Count: 2	-
+2566	status(K1:K12)	all	status	Sum: 1e+308   Average: 1.4285714285714286e+307   Count: 7	-
+2567	status(K3:K4)	float+neg_float	status	Sum: -1   Average: -0.5   Count: 2	-
+2568	status(K13:K14)	two_5e18	status	CRASH	-

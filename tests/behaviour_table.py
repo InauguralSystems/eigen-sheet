@@ -53,6 +53,11 @@ KINDS = [
     ("huge2",        "K12", "1E308",              1e308,                 None),
 ]
 
+# Status-only literals: their sum exceeds int64 but is finite as a float.
+STATUS_CELLS = [("K13", "5000000000000000000"), ("K14", "5000000000000000000")]
+
+SPECIAL_ROWS = [('=TEXT(-1E308,"0.00")', "neg_huge", "literal")]
+
 # Formula templates; {} is the argument under test.
 TEMPLATES = [
     "{}", "{}+1", "{}*2", "-{}", "{}/2", "{}^2", '{}&"x"', "{}=12", "{}>1",
@@ -88,14 +93,14 @@ def rows():
     for f, k, p in out:
         if (f, k, p) not in seen:
             seen.add((f, k, p)); uniq.append(("=" + f, k, p))
-    return uniq
+    return uniq + SPECIAL_ROWS
 
 
 # Status bar: the renderer's own expression (sheet.eigs run loop) over a
 # selection of each kind and of two kinds together.
 STATUS_SELECTIONS = [(k[1], k[1], k[0]) for k in KINDS] + [
     ("K1", "K2", "int+large_int"), ("K11", "K12", "huge+huge2"), ("K1", "K12", "all"),
-    ("K3", "K4", "float+neg_float")]
+    ("K3", "K4", "float+neg_float"), ("K13", "K14", "two_5e18")]
 # load_file, not import: the renderer's _fmt is not exported.
 STATUS_APP = r'''load_file of "eigs_modules/sheet/sheet.eigs"
 s is new_sheet of null
@@ -110,11 +115,14 @@ else:
 '''
 
 
-def input_lines():
+def input_lines(include_status=False):
     out = []
     for _k, cell, raw, _x, _l in KINDS:
         if raw is not None:
             out.append('sheet.set_cell of [s, "%s", "%s"]' % (cell, lua_quote(raw)))
+    if include_status:
+        for cell, raw in STATUS_CELLS:
+            out.append('sheet.set_cell of [s, "%s", "%s"]' % (cell, raw))
     return out
 
 
@@ -171,8 +179,9 @@ def eigen_values(sheet_src, eigs, table_rows):
     try:
         rd = run_dir(sheet_src, tmp)
         got = []
-        for b0 in range(0, len(table_rows), BATCH):
-            part = table_rows[b0:b0 + BATCH]
+        regular_rows = table_rows[:-len(SPECIAL_ROWS)] if SPECIAL_ROWS else table_rows
+        for b0 in range(0, len(regular_rows), BATCH):
+            part = regular_rows[b0:b0 + BATCH]
             lines = ["import sheet", "s is sheet.new_sheet of null"] + input_lines()
             for i, (f, _k, _p) in enumerate(part, 1):
                 lines.append('sheet.set_cell of [s, "M%d", "%s"]' % (i, lua_quote(f)))
@@ -188,11 +197,13 @@ def eigen_values(sheet_src, eigs, table_rows):
                 # cannot finish records HANG or CRASH as its value.
                 out = [one_row(eigs, rd, f) for f, _k, _p in part]
             got += out
+        got += [one_row(eigs, rd, f) for f, _k, _p in SPECIAL_ROWS]
         status = []
         for a, b, kind in STATUS_SELECTIONS:
             c0, r0 = col_row(a); c1, r1 = col_row(b)
             sapp = os.path.join(rd, "status.eigs")
-            open(sapp, "w").write(STATUS_APP % ("\n".join(l.replace("sheet.set_cell", "set_cell") for l in input_lines()), c0, r0, c1, r1))
+            status_input = input_lines(kind == "two_5e18")
+            open(sapp, "w").write(STATUS_APP % ("\n".join(l.replace("sheet.set_cell", "set_cell") for l in status_input), c0, r0, c1, r1))
             src, sout = run_capped(eigs, sapp, rd, 60)
             v = "HANG" if src == "timeout" else (sout.strip() if src == 0 else "CRASH")
             status.append(("status(%s:%s)" % (a, b), kind, "status", v))

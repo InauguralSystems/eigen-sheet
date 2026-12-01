@@ -104,5 +104,7 @@ id	new	reason
 933	#VALUE!	Calc gives #VALUE!
 936	#VALUE!	Calc gives #VALUE!
 939	#VALUE!	Calc gives #VALUE!
-2564	Sum: #NUM!   Average: #NUM!   Count: 2	status overflow stays numeric through average and renders as #NUM!
-2565	Sum: #NUM!   Average: #NUM!   Count: 7	status overflow stays numeric through average and renders as #NUM!
+2565	Sum: #NUM!   Average: #NUM!   Count: 2	status overflow stays numeric through average and renders as #NUM!
+2566	Sum: #NUM!   Average: #NUM!   Count: 7	status overflow stays numeric through average and renders as #NUM!
+2551	-100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.00	Calc preserves the sign when formatting a negative huge value
+2568	Sum: 1e+19   Average: 5000000000000000000   Count: 2	status sum normalizes large integer cells before accumulation

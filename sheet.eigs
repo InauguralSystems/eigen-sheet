@@ -308,7 +308,7 @@ define _aggregate(fname, vals) as:
     if fname == "AVG" or fname == "AVERAGE":
         local t is 0
         for j in range of n:
-            t is t + vals[j]
+            t is t + (vals[j] + 0.0)
         return t / n
     if fname == "MIN":
         local mn is vals[0]
@@ -325,12 +325,12 @@ define _aggregate(fname, vals) as:
     if fname == "PRODUCT":
         local p is 1
         for j in range of n:
-            p is p * vals[j]
+            p is p * (vals[j] + 0.0)
         return p
     # default: SUM
     local total is 0
     for j in range of n:
-        total is total + vals[j]
+        total is total + (vals[j] + 0.0)
     return total
 
 # ---- value coercion + text ops -------------------------------------
@@ -2938,7 +2938,7 @@ define range_stats(sheet, c0, r0, c1, r1) as:
                     if (type of gv) == "num":
                         # Keep overflow as numeric infinity.  The renderer's
                         # _fmt boundary presents both sum and average as #NUM!.
-                        total is total + gv
+                        total is total + (gv + 0.0)
                         count is count + 1
             r is r + 1
         c is c + 1
@@ -3194,6 +3194,8 @@ define _fmt_number(value, code) as:
             huge_body is huge_body + "."
             for z in range of decimals:
                 huge_body is huge_body + "0"
+        if neg == 1:
+            huge_body is "-" + huge_body
         return prefix + huge_body + suffix
     local scaled is floor of (v * factor + 0.5)
     local intval is floor of (scaled / factor)
