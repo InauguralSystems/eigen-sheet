@@ -276,6 +276,29 @@ def main():
             examined += 1
     report("zforscan.cxx character groups", examined, len(derived))
 
+    # locale-only: each code's answers equal its control's
+    answers = {}
+    for l in open(fcc.TSV, encoding="utf-8").read().split("\n")[1:] if os.path.exists(fcc.TSV) else []:
+        f = l.split("\t")
+        if len(f) == 4:
+            answers.setdefault((f[0], f[1]), []).append((f[2], f[3]))
+    examined = total = 0
+    for r in rows:
+        if r["key"] != "locale-only":
+            continue
+        pairs = re.findall(r"`([^`]*)` vs `([^`]*)`", r["codes"])
+        total = len(pairs)
+        if not pairs or 2 * len(pairs) != len(r["examples"]):
+            fail("locale-only codes are not all `code` vs `control` pairs")
+            continue
+        for code, control in pairs:
+            a, b = answers.get((r["key"], code)), answers.get((r["key"], control))
+            if not a or a != b:
+                fail("locale-only %r answers %s, its control %r answers %s" % (code, a, control, b))
+            else:
+                examined += 1
+    report("locale-only codes equal to their control", examined, total)
+
     # verdicts and vague words
     examined = 0
     for r in rows:
