@@ -35,15 +35,18 @@ TABLE = os.path.join(REPO, "tests", "behaviour_table.tsv")
 CHANGES = os.path.join(REPO, "tests", "behaviour_changes.tsv")
 SOFFICE = next((b for b in ("libreoffice", "soffice", "localc") if shutil.which(b)), None)
 
-# Exceptions to Calc equality must name one of these bounds verbatim. `value`
-# is the frozen-table value which makes the exception applicable; `reason`
-# records why matching Calc is deliberately not required.
+# Exceptions to Calc equality must name one of these bounds as a whole token.
+# Each bound declares the quantity being bounded, the value past which its
+# exception applies, and the one answer permitted there.
 BOUNDS = [
-    {"name": "REPT_ALLOCATION_LIMIT", "value": "1000000",
+    {"name": "REPT_ALLOCATION_LIMIT", "quantity": "REPT result characters",
+     "value": 1000000, "answer": "#VALUE!",
      "reason": "REPT refuses results above one million characters to bound allocation"},
-    {"name": "MAIN_HANG_ANSWERS", "value": "HANG",
+    {"name": "MAIN_HANG_ANSWERS", "quantity": "frozen main result",
+     "value": "HANG", "answer": "#VALUE!",
      "reason": "a formula which hung on main now returns an answer"},
-    {"name": "MAIN_CRASH_ANSWERS", "value": "CRASH",
+    {"name": "MAIN_CRASH_ANSWERS", "quantity": "frozen main result",
+     "value": "CRASH", "answer": "Sum: 1e+19   Average: 5000000000000000000   Count: 2",
      "reason": "a formula which crashed on main now returns an answer"},
 ]
 
@@ -68,22 +71,57 @@ def is_error(value):
     return value.startswith("#") or value.startswith("Err:")
 
 
+def reason_names_bound(reason, name):
+    return re.search(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(name), reason) is not None
+
+
+def rept_result_length(row):
+    """Return REPT's requested result length for behaviour-table formulas."""
+    formula = row.get("formula", "")
+    match = re.search(r'REPT\("((?:[^"]|"")*)",([^\)]+)\)', formula)
+    if not match:
+        return None
+    text, count_arg = match.groups()
+    text = text.replace('""', '"')
+    count_arg = count_arg.strip()
+    if count_arg.startswith('"') and count_arg.endswith('"'):
+        count_arg = count_arg[1:-1]
+    cell = re.fullmatch(r"(K\d+)(?::\1)?", count_arg)
+    if cell:
+        raw_by_cell = {kind[1]: kind[2] for kind in KINDS}
+        count_arg = raw_by_cell.get(cell.group(1))
+        if count_arg is None:
+            return 0
+        if count_arg.startswith("="):
+            count_arg = count_arg[2:-1] if count_arg.startswith('="') else count_arg[1:]
+    try:
+        # This mirrors floor(_to_num(...)) and the subsequent multiplication
+        # by the character length in sheet.eigs.
+        import math
+        return len(text) * math.floor(float(count_arg))
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
 def ledger_accepts(change, row):
     new, calc = change["new"], row["calc"]
+    for bound in BOUNDS:
+        if reason_names_bound(change["reason"], bound["name"]):
+            if new != bound["answer"]:
+                return False
+            if bound["name"] == "REPT_ALLOCATION_LIMIT":
+                length = rept_result_length(row)
+                return length is not None and length > bound["value"]
+            return row["main"] == bound["value"]
     if new == normalize_calc_number(calc):
         return True
     if is_error(new) and is_error(calc):
         return True
-    for bound in BOUNDS:
-        if bound["name"] in change["reason"]:
-            if bound["name"] == "REPT_ALLOCATION_LIMIT":
-                return "REPT(" in row.get("formula", "")
-            return row["main"] == bound["value"]
     return False
 
 
 def ledger_plants():
-    """Three deliberately bad ledger rows, plus a clean control for each."""
+    """Deliberately bad ledger rows, each paired with a clean control."""
     controls_and_plants = [
         ({"new": "1e+308", "reason": "Calc value"},
          {"new": "1e+309", "reason": "one character off"},
@@ -91,9 +129,22 @@ def ledger_plants():
         ({"new": "42", "reason": "Calc value"},
          {"new": "#VALUE!", "reason": "error against number"},
          {"id": "plant-error", "main": "old", "calc": "42"}),
-        ({"new": "answer", "reason": "MAIN_CRASH_ANSWERS"},
+        ({"new": "Sum: 1e+19   Average: 5000000000000000000   Count: 2",
+          "reason": "MAIN_CRASH_ANSWERS"},
          {"new": "answer", "reason": "UNKNOWN_BOUND"},
          {"id": "plant-bound", "main": "CRASH", "calc": "-"}),
+        ({"new": "x", "reason": "Calc value"},
+         {"new": "#VALUE!", "reason": "REPT_ALLOCATION_LIMIT"},
+         {"id": "plant-rept-in-bound", "formula": '=REPT("x",1)',
+          "main": "x", "calc": "x"}),
+        ({"new": "#VALUE!", "reason": "REPT_ALLOCATION_LIMIT"},
+         {"new": "definitely-wrong", "reason": "REPT_ALLOCATION_LIMIT"},
+         {"id": "plant-rept-wrong-answer", "formula": '=REPT("xy",500001)',
+          "main": "HANG", "calc": "Err:502"}),
+        ({"new": "#VALUE!", "reason": "REPT_ALLOCATION_LIMIT"},
+         {"new": "definitely-wrong", "reason": "NOT_REPT_ALLOCATION_LIMIT"},
+         {"id": "plant-rept-bound-name", "formula": '=REPT("xy",500001)',
+          "main": "HANG", "calc": "Err:502"}),
     ]
     for control, plant, row in controls_and_plants:
         if not ledger_accepts(control, row):
