@@ -3552,6 +3552,10 @@ define _fc_number_section(syms, start) as:
                 post is counter
             else:
                 pre is counter
+            # A mantissa needs an integer placeholder: E+0 and .0E+0 are
+            # outside the bar's exponent class.
+            if pre == 0:
+                return null
             counter is 0
             append of [out, sym]
         elif sym.t != "del":
