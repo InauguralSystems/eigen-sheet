@@ -3334,8 +3334,17 @@ define _fmt_number(value, code, in_text) as:
     if value < 0 and (len of sections) > 1:
         selected is sections[1]
         sections_used is 0
-    if (len of selected) >= 5 and (substr of [selected, 0, 5]) == "[RED]":
-        selected is substr of [selected, 5, (len of selected) - 5]
+    # A colour directive is a bracketed word ([RED], [Blue], [COLOR5]) in
+    # any letter case; currency ([$...]) and condition brackets are not.
+    local stripping is 1
+    loop while stripping == 1 and (len of selected) > 2 and (char_at of [selected, 0]) == "[" and (_is_alpha of (char_at of [selected, 1])) == 1:
+        local close is 1
+        loop while close < (len of selected) and ((_is_alpha of (char_at of [selected, close])) == 1 or (_is_digit of (char_at of [selected, close])) == 1):
+            close is close + 1
+        if close < (len of selected) and (char_at of [selected, close]) == "]":
+            selected is substr of [selected, close + 1, (len of selected) - close - 1]
+        else:
+            stripping is 0
     code is selected
     # Work in doubles: an integer-kind cell value must not overflow int64
     # when a percent code scales it.
