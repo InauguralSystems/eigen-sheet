@@ -141,6 +141,40 @@ VALUES = FIXED + seeded_values(300)
 VALUES += [v for v in wide_values() if v not in VALUES]
 
 
+# Calc behaviour eigen-sheet does not match, each with Calc's text and the
+# reason. They are measured in a separate, fresh document that holds only
+# these cells (one conversion), and the run fails if Calc no longer gives
+# the declared text or eigen-sheet starts to agree (a stale declaration).
+TEXT_LOWER_E = ("Calc's TEXT() reuses the document's format entry for a code equal to it "
+                "ignoring case, so it writes E only when such an entry exists: a built-in "
+                "(0.00E+00, 0.00E+000, ##0.00E+00, xlsx's ##0.0E+0) or a code used elsewhere "
+                "in the document; otherwise it keeps the pattern's e. eigen-sheet has no "
+                "per-document format table and always writes E in TEXT(), which is Calc's "
+                "answer whenever the uppercase twin exists (as in the main population above).")
+DECLARED = [
+    ("1234.5", "0.000e+00", "text-format", "1.235e+03", TEXT_LOWER_E),
+    ("1234.5", "0.0e-0", "text-format", "1.2e3", TEXT_LOWER_E),
+    ("1234.5", "0.00e-00", "text-format", "1.23e03", TEXT_LOWER_E),
+]
+
+
+def check_declared(sheet_src):
+    """Return the number of declarations that no longer hold."""
+    cells_ = [(v, c, p) for v, c, p, _k, _r in DECLARED]
+    eigen = eigen_values(cells_, sheet_src)
+    calc = calc_values(cells_)
+    stale = 0
+    for (v, c, p, want, reason), e, k in zip(DECLARED, eigen, calc):
+        if k != want or e == k:
+            stale += 1
+            print("DECLARED-STALE %s | %s | %s | eigen=%s | calc=%s | declared calc=%s" %
+                  (v, c, p, e, k, want))
+        else:
+            print("DECLARED %s | %s | %s | eigen=%s | calc=%s | %s" % (v, c, p, e, k, reason))
+    print("declared=%d stale=%d" % (len(DECLARED), stale))
+    return stale
+
+
 def cells():
     """One (value, code, position) per comparison, in a fixed order."""
     return [(v, c, p) for v in VALUES for c in CODES for p in ("text-format", "cell-format")]
@@ -267,8 +301,9 @@ def main():
         print("diff_vs_format: examined %d, expected %d (eigen %d, calc %d)" %
               (examined, expected, len(eigen), len(calc)))
         sys.exit(1)
+    stale = check_declared(sheet_src)
     print("differ=%d" % differ)
-    sys.exit(1 if differ else 0)
+    sys.exit(1 if differ or stale else 0)
 
 
 if __name__ == "__main__":
