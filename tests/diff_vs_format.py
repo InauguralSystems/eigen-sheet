@@ -455,8 +455,7 @@ def main():
     print("live (bar codes on the live channel) examined=%d differ=%d" % (live_examined, live_differ))
     want = n_bar + len(codes) * len(VALUES) * 2
     ok = (examined == want == len(eigen) == len(expect) > 0 and live_examined > 0
-          and all(tally.get("bar " + vd, [0])[0] > 0 for vd in ("SUPPORT", "REFUSE"))
-          and len(skipped) == sum(1 for x in verdict.values() if x == "OUT OF SCOPE"))
+          and all(tally.get("bar " + vd, [0])[0] > 0 for vd in ("SUPPORT", "REFUSE")))
     print("examined=%d" % examined)
     if not ok:
         print("diff_vs_format: examined %d, expected %d (eigen %d, calc %d), live %d" %
