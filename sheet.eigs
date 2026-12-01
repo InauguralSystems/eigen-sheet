@@ -2105,7 +2105,7 @@ define _eval_factor_raw(st) as:
                 if na < 2:
                     st.err is "#ERROR"
                     return ""
-                return _apply_format of [_to_num of [st, targs[0]], _to_text of targs[1]]
+                return _apply_text_format of [_to_num of [st, targs[0]], _to_text of targs[1]]
             if fname == "TEXTJOIN":
                 if na < 3:
                     st.err is "#ERROR"
@@ -3323,7 +3323,7 @@ define _calc_round(x, decimals) as:
 # Apply a NUMBER format code: prefix + grouped/decimal number + suffix.
 # Decimals = count of '0' after '.'; grouping if the integer part has ','; a '%'
 # anywhere scales by 100. Everything outside the 0/#/,/. run is a literal.
-define _fmt_number(value, code) as:
+define _fmt_number(value, code, in_text) as:
     # Calc selects the second semicolon-delimited section for negatives; the
     # colour directive affects presentation, not the returned text.
     local sections is split of [code, ";"]
@@ -3352,7 +3352,7 @@ define _fmt_number(value, code) as:
     # digits and sign, and the exponent letter as the pattern spells it.
     local epos is 0 - 1
     for ei in range of (len of code):
-        if epos < 0 and (char_at of [code, ei]) == "E":
+        if epos < 0 and ((char_at of [code, ei]) == "E" or (char_at of [code, ei]) == "e"):
             epos is ei
     if epos >= 0:
         local av is value
@@ -3439,7 +3439,12 @@ define _fmt_number(value, code) as:
         local etext is str of exponent
         loop while (len of etext) < exponent_digits:
             etext is "0" + etext
-        local stext is prefix + mtext + (char_at of [code, epos]) + esign + etext + suffix
+        # A formatted cell keeps the pattern's letter ("0.00e+00" shows
+        # 1.23e+02); TEXT() writes E whatever the pattern spells (1.23E+02).
+        local letter is char_at of [code, epos]
+        if in_text == 1:
+            letter is "E"
+        local stext is prefix + mtext + letter + esign + etext + suffix
         if neg == 1 and sections_used == 1:
             return "-" + stext
         return stext
@@ -3551,11 +3556,18 @@ define _fmt_date(serial, code) as:
 # Format a numeric value with a format code — the shared core of TEXT() and
 # per-cell number formats. Number codes use 0/#; date codes use Y/M/D.
 define _apply_format(value, code) as:
+    return _apply_format_in of [value, code, 0]
+
+# TEXT()'s formatting differs from a cell's only in the exponent letter.
+define _apply_text_format(value, code) as:
+    return _apply_format_in of [value, code, 1]
+
+define _apply_format_in(value, code, in_text) as:
     if (_contains of [code, "0"]) == 1 or (_contains of [code, "#"]) == 1:
-        return _fmt_number of [value, code]
+        return _fmt_number of [value, code, in_text]
     if (_contains of [code, "Y"]) == 1 or (_contains of [code, "y"]) == 1 or (_contains of [code, "D"]) == 1 or (_contains of [code, "d"]) == 1:
         return _fmt_date of [value, code]
-    return _fmt_number of [value, code]
+    return _fmt_number of [value, code, in_text]
 
 # Display string for a cell: error token, number, text literal, or "".
 define display(sheet, addr) as:
