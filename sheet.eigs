@@ -2105,7 +2105,7 @@ define _eval_factor_raw(st) as:
                 if na < 2:
                     st.err is "#ERROR"
                     return ""
-                return _apply_format of [_to_num of [st, targs[0]], _to_text of targs[1]]
+                return _apply_text_format of [_to_num of [st, targs[0]], _to_text of targs[1]]
             if fname == "TEXTJOIN":
                 if na < 3:
                     st.err is "#ERROR"
@@ -3149,6 +3149,50 @@ define _expand_positive_scientific(value, exponent_offset) as:
 # Decimals = count of '0' after '.'; grouping if the integer part has ','; a '%'
 # anywhere scales by 100. Everything outside the 0/#/,/. run is a literal.
 define _fmt_number(value, code) as:
+    # Calc selects the second semicolon-delimited section for negatives; the
+    # colour directive affects presentation, not the returned text.
+    local sections is split of [code, ";"]
+    local selected is sections[0]
+    if value < 0 and (len of sections) > 1:
+        selected is sections[1]
+    if (len of selected) >= 5 and (substr of [selected, 0, 5]) == "[RED]":
+        selected is substr of [selected, 5, (len of selected) - 5]
+    code is selected
+
+    # Scientific formats are not fixed-point formats with a literal E suffix.
+    # Follow Calc's mantissa precision and explicit exponent sign.
+    if (_contains of [code, "E"]) == 1:
+        local av is value
+        local sign is ""
+        if av < 0:
+            sign is "-"
+            av is 0 - av
+        if av == 0:
+            return sign + "0.00E+00"
+        local rawparts is split of [str of av, "e"]
+        local exponent is 0
+        local mantissa is av
+        if (len of rawparts) == 2:
+            exponent is num of rawparts[1]
+            mantissa is num of rawparts[0]
+        else:
+            loop while mantissa >= 10:
+                mantissa is mantissa / 10
+                exponent is exponent + 1
+            loop while mantissa < 1:
+                mantissa is mantissa * 10
+                exponent is exponent - 1
+        local rounded is floor of (mantissa * 100 + 0.5) / 100
+        local mtext is _number_text of rounded
+        if (_contains of [mtext, "."]) == 0:
+            mtext is mtext + ".00"
+        elif (len of (split of [mtext, "."])[1]) == 1:
+            mtext is mtext + "0"
+        local esign is "+"
+        if exponent < 0:
+            esign is "-"
+            exponent is 0 - exponent
+        return sign + mtext + "e" + esign + (str of exponent)
     local n is len of code
     local ns is 0 - 1
     local ne is 0 - 1
@@ -3199,7 +3243,9 @@ define _fmt_number(value, code) as:
             for z in range of decimals:
                 huge_body is huge_body + "0"
         if neg == 1:
-            huge_body is "-" + huge_body
+            if (len of prefix) > 0 and (char_at of [prefix, 0]) == "-":
+                return prefix + huge_body + suffix
+            return "-" + prefix + huge_body + suffix
         return prefix + huge_body + suffix
     if percent_places == 2:
         v is v * 100
@@ -3216,7 +3262,9 @@ define _fmt_number(value, code) as:
             fs is "0" + fs
         body is body + "." + fs
     if neg == 1:
-        body is "-" + body
+        if (len of prefix) > 0 and (char_at of [prefix, 0]) == "-":
+            return prefix + body + suffix
+        return "-" + prefix + body + suffix
     return prefix + body + suffix
 
 # Apply a DATE format code: Y/M/D token runs -> components, other chars literal.
@@ -3268,6 +3316,37 @@ define _apply_format(value, code) as:
         return _fmt_date of [value, code]
     return _fmt_number of [value, code]
 
+# TEXT follows Calc when percent scaling a finite value would overflow: the
+# format operation fails rather than exposing an intermediate infinity.
+define _apply_text_format(value, code) as:
+    if (_contains of [code, "%"]) == 1 and (value > 1.7976931348623157e306 or value < -1.7976931348623157e306):
+        return "#FMT"
+    return _apply_format of [value, code]
+
+# Calc exports a cell's numeric value in General form.  Percentage cells are
+# the exception: their scaling and percent suffix remain part of that value.
+define _display_formatted_cell(value, code) as:
+    if (_contains of [code, "%"]) == 1 and value <= 1.7976931348623157e306 and value >= -1.7976931348623157e306:
+        local scaled is value * 100
+        local spelling is _number_text of scaled
+        local ep is split of [spelling, "e"]
+        if (len of ep) == 2 and (num of ep[1]) < 0:
+            local negative is ""
+            local digits is ep[0]
+            if (len of digits) > 0 and (char_at of [digits, 0]) == "-":
+                negative is "-"
+                digits is substr of [digits, 1, (len of digits) - 1]
+            local compact is ""
+            for i in range of (len of digits):
+                if (char_at of [digits, i]) != ".":
+                    compact is compact + (char_at of [digits, i])
+            spelling is negative + "0."
+            for z in range of ((0 - (num of ep[1])) - 1):
+                spelling is spelling + "0"
+            spelling is spelling + compact
+        return spelling + "%"
+    return _number_text of value
+
 # Display string for a cell: error token, number, text literal, or "".
 define display(sheet, addr) as:
     local a is _upper of addr
@@ -3285,12 +3364,12 @@ define display(sheet, addr) as:
                 return "TRUE"
             return "FALSE"
         if (has_key of [sheet.formats, a]):
-            return _apply_format of [v, sheet.formats[a]]
+            return _display_formatted_cell of [v, sheet.formats[a]]
         return _fmt of v
     if (_is_number of raw) == 1:
         local nv is num of raw
         if (has_key of [sheet.formats, a]):
-            return _apply_format of [nv, sheet.formats[a]]
+            return _display_formatted_cell of [nv, sheet.formats[a]]
         return _fmt of nv
     return raw
 

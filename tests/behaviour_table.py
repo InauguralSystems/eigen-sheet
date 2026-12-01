@@ -48,6 +48,10 @@ BOUNDS = [
     {"name": "MAIN_CRASH_ANSWERS", "quantity": "frozen main result",
      "value": "CRASH", "answer": "Sum: 1e+19   Average: 5000000000000000000   Count: 2",
      "reason": "a formula which crashed on main now returns an answer"},
+    {"name": "STATUS_SUM_OVERFLOW", "quantity": "selection's exact sum",
+     "value": 1.7976931348623157e308,
+     "answer": "Sum: #NUM!   Average: #NUM!",
+     "reason": "the selection's exact sum exceeds the largest finite double"},
 ]
 
 
@@ -107,6 +111,27 @@ def ledger_accepts(change, row):
     new, calc = change["new"], row["calc"]
     for bound in BOUNDS:
         if reason_names_bound(change["reason"], bound["name"]):
+            if bound["name"] == "STATUS_SUM_OVERFLOW":
+                match = re.fullmatch(r"status\(K(\d+):K(\d+)\)", row.get("formula", ""))
+                if not match or not new.startswith(bound["answer"] + "   Count: "):
+                    return False
+                frozen_count = re.search(r"   Count: (\d+)$", row.get("main", ""))
+                if not frozen_count or not new.endswith("   Count: " + frozen_count.group(1)):
+                    return False
+                lo, hi = sorted(map(int, match.groups()))
+                raw = {int(kind[1][1:]): kind[2] for kind in KINDS if kind[2] is not None}
+                try:
+                    from decimal import Decimal
+                    exact = Decimal(0)
+                    for i in range(lo, hi + 1):
+                        if i in raw and not raw[i].startswith("="):
+                            try:
+                                exact += Decimal(raw[i])
+                            except Exception:
+                                pass
+                except Exception:
+                    return False
+                return exact > Decimal(str(bound["value"]))
             if new != bound["answer"]:
                 return False
             if bound["name"] == "REPT_ALLOCATION_LIMIT":
@@ -145,6 +170,12 @@ def ledger_plants():
          {"new": "definitely-wrong", "reason": "NOT_REPT_ALLOCATION_LIMIT"},
          {"id": "plant-rept-bound-name", "formula": '=REPT("xy",500001)',
           "main": "HANG", "calc": "Err:502"}),
+        ({"new": "Sum: #NUM!   Average: #NUM!   Count: 2",
+          "reason": "STATUS_SUM_OVERFLOW"},
+         {"new": "Sum: 1e+308   Average: #NUM!   Count: 2",
+          "reason": "STATUS_SUM_OVERFLOW"},
+         {"id": "plant-status-overflow", "formula": "status(K11:K12)",
+          "main": "Sum: 1e+308   Average: 5e+307   Count: 2", "calc": "-"}),
     ]
     for control, plant, row in controls_and_plants:
         if not ledger_accepts(control, row):

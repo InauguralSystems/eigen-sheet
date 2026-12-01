@@ -1,0 +1,1 @@
+- Repair number formatting for scientific, huge percentage, currency-sign, and huge fixed-decimal values to follow Calc behavior (#103).
