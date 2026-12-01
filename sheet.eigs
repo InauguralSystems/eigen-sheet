@@ -3467,18 +3467,27 @@ define _fmt_number(value, code, in_text) as:
     if v < 0:
         neg is 1
         v is 0 - v
-    # decimals + grouping from the token
+    # From the token: the decimal places (every 0 or # after the point; a #
+    # place shows a digit only where it is not a trailing zero), the integer
+    # places that must show a digit (each 0 before the point; # shows none
+    # for a zero integer part), and grouping.
     local decimals is 0
+    local int_zeros is 0
     local grouping is 0
     local seen_dot is 0
+    local fpat is ""
     for k in range of (len of numtok):
         local c2 is char_at of [numtok, k]
         if c2 == ".":
             seen_dot is 1
-        elif c2 == "," and seen_dot == 0:
+        elif seen_dot == 1:
+            if c2 == "0" or c2 == "#":
+                decimals is decimals + 1
+                fpat is fpat + c2
+        elif c2 == ",":
             grouping is 1
-        elif c2 == "0" and seen_dot == 1:
-            decimals is decimals + 1
+        elif c2 == "0":
+            int_zeros is int_zeros + 1
     if (_contains of [code, "%"]) == 1:
         v is v * 100
     # Calc (svl's ImpGetNumberOutput) rounds the double to the places, then
@@ -3502,10 +3511,23 @@ define _fmt_number(value, code, in_text) as:
         fracs is _digits_frac of [dg, decimals]
         if (len of dg.d) > 0:
             nonzero is 1
+    # Calc strips the leading zeros, then pads to the 0 places.
+    local lz is 0
+    loop while lz < (len of ints) and (char_at of [ints, lz]) == "0":
+        lz is lz + 1
+    ints is substr of [ints, lz, (len of ints) - lz]
+    loop while (len of ints) < int_zeros:
+        ints is "0" + ints
     if grouping == 1:
         ints is _group_thousands of ints
+    # From the right, a trailing zero at a # place is dropped, until a 0
+    # place or a non-zero digit is met; with no digit left the point goes.
+    local keep is len of fracs
+    loop while keep > 0 and (char_at of [fpat, keep - 1]) == "#" and (char_at of [fracs, keep - 1]) == "0":
+        keep is keep - 1
+    fracs is substr of [fracs, 0, keep]
     local body is ints
-    if decimals > 0:
+    if (len of fracs) > 0:
         body is body + "." + fracs
     # A negative value that rounds to zero is shown without its minus; the
     # minus goes before a currency prefix ("-$1.00"), as Calc places it.
