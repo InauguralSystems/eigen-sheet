@@ -1,54 +1,64 @@
 #!/usr/bin/env python3
-"""Number-format differential oracle: eigen-sheet vs LibreOffice Calc, beyond
-the frozen table.
+"""Number-format differential: eigen-sheet against Calc, its codes drawn from
+the format-code syntax bar (docs/format-code-syntax.md, tests/format_code_calc.tsv).
 
-tests/behaviour_table.py pins a handful of values per format code. A formatter
-fitted to those rows passes it and fails elsewhere (#103's review probe found
-`1.2345` with "0.000E+00" giving `1.23e+0` where Calc gives `1.235E+00`). This
-oracle crosses a seeded population of values with every format code, in both
-positions:
+Three parts, each counted:
 
-  text-format  =TEXT(<value>,"<code>") in a cell, as display() shows it;
-  cell-format  <value> in a cell with set_format <code>, as display() shows it
-               (the way behaviour_table's one_cell_format drives it).
+  bar      Every code of the TSV, by its class's verdict in the document:
+             SUPPORT       eigen-sheet's formatted cell must show the TSV's
+                           Calc text, byte for byte, on each recorded value
+                           (the four numbers, and the text `each` where the
+                           row records it);
+             REFUSE        eigen-sheet must show its refusal, REFUSAL below,
+                           in a formatted cell and in TEXT(), whatever Calc
+                           does with the code;
+             OUT OF SCOPE  skipped, by name.
+  cross    The seeded VALUES population (548 numbers) crossed with a sample
+           of SUPPORT codes, in both positions (TEXT() and a formatted cell),
+           against a live Calc.  The sample: every protected-context SUPPORT
+           code (an `e`/`E` inside quotes or after `\\`, or a `[$...]`
+           bracket), PER_CLASS codes of each SUPPORT class drawn with seed
+           SEED, the 24 codes the earlier rounds named (LEGACY) and the
+           regression code of the third review (REGRESSION).
+  live     For each sampled bar code, the live Calc's answers on the bar's
+           values must equal the TSV's (else the live channel is not the
+           bar's, and the run fails).
 
-The Calc side comes from ONE headless LibreOffice conversion of one .xlsx that
-holds both positions, exported with the CSV filter's "save cell contents as
-shown" token, so a TEXT() cell gives its text and a formatted cell gives the
-text Calc displays. Both sides are compared byte for byte: no normalization.
+Calc's side comes from the bar's own route: LibreOffice 24.2.7.2 headless,
+one fresh document per code (no two codes share a document, so a code never
+takes an earlier code's case), the code added through the API with locale
+en-US, the values set as doubles, TEXT() as formulas in the same document,
+stored with the CSV filter's "as shown" options.
 
-Prints `examined=N` (N = values x codes x 2, asserted > 0 and equal to the
-number of comparisons made), one `DIFF` line per difference, and `differ=K`.
+Prints a DIFF line per difference, `examined=N differ=K` per verdict and
+part, and the totals `examined=N` and `differ=K`.  Exit 1 when K > 0 or a
+population is wrong; exit 2 when LibreOffice or its Python bridge is missing.
 Usage: tests/diff_vs_format.py [sheet.eigs]   (default: this tree's)
-
-Exit 1 when K > 0 or the population is wrong; exit 2 when openpyxl or
-LibreOffice is missing (CI treats that as a failure).
 """
-import csv, glob, os, random, shutil, subprocess, sys, tempfile
+import csv, json, os, random, shutil, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.dont_write_bytecode = True  # importing the table tool must not leave tests/__pycache__
-from behaviour_table import FORMAT_CODES, lua_quote, run_capped  # noqa: E402
+sys.dont_write_bytecode = True  # importing the table tools must not leave tests/__pycache__
+from behaviour_table import lua_quote, run_capped  # noqa: E402
+import format_code_calc as bar  # noqa: E402
 
 EIGS = os.environ.get("EIGENSCRIPT", "eigenscript")
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOFFICE = next((b for b in ("libreoffice", "soffice", "localc") if shutil.which(b)), None)
+SOFFICE = next((b for b in ("soffice", "libreoffice") if shutil.which(b)), None)
 SEED = 103
-SHOWN_FILTER = "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,true"
-
-# The table's codes plus the ones the brief adds; a code already in the table
-# is counted once.
-EXTRA_CODES = ["0.000E+00", "0.0E+000", "##0.0E+0", "0%", "#,##0", "0.0",
-               # round 2: three decimals, lowercase-e scientific, zero padding,
-               # optional digits, and a colour other than [RED]
-               "0.000", "0.00e+00", "0.000e+00", "##0.0e+0", "000.00", "00000",
-               "#.##", "#.00", "0.##", "#", "0.00;[Blue]-0.00",
-               # a zero-padded scientific mantissa
-               "00.0E+00"]
-CODES = []
-for _c in [c for _s, c in FORMAT_CODES] + EXTRA_CODES:
-    if _c not in CODES:
-        CODES.append(_c)
+PER_CLASS = 6
+# What eigen-sheet shows for a code it refuses, in a formatted cell and in
+# TEXT(): the token Calc itself shows when it cannot format a value.
+REFUSAL = "#FMT"
+# The codes earlier rounds of #103 crossed with VALUES (the behaviour table's
+# nine and the brief's additions), kept so the cross does not shrink.
+LEGACY = ["0.00", "0.00%", "0.00E+00", "0.000E+00", "0.0E+000", "##0.0E+0", "#,##0.00",
+          "$#,##0.00", "0.00;[RED]-0.00", "0%", "#,##0", "0.0", "0.000", "0.00e+00",
+          "0.000e+00", "##0.0e+0", "000.00", "00000", "#.##", "#.00", "0.##", "#",
+          "0.00;[Blue]-0.00", "00.0E+00"]
+# The third review's regression: the first `e` anywhere was read as the
+# exponent (Calc: 1234.50 each). Not a bar code; measured live.
+REGRESSION = ['0.00 "each"']
 
 # Values written out on purpose: the review probe's five, zero, integers,
 # values that round to zero, values that carry, half-way cases, and the ends
@@ -148,61 +158,80 @@ VALUES = FIXED + seeded_values(300)
 VALUES += [v for v in wide_values() if v not in VALUES]
 
 
-# Calc behaviour eigen-sheet does not match, each with Calc's text and the
-# reason. They are measured in a separate, fresh document that holds only
-# these cells (one conversion), and the run fails if Calc no longer gives
-# the declared text or eigen-sheet starts to agree (a stale declaration).
-TEXT_LOWER_E = ("Measured: Calc's TEXT() with a lowercase-e code writes E in a document "
-                "that also uses the code's uppercase twin, and in a fresh document for "
-                "0.00e+00, 0.00e+000, ##0.00e+00 and ##0.0e+0 (the first three are Calc's "
-                "en-US built-ins; the reason for the fourth was not established); for other "
-                "lowercase codes in a fresh document it keeps e. eigen-sheet always writes E "
-                "in TEXT() (its choice), which is Calc's answer on every row of the main "
-                "population, where each lowercase code has its uppercase twin.")
-DECLARED = [
-    ("1234.5", "0.000e+00", "text-format", "1.235e+03", TEXT_LOWER_E),
-    ("1234.5", "0.0e-0", "text-format", "1.2e3", TEXT_LOWER_E),
-    ("1234.5", "0.00e-00", "text-format", "1.23e03", TEXT_LOWER_E),
-]
+def tsv_rows():
+    """[(key, code, value, calc)] from the bar's TSV; calc is the text, or None
+    for REJECTED."""
+    lines = open(bar.TSV, encoding="utf-8").read().split("\n")
+    assert lines[0] == "key\tcode\tvalue\tcalc", "TSV header changed"
+    out = []
+    for l in lines[1:]:
+        if not l:
+            continue
+        k, c, v, a = l.split("\t")
+        out.append((k, c, v, None if a == "REJECTED" else json.loads(a)))
+    return out
 
 
-def check_declared(sheet_src):
-    """Return the number of declarations that no longer hold."""
-    cells_ = [(v, c, p) for v, c, p, _k, _r in DECLARED]
-    eigen = eigen_values(cells_, sheet_src)
-    calc = calc_values(cells_)
-    stale = 0
-    for (v, c, p, want, reason), e, k in zip(DECLARED, eigen, calc):
-        if k != want or e == k:
-            stale += 1
-            print("DECLARED-STALE %s | %s | %s | eigen=%s | calc=%s | declared calc=%s" %
-                  (v, c, p, e, k, want))
-        else:
-            print("DECLARED %s | %s | %s | eigen=%s | calc=%s | %s" % (v, c, p, e, k, reason))
-    print("declared=%d stale=%d" % (len(DECLARED), stale))
-    return stale
+def protected(code):
+    """An `e`/`E` inside quotes or after a backslash, or a `[$` bracket."""
+    if "[$" in code:
+        return True
+    i, quoted = 0, False
+    while i < len(code):
+        ch = code[i]
+        if ch == '"':
+            quoted = not quoted
+        elif quoted and ch in "eE":
+            return True
+        elif not quoted and ch == "\\" and i + 1 < len(code):
+            if code[i + 1] in "eE":
+                return True
+            i += 1
+        i += 1
+    return False
 
 
-def cells():
-    """One (value, code, position) per comparison, in a fixed order."""
-    return [(v, c, p) for v in VALUES for c in CODES for p in ("text-format", "cell-format")]
+def cross_codes(classes, verdict):
+    """The cross population's codes, each with the set that brought it in."""
+    support = [r["key"] for r in classes if r["verdict"] == "SUPPORT"]
+    rng = random.Random("%d-codes" % SEED)
+    named = {}
+    for key in support:
+        codes = bar.generated(key)
+        for c in codes:
+            if protected(c):
+                named.setdefault(c, "protected:" + key)
+        rest = [c for c in codes if c not in named]
+        for c in rng.sample(rest, min(PER_CLASS, len(rest))):
+            named.setdefault(c, "sample:" + key)
+    for c in LEGACY:
+        named.setdefault(c, "legacy")
+    for c in REGRESSION:
+        named.setdefault(c, "regression")
+    return named
 
+
+# ---- eigen-sheet's side ------------------------------------------------------
 
 def eigen_program(batch):
     lines = ["import sheet", "s is sheet.new_sheet of null"]
     for i, (v, c, p) in enumerate(batch, 1):
         if p == "text-format":
-            lines.append('sheet.set_cell of [s, "A%d", "%s"]' % (i, lua_quote('=TEXT(%s,"%s")' % (v, c))))
+            f = '=TEXT(%s,"%s")' % (v, c.replace('"', '""'))
+            lines.append('sheet.set_cell of [s, "A%d", "%s"]' % (i, lua_quote(f)))
         else:
-            lines.append('sheet.set_cell of [s, "A%d", "%s"]' % (i, lua_quote(v)))
+            cell = json.loads(v) if v.startswith('"') else v   # a text cell holds the text
+            lines.append('sheet.set_cell of [s, "A%d", "%s"]' % (i, lua_quote(cell)))
             lines.append('sheet.set_format of [s, "A%d", "%s"]' % (i, lua_quote(c)))
     lines.append("sheet.recalc of s")
     for i in range(1, len(batch) + 1):
-        lines.append('print of (sheet.display of [s, "A%d"])' % i)
+        lines.append('print of ("<" + (sheet.display of [s, "A%d"]) + ">")' % i)
     return "\n".join(lines) + "\n"
 
 
-def eigen_values(all_cells, sheet_src, batch=96):
+def eigen_values(all_cells, sheet_src, batch=256):
+    """display() for each (value, code, position); "HANG"/"CRASH" for a cell
+    that cannot finish on its own."""
     tmp = tempfile.mkdtemp(prefix="eigen-sheet-format-")
     try:
         md = os.path.join(tmp, "eigs_modules", "sheet"); os.makedirs(md)
@@ -212,18 +241,18 @@ def eigen_values(all_cells, sheet_src, batch=96):
         app = os.path.join(tmp, "app.eigs")
 
         def run(part, secs):
-            open(app, "w").write(eigen_program(part))
+            open(app, "w", encoding="utf-8").write(eigen_program(part))
             rc, out = run_capped(EIGS, app, tmp, secs)
             lines = out.split("\n")[:len(part)] if rc == 0 else []
-            return rc, lines
+            if any(not (l.startswith("<") and l.endswith(">")) for l in lines):
+                return "bad", []
+            return rc, [l[1:-1] for l in lines]
 
         got = []
         for b0 in range(0, len(all_cells), batch):
             part = all_cells[b0:b0 + batch]
-            rc, lines = run(part, 120)
+            rc, lines = run(part, 300)
             if rc != 0 or len(lines) != len(part):
-                # One cell stopped the batch: run its cells one by one, so the
-                # cell that cannot finish records HANG or CRASH as its value.
                 lines = []
                 for one in part:
                     orc, ol = run([one], 30)
@@ -234,84 +263,207 @@ def eigen_values(all_cells, sheet_src, batch=96):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def calc_values(all_cells):
-    """Calc's displayed text for every cell, from one headless conversion.
-    A cell Calc did not write is None (a counted difference, never "")."""
-    import openpyxl
-    import openpyxl.cell._writer as xlsx_writer
-    # openpyxl writes a float as "%.16g", so a 17-digit value reached Calc's
-    # cell as a different double from the one eigen-sheet's cell holds
-    # (4503599627370495.5 arrived as 4503599627370496). Write the shortest
-    # spelling that round-trips instead.
-    plain = xlsx_writer.safe_string
-    xlsx_writer.safe_string = lambda v: repr(v) if isinstance(v, float) else plain(v)
-    tmp = tempfile.mkdtemp(prefix="eigen-sheet-format-calc-")
+# ---- Calc's side: the bar's route, one fresh document per code --------------
+
+def calc_values(codes, values, bar_values):
+    """{code: (cell texts, TEXT() texts, bar-value cell texts)} from one
+    LibreOffice session; a code Calc rejects gives None for every text."""
+    import uno
+    from com.sun.star.beans import PropertyValue
+    from com.sun.star.lang import Locale
+
+    def prop(n, v):
+        p = PropertyValue(); p.Name = n; p.Value = v
+        return p
+
+    tmp = tempfile.mkdtemp(prefix="diff-vs-format-calc-")
+    pipe = "dvf%d" % os.getpid()
+    env = dict(os.environ, LC_ALL="C.UTF-8", LANG="C.UTF-8")
+    proc = subprocess.Popen([SOFFICE, "--headless", "--invisible", "--norestore", "--nolockcheck",
+                             "-env:UserInstallation=file://" + os.path.join(tmp, "profile"),
+                             "--accept=pipe,name=%s;urp;" % pipe],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            env=env, start_new_session=True)
+    out = {}
     try:
-        wb = openpyxl.Workbook(); ws = wb.active
-        where = []
-        width = len(CODES) * 2
-        for k, (v, c, p) in enumerate(all_cells):
-            r, col = k // width + 1, k % width + 1
-            cell = ws.cell(r, col)
-            if p == "text-format":
-                cell.value = '=TEXT(%s,"%s")' % (v, c)
-            else:
-                cell.value = float(v)
-                cell.number_format = c
-            where.append((r - 1, col - 1))
-        wb.calculation.fullCalcOnLoad = True
-        xlsx = os.path.join(tmp, "formats.xlsx"); wb.save(xlsx)
-        out = os.path.join(tmp, "out"); os.mkdir(out)
-        subprocess.run([SOFFICE, "--headless", "--norestore", "--nolockcheck",
-                        "-env:UserInstallation=file://" + os.path.join(tmp, "profile"),
-                        "--convert-to", SHOWN_FILTER, "--outdir", out, xlsx],
-                       capture_output=True, timeout=900)
-        csvs = glob.glob(os.path.join(out, "*.csv"))
-        if not csvs:
-            print("diff_vs_format: LibreOffice produced no CSV")
-            sys.exit(1)
-        grid = list(csv.reader(open(csvs[0], newline="", encoding="utf-8")))
-        return [grid[r][c] if r < len(grid) and c < len(grid[r]) else None for r, c in where]
+        lctx = uno.getComponentContext()
+        res = lctx.ServiceManager.createInstanceWithContext("com.sun.star.bridge.UnoUrlResolver", lctx)
+        ctx = None
+        for _ in range(240):
+            try:
+                ctx = res.resolve("uno:pipe,name=%s;urp;StarOffice.ComponentContext" % pipe)
+                break
+            except Exception:
+                time.sleep(0.5)
+        assert ctx is not None, "LibreOffice did not answer on its pipe"
+        desk = ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", ctx)
+        loc = Locale("en", "US", "")
+        n = len(values)
+        for g, code in enumerate(codes):
+            bv = bar_values.get(code, [])
+            doc = desk.loadComponentFromURL("private:factory/scalc", "_blank", 0, (prop("Hidden", True),))
+            nf = doc.NumberFormats
+            sh = doc.Sheets.getByIndex(0)
+            try:
+                k = nf.queryKey(code, loc, False)
+                key = k if k != -1 else nf.addNew(code, loc)
+            except Exception as e:
+                if "MalformedNumberFormat" not in type(e).__name__ + repr(e):
+                    raise
+                key = None
+            if key is None:
+                doc.close(True)
+                out[code] = ([None] * n, [None] * n, [None] * len(bv))
+                continue
+            col_a = sh.getCellRangeByPosition(0, 0, 0, n - 1)
+            col_a.setDataArray(tuple((float(v),) for v in values))
+            col_a.NumberFormat = key
+            q = code.replace('"', '""')
+            sh.getCellRangeByPosition(1, 0, 1, n - 1).setFormulaArray(
+                tuple(('=TEXT(%s;"%s")' % (v, q),) for v in values))
+            for r, v in enumerate(bv):
+                cell = sh.getCellByPosition(2, r)
+                if v.startswith('"'):
+                    cell.setString(json.loads(v))
+                else:
+                    cell.setValue(float(v))
+                cell.NumberFormat = key
+            doc.calculateAll()
+            path = os.path.join(tmp, "shown%d.csv" % g)
+            doc.storeToURL("file://" + path, (prop("FilterName", bar.SHOWN_FILTER),
+                                               prop("FilterOptions", bar.SHOWN_OPTIONS)))
+            doc.close(True)
+            grid = list(csv.reader(open(path, newline="", encoding="utf-8")))
+            os.unlink(path)
+            at = lambda r, c: grid[r][c] if r < len(grid) and c < len(grid[r]) else None
+            out[code] = ([at(r, 0) for r in range(n)], [at(r, 1) for r in range(n)],
+                         [at(r, 2) for r in range(len(bv))])
+        try:
+            desk.terminate()
+        except Exception:
+            pass
     finally:
+        try:
+            proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, 9)
+            proc.wait()
         shutil.rmtree(tmp, ignore_errors=True)
+    return out
+
+
+def show(s):
+    return "<none>" if s is None else json.dumps(s, ensure_ascii=False)
 
 
 def main():
-    # Optional argument: another sheet.eigs to run (a calibration or a plant);
-    # the default is this tree's.
     sheet_src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "sheet.eigs")
     try:
-        import openpyxl  # noqa: F401
+        import uno  # noqa: F401
     except ImportError:
-        print("diff_vs_format: SKIP (no openpyxl)"); sys.exit(2)
+        print("diff_vs_format: SKIP (no LibreOffice Python bridge)"); sys.exit(2)
     if SOFFICE is None:
         print("diff_vs_format: SKIP (no LibreOffice)"); sys.exit(2)
-    expected = len(VALUES) * len(CODES) * 2
-    print("diff_vs_format: seed=%d values=%d codes=%d positions=2 sheet=%s" %
-          (SEED, len(VALUES), len(CODES), os.path.relpath(sheet_src, REPO)))
-    all_cells = cells()
-    eigen = eigen_values(all_cells, sheet_src)
-    calc = calc_values(all_cells)
-    examined = differ = 0
-    per_code = {c: [0, 0] for c in CODES}
-    for (v, c, p), e, k in zip(all_cells, eigen, calc):
-        examined += 1
-        per_code[c][0] += 1
-        if e != k:
-            differ += 1
-            per_code[c][1] += 1
-            print("DIFF %s | %s | %s | eigen=%s | calc=%s" %
-                  (v, c, p, e, "<missing>" if k is None else k))
-    for c in CODES:
-        print("code %-18s examined=%d differ=%d" % (c, per_code[c][0], per_code[c][1]))
-    print("examined=%d" % examined)
-    if not (examined == expected == len(eigen) == len(calc) and examined > 0):
-        print("diff_vs_format: examined %d, expected %d (eigen %d, calc %d)" %
-              (examined, expected, len(eigen), len(calc)))
+
+    # The bar: each TSV row's verdict comes from its class row; the TSV and
+    # the document's derived population must hold the same rows, in order.
+    classes = bar.class_rows(open(bar.DOC, encoding="utf-8").read())
+    verdict = {r["key"]: r["verdict"] for r in classes}
+    rows = tsv_rows()
+    derived = bar.population(classes)
+    if [(k, c, v) for k, c, v, _a in rows] != derived or not rows:
+        print("diff_vs_format: TSV rows (%d) are not the document's population (%d)" %
+              (len(rows), len(derived)))
         sys.exit(1)
-    stale = check_declared(sheet_src)
-    print("differ=%d" % differ)
-    sys.exit(1 if differ or stale else 0)
+    if ({k for k, _c, _v in derived} != {k for k, _c, _v, _a in rows}
+            or set(verdict.values()) != set(bar.VERDICTS)):
+        print("diff_vs_format: class keys or verdicts of the document and the TSV differ")
+        sys.exit(1)
+
+    cells, expect, where = [], [], []
+    skipped = {k: set() for k, vd in verdict.items() if vd == "OUT OF SCOPE"}
+    for k, c, v, a in rows:
+        if verdict[k] == "OUT OF SCOPE":
+            skipped[k].add(c)
+            continue
+        positions = ["cell-format"]
+        if verdict[k] == "REFUSE" and not v.startswith('"'):
+            positions.append("text-format")
+        for p in positions:
+            cells.append((v, c, p))
+            expect.append(a if verdict[k] == "SUPPORT" else REFUSAL)
+            where.append(("bar", verdict[k], k))
+
+    named = cross_codes(classes, verdict)
+    codes = list(named)
+    sets = {}
+    for c in codes:
+        sets[named[c].split(":")[0]] = sets.get(named[c].split(":")[0], 0) + 1
+    bar_values = {}
+    for k, c, v, _a in rows:
+        if c in named and verdict[k] == "SUPPORT":
+            bar_values.setdefault(c, []).append(v)
+    print("diff_vs_format: seed=%d values=%d cross-codes=%d (%s) per-class=%d refusal=%s sheet=%s" %
+          (SEED, len(VALUES), len(codes), " ".join("%s=%d" % kv for kv in sorted(sets.items())),
+           PER_CLASS, REFUSAL, os.path.relpath(sheet_src, REPO)))
+    for k in sorted(skipped):
+        print("skip OUT OF SCOPE %s codes=%d: %s" % (k, len(skipped[k]), " ".join(sorted(skipped[k]))))
+    n_bar = len(cells)
+    for c in codes:
+        for v in VALUES:
+            for p in ("text-format", "cell-format"):
+                cells.append((v, c, p))
+                where.append(("cross", named[c], c))
+
+    calc = calc_values(codes, VALUES, bar_values)
+    if set(calc) != set(codes):
+        print("diff_vs_format: Calc answered %d of %d codes" % (len(calc), len(codes)))
+        sys.exit(1)
+    # The live channel must be the bar's: a sampled bar code's live answers
+    # on the bar's values equal the TSV's.
+    live_examined = live_differ = 0
+    tsv_answer = {(c, v): a for k, c, v, a in rows}
+    for c, vs in bar_values.items():
+        for v, got in zip(vs, calc[c][2]):
+            live_examined += 1
+            if got != tsv_answer[(c, v)]:
+                live_differ += 1
+                print("LIVE-DIFF %s | %s | live=%s | tsv=%s" % (show(c), v, show(got),
+                                                                show(tsv_answer[(c, v)])))
+    for c in codes:
+        texts, cellf, _b = calc[c]
+        for v_i in range(len(VALUES)):
+            expect.append(texts[v_i]); expect.append(cellf[v_i])
+    eigen = eigen_values(cells, sheet_src)
+
+    tally = {}
+    examined = differ = 0
+    for (v, c, p), e, k, w in zip(cells, eigen, expect, where):
+        examined += 1
+        group = ("bar " + w[1]) if w[0] == "bar" else ("cross " + w[1].split(":")[0])
+        t = tally.setdefault(group, [0, 0])
+        t[0] += 1
+        cls = tally.setdefault("class " + w[2] if w[0] == "bar" else "class " + w[1], [0, 0])
+        cls[0] += 1
+        if e != k:
+            differ += 1; t[1] += 1; cls[1] += 1
+            print("DIFF %s | %s | %s | %s | eigen=%s | calc=%s" %
+                  (w[0] + ":" + (w[2] if w[0] == "bar" else w[1]), show(c), v, p, show(e),
+                   REFUSAL + " (refused)" if (w[0] == "bar" and w[1] == "REFUSE") else show(k)))
+    for g in sorted(tally):
+        print("%-28s examined=%d differ=%d" % (g, tally[g][0], tally[g][1]))
+    print("live (bar codes on the live channel) examined=%d differ=%d" % (live_examined, live_differ))
+    want = n_bar + len(codes) * len(VALUES) * 2
+    ok = (examined == want == len(eigen) == len(expect) > 0 and live_examined > 0
+          and all(tally.get("bar " + vd, [0])[0] > 0 for vd in ("SUPPORT", "REFUSE"))
+          and len(skipped) == sum(1 for x in verdict.values() if x == "OUT OF SCOPE"))
+    print("examined=%d" % examined)
+    if not ok:
+        print("diff_vs_format: examined %d, expected %d (eigen %d, calc %d), live %d" %
+              (examined, want, len(eigen), len(expect), live_examined))
+        sys.exit(1)
+    print("differ=%d" % (differ + live_differ))
+    sys.exit(1 if differ or live_differ else 0)
 
 
 if __name__ == "__main__":
