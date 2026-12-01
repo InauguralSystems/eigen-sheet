@@ -121,6 +121,21 @@ def _date_numeric():
     return out
 
 
+def _bracket_e():
+    # `e` and `E` inside a [$...] bracket, crossed the way _literal crosses
+    # quoted text and backslash: a symbol in both cases, before a plain,
+    # grouped and scientific (E and e) body, and with a hex language ID.
+    out = []
+    for sym in ("eur", "EUR", "Fe", "FE", "e", "E"):
+        for body in ("0.00", "#,##0.00", "0.00E+0", "0.00e+0"):
+            out.append("[$%s]%s" % (sym, body))
+    out += ["[$eur-41e]0.00", "[$EUR-41E]0.00", "[$e-409]0", "[$E-409]0"]
+    return out
+
+
+# REFUSE rows whose codes are crossed by a generator as well as listed.
+CROSSED = {"currency": _bracket_e}
+
 GENERATED = {
     "literal": _literal,
     "digits": _digits,
@@ -179,7 +194,7 @@ def population(rows):
         if r["verdict"] == "SUPPORT":
             codes = generated(r["key"])
         else:
-            codes = r["examples"]
+            codes = r["examples"] + (CROSSED[r["key"]]() if r["key"] in CROSSED else [])
         for c in dict.fromkeys(codes):   # a control code may be listed more than once
             for v in VALUE_SETS[r["values"]]:
                 out.append((r["key"], c, v))

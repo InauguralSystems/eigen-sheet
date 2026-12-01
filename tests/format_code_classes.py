@@ -299,6 +299,32 @@ def main():
                 examined += 1
     report("locale-only codes equal to their control", examined, total)
 
+    # crossed REFUSE rows: the stated count and examples are the generator's
+    for r in rows:
+        if r["key"] in fcc.CROSSED:
+            gen = fcc.CROSSED[r["key"]]()
+            n = re.search(r"crossed \((\d+) codes\)", r["codes"])
+            if not n or int(n.group(1)) != len(gen):
+                fail("row %s states %s crossed codes; the generator makes %d"
+                     % (r["key"], n.group(1) if n else "no count of", len(gen)))
+
+    # protected contexts: the population holds a lowercase and an uppercase
+    # e inside each of quoted text, a backslash escape and a [$...] bracket
+    codes = {c for _k, c, _v in fcc.population(rows)}
+    contexts = {
+        "quoted text": lambda c: "".join(re.findall(r'"([^"]*)"', c)),
+        "backslash": lambda c: "".join(re.findall(r"\\(.)", c)),
+        "[$...] bracket": lambda c: "".join(re.findall(r"\[\$([^\]]*)\]", c)),
+    }
+    examined = 0
+    for name, inside in contexts.items():
+        cases = {ch for c in codes for ch in inside(c) if ch in "eE"}
+        if cases == {"e", "E"}:
+            examined += 1
+        else:
+            fail("no code puts %s inside %s" % (" and ".join(sorted({"e", "E"} - cases)), name))
+    report("protected contexts with e and E", examined, len(contexts))
+
     # verdicts and vague words
     examined = 0
     for r in rows:
