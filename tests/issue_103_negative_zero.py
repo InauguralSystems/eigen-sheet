@@ -2,22 +2,32 @@
 """#103 review finding: a zero that MIN, MAX or MOD returns carries the sign
 Calc gives it.
 
-Calc's answers below were measured with LibreOffice 24.2.7.2 headless, each
-formula in a cell of a fresh document carrying the code 0.0E+0 (added
-through the API, locale en-US), TEXT() of the same formula giving the same
-text. Calc's MIN and MAX read their arguments last first and keep the first
-of equal values, so MIN(-0,0) is 0 and MIN(0,-0) is -0; its MOD never gives
-a negative zero. The other rows are controls that must keep their sign.
+Calc's answers below were measured with LibreOffice 24.2.7.2 headless in a
+fresh document (formulas set through the API, the cells A1 -0, A2 0, B1 0,
+B2 -0 typed), each formula cell carrying the code 0.0E+0. Among equal values
+MIN and MAX answer with the last argument's, and within a range with its
+first cell's: MIN(-0,0) is 0, MIN(0,-0) is -0, MIN(A1:A2) is -0. MOD gave no
+negative zero. The plain rows are controls that must keep their sign.
+Calc showed the cell-reference formulas in 0.00E+00 rather than 0.0E+0 (it
+gave those cells a scientific format of its own when it computed them); the
+sign is what those rows pin.
 """
 import os, shutil, subprocess, sys, tempfile
 
 EIGS = os.environ.get("EIGENSCRIPT", "eigenscript")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CODE = "0.0E+0"
+SETUP = [("A1", "-0"), ("A2", "0"), ("B1", "0"), ("B2", "-0")]
 CASES = [
-    ("=MIN(-0,0)", "0.0E+0"), ("=MOD(-0,3)", "0.0E+0"), ("=MAX(-0,0)", "0.0E+0"),
-    ("=MIN(0,-0)", "-0.0E+0"), ("=-0", "-0.0E+0"), ("-0", "-0.0E+0"),
-    ("=0*-1", "-0.0E+0"), ("=-0+0", "0.0E+0"),
+    ("=MIN(-0,0)", "0.0E+0"), ("=MIN(0,-0)", "-0.0E+0"), ("=MAX(-0,0)", "0.0E+0"),
+    ("=MAX(0,-0)", "-0.0E+0"), ("=MOD(-0,3)", "0.0E+0"), ("=MOD(-0,-3)", "0.0E+0"),
+    ("=MOD(0,-3)", "0.0E+0"),
+    ("=MIN(A1,A2)", "0.0E+0"), ("=MIN(A2,A1)", "-0.0E+0"), ("=MAX(A1,A2)", "0.0E+0"),
+    ("=MAX(A2,A1)", "-0.0E+0"), ("=MIN(A1:A2)", "-0.0E+0"), ("=MAX(A1:A2)", "-0.0E+0"),
+    ("=MIN(B1:B2)", "0.0E+0"), ("=MAX(B1:B2)", "0.0E+0"), ("=MIN(A1:B2)", "-0.0E+0"),
+    ("=MAX(A1:B2)", "-0.0E+0"),
+    ("=-0", "-0.0E+0"), ("-0", "-0.0E+0"), ("=0*-1", "-0.0E+0"), ("=-0+0", "0.0E+0"),
+    ("=A1", "-0.0E+0"), ("=B2", "-0.0E+0"),
 ]
 
 
@@ -34,12 +44,14 @@ def main():
         for f in ("pdf.eigs", "eigs.json"):
             shutil.copy(os.path.join(ROOT, f), module)
         lines = ["import sheet", "s is sheet.new_sheet of null"]
+        for addr, raw in SETUP:
+            lines.append("sheet.set_cell of [s, %s, %s]" % (quote(addr), quote(raw)))
         for row, (cell, _want) in enumerate(CASES, 1):
-            lines.append("sheet.set_cell of [s, %s, %s]" % (quote("A%d" % row), quote(cell)))
-            lines.append("sheet.set_format of [s, %s, %s]" % (quote("A%d" % row), quote(CODE)))
+            lines.append("sheet.set_cell of [s, %s, %s]" % (quote("D%d" % row), quote(cell)))
+            lines.append("sheet.set_format of [s, %s, %s]" % (quote("D%d" % row), quote(CODE)))
         lines.append("sheet.recalc of s")
         for row in range(1, len(CASES) + 1):
-            lines.append('print of ("<" + (sheet.display of [s, %s]) + ">")' % quote("A%d" % row))
+            lines.append('print of ("<" + (sheet.display of [s, %s]) + ">")' % quote("D%d" % row))
         app = os.path.join(tmp, "issue_103.eigs")
         open(app, "w", encoding="utf-8").write("\n".join(lines) + "\n")
         r = subprocess.run([EIGS, app], cwd=tmp, capture_output=True, text=True, timeout=60)

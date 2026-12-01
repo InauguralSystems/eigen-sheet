@@ -313,11 +313,13 @@ define _cell_is_num(cells, addr) as:
         return 1
     return 0
 
-# Calc's MIN and MAX read their arguments from the interpreter's stack, the
-# last argument first and a range's cells in order, and keep the first value
-# met among equal ones (ScMin/ScMax: `if (nMin > nVal)`), so MIN(-0,0) is 0
-# and MIN(0,-0) is -0. `starts` holds the index in vals where each argument's
-# values begin.
+# Among equal values (a -0 and a 0), Calc's MIN and MAX answer with the one
+# of the LAST argument, and within a range with its FIRST cell: measured with
+# LibreOffice 24.2.7.2, MIN(-0,0) and MAX(-0,0) are 0, MIN(0,-0) and
+# MAX(0,-0) are -0, MIN(A1:A2) with A1 -0 and A2 0 is -0 (tests/
+# issue_103_negative_zero.py). So the arguments are walked last first, each
+# one's values in order, keeping the first of equal values. `starts` holds
+# the index in vals where each argument's values begin.
 define _extreme(fname, vals, starts) as:
     local best is 0
     local have is 0
@@ -2228,8 +2230,8 @@ define _eval_factor_raw(st) as:
                     st.err is "#DIV/0!"
                     return 0
                 # result takes the sign of the divisor, like a spreadsheet;
-                # Calc's ScMod (approxSub of the floored product) never
-                # gives a negative zero: MOD(-0,3) is 0.
+                # a zero result is +0, as Calc gives it (measured: MOD(-0,3),
+                # MOD(-0,-3) and MOD(0,-3) are 0).
                 local mod_r is x - d * (floor of (x / d))
                 if mod_r == 0:
                     return abs of mod_r
@@ -2393,7 +2395,12 @@ define _eval_factor_raw(st) as:
                         if (_cell_is_num of [st.cells, ad]) == 1:
                             local cv is _cellval of [st, ad]
                             if (type of cv) == "num":
-                                append of [vals, cv + 0.0]
+                                # MIN and MAX keep a cell's signed zero
+                                # (Calc: MIN(A1:A2) with A1 -0, A2 0 is -0).
+                                if fname == "MIN" or fname == "MAX":
+                                    append of [vals, cv * 1.0]
+                                else:
+                                    append of [vals, cv + 0.0]
                         ac is ac + 1
                     ar is ar + 1
         if (fname == "MIN" or fname == "MAX") and (len of vals) > 0:
