@@ -105,6 +105,12 @@ jobs:
           if [ $rc -eq 2 ]; then echo "xlsx oracle skipped in CI — that's a gap"; exit 1; fi
           exit $rc
 
+      - name: Number-format differential oracle vs LibreOffice Calc (seeded values x codes, TEXT and cell format)
+        run: |
+          python3 tests/diff_vs_format.py; rc=$?
+          if [ $rc -eq 2 ]; then echo "format oracle skipped in CI — that's a gap"; exit 1; fi
+          exit $rc
+
       - name: Issue 89 scientific-notation regression
         run: python3 tests/issue_89_scientific_notation.py
 

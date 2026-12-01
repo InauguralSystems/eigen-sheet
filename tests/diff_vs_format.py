@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""Number-format differential oracle: eigen-sheet vs LibreOffice Calc, beyond
+the frozen table.
+
+tests/behaviour_table.py pins a handful of values per format code. A formatter
+fitted to those rows passes it and fails elsewhere (#103's review probe found
+`1.2345` with "0.000E+00" giving `1.23e+0` where Calc gives `1.235E+00`). This
+oracle crosses a seeded population of values with every format code, in both
+positions:
+
+  text-format  =TEXT(<value>,"<code>") in a cell, as display() shows it;
+  cell-format  <value> in a cell with set_format <code>, as display() shows it
+               (the way behaviour_table's one_cell_format drives it).
+
+The Calc side comes from ONE headless LibreOffice conversion of one .xlsx that
+holds both positions, exported with the CSV filter's "save cell contents as
+shown" token, so a TEXT() cell gives its text and a formatted cell gives the
+text Calc displays. Both sides are compared byte for byte: no normalization.
+
+Prints `examined=N` (N = values x codes x 2, asserted > 0 and equal to the
+number of comparisons made), one `DIFF` line per difference, and `differ=K`.
+Usage: tests/diff_vs_format.py [sheet.eigs]   (default: this tree's)
+
+Exit 1 when K > 0 or the population is wrong; exit 2 when openpyxl or
+LibreOffice is missing (CI treats that as a failure).
+"""
+import csv, glob, os, random, shutil, subprocess, sys, tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from behaviour_table import FORMAT_CODES, lua_quote, run_capped  # noqa: E402
+
+EIGS = os.environ.get("EIGENSCRIPT", "eigenscript")
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SOFFICE = next((b for b in ("libreoffice", "soffice", "localc") if shutil.which(b)), None)
+SEED = 103
+SHOWN_FILTER = "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,true"
+
+# The table's codes plus the ones the brief adds; a code already in the table
+# is counted once.
+EXTRA_CODES = ["0.000E+00", "0.0E+000", "##0.0E+0", "0%", "#,##0", "0.0"]
+CODES = []
+for _c in [c for _s, c in FORMAT_CODES] + EXTRA_CODES:
+    if _c not in CODES:
+        CODES.append(_c)
+
+# Values written out on purpose: the review probe's five, zero, integers,
+# values that round to zero, values that carry, half-way cases, and the ends
+# of the magnitude range.
+FIXED = [
+    "1.2345", "12345", "-0.004", "0.000000000000001", "9.999",
+    "0", "1", "-1", "7", "-42", "100", "1000", "999999", "-1234567", "123456789012345",
+    "0.004", "-0.0049", "0.0004", "-0.00004", "0.0000001", "-1E-300", "1E-300", "2.5E-300",
+    "9.995", "-9.995", "99.95", "0.9999", "-0.9999", "9.9999", "999.95", "99999.5",
+    "0.99999", "9.99999E+100", "-9.99999E-100", "999.999", "0.0095", "0.995",
+    "0.5", "1.5", "2.5", "-2.5", "0.125", "0.375", "1.005", "2.675", "0.045", "1234.5",
+    "1.25", "-1.25", "0.015", "1.0005", "12.345", "0.0125",
+    "1E308", "-1E308", "9.99E+307", "1E+306", "-5E+305", "1.797E+306", "1.798E+306", "-1.798E+306",
+    "1E+15", "1E+16", "1E+20", "123456789", "4.56E+200", "1E-15", "1E-10",
+    # more than 15 significant digits: Calc shows at most 15
+    "0.30000000000000004", "1.0000000000000002", "9.999999999999999", "123456789012345678",
+    "0.1", "1234567.8901234567", "-0.12345678901234567", "99999999999999.99", "4.4999999999999996",
+    "1234567890123445", "1234567890123455", "1.234567890123455E+20", "9.876543210987655E+25",
+    # either side of the magnitude past which Calc refuses a percent format
+    "1.69E+306", "1.7E+306", "-1.7E+306", "1.6999999999999999E+306",
+]
+
+
+def seeded_values(n):
+    """`n` values from a fixed seed: both signs, magnitudes 1e-300..1e308,
+    1 to 7 significant digits, plus small decimals and integers."""
+    rng = random.Random(SEED)
+    out = []
+    while len(out) < n:
+        sign = "-" if rng.random() < 0.5 else ""
+        shape = rng.randrange(4)
+        if shape == 0:      # anywhere in the double range
+            digits = "".join(str(rng.randrange(10)) for _ in range(rng.randrange(0, 7)))
+            mant = str(rng.randrange(1, 10)) + ("." + digits if digits else "")
+            exp = rng.randrange(-300, 308)
+            lit = "%s%sE%+d" % (sign, mant, exp)
+        elif shape == 1:    # ordinary magnitudes with a few decimals
+            places = rng.randrange(0, 6)
+            whole = rng.randrange(0, 10 ** rng.randrange(1, 8))
+            frac = rng.randrange(0, 10 ** places) if places else 0
+            lit = "%s%d" % (sign, whole) + ((".%0*d" % (places, frac)) if places else "")
+        elif shape == 2:    # near a rounding edge: x.xx5, x.x95, 0.00x
+            base = rng.choice(["0.00", "0.0", "", "9.99", "99.9", "0.99"])
+            tail = rng.choice(["5", "49", "51", "95", "995", "4999", "5001"])
+            lit = sign + (base + tail if "." in base else (str(rng.randrange(0, 1000)) + "." + tail))
+        else:               # integers
+            lit = "%s%d" % (sign, rng.randrange(0, 10 ** rng.randrange(1, 16)))
+        if lit not in out and lit not in FIXED:
+            out.append(lit)
+    return out
+
+
+VALUES = FIXED + seeded_values(300)
+
+
+def cells():
+    """One (value, code, position) per comparison, in a fixed order."""
+    return [(v, c, p) for v in VALUES for c in CODES for p in ("text-format", "cell-format")]
+
+
+def eigen_program(batch):
+    lines = ["import sheet", "s is sheet.new_sheet of null"]
+    for i, (v, c, p) in enumerate(batch, 1):
+        if p == "text-format":
+            lines.append('sheet.set_cell of [s, "A%d", "%s"]' % (i, lua_quote('=TEXT(%s,"%s")' % (v, c))))
+        else:
+            lines.append('sheet.set_cell of [s, "A%d", "%s"]' % (i, lua_quote(v)))
+            lines.append('sheet.set_format of [s, "A%d", "%s"]' % (i, lua_quote(c)))
+    lines.append("sheet.recalc of s")
+    for i in range(1, len(batch) + 1):
+        lines.append('print of (sheet.display of [s, "A%d"])' % i)
+    return "\n".join(lines) + "\n"
+
+
+def eigen_values(all_cells, sheet_src, batch=96):
+    tmp = tempfile.mkdtemp(prefix="eigen-sheet-format-")
+    try:
+        md = os.path.join(tmp, "eigs_modules", "sheet"); os.makedirs(md)
+        shutil.copy(sheet_src, os.path.join(md, "sheet.eigs"))
+        for f in ("pdf.eigs", "eigs.json"):
+            shutil.copy(os.path.join(REPO, f), md)
+        app = os.path.join(tmp, "app.eigs")
+
+        def run(part, secs):
+            open(app, "w").write(eigen_program(part))
+            rc, out = run_capped(EIGS, app, tmp, secs)
+            lines = out.split("\n")[:len(part)] if rc == 0 else []
+            return rc, lines
+
+        got = []
+        for b0 in range(0, len(all_cells), batch):
+            part = all_cells[b0:b0 + batch]
+            rc, lines = run(part, 120)
+            if rc != 0 or len(lines) != len(part):
+                # One cell stopped the batch: run its cells one by one, so the
+                # cell that cannot finish records HANG or CRASH as its value.
+                lines = []
+                for one in part:
+                    orc, ol = run([one], 30)
+                    lines.append("HANG" if orc == "timeout" else (ol[0] if orc == 0 and ol else "CRASH"))
+            got += lines
+        return got
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def calc_values(all_cells):
+    """Calc's displayed text for every cell, from one headless conversion.
+    A cell Calc did not write is None (a counted difference, never "")."""
+    import openpyxl
+    tmp = tempfile.mkdtemp(prefix="eigen-sheet-format-calc-")
+    try:
+        wb = openpyxl.Workbook(); ws = wb.active
+        where = []
+        width = len(CODES) * 2
+        for k, (v, c, p) in enumerate(all_cells):
+            r, col = k // width + 1, k % width + 1
+            cell = ws.cell(r, col)
+            if p == "text-format":
+                cell.value = '=TEXT(%s,"%s")' % (v, c)
+            else:
+                cell.value = float(v)
+                cell.number_format = c
+            where.append((r - 1, col - 1))
+        wb.calculation.fullCalcOnLoad = True
+        xlsx = os.path.join(tmp, "formats.xlsx"); wb.save(xlsx)
+        out = os.path.join(tmp, "out"); os.mkdir(out)
+        subprocess.run([SOFFICE, "--headless", "--norestore", "--nolockcheck",
+                        "-env:UserInstallation=file://" + os.path.join(tmp, "profile"),
+                        "--convert-to", SHOWN_FILTER, "--outdir", out, xlsx],
+                       capture_output=True, timeout=900)
+        csvs = glob.glob(os.path.join(out, "*.csv"))
+        if not csvs:
+            print("diff_vs_format: LibreOffice produced no CSV")
+            sys.exit(1)
+        grid = list(csv.reader(open(csvs[0], newline="", encoding="utf-8")))
+        return [grid[r][c] if r < len(grid) and c < len(grid[r]) else None for r, c in where]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def main():
+    # Optional argument: another sheet.eigs to run (a calibration or a plant);
+    # the default is this tree's.
+    sheet_src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "sheet.eigs")
+    try:
+        import openpyxl  # noqa: F401
+    except ImportError:
+        print("diff_vs_format: SKIP (no openpyxl)"); sys.exit(2)
+    if SOFFICE is None:
+        print("diff_vs_format: SKIP (no LibreOffice)"); sys.exit(2)
+    expected = len(VALUES) * len(CODES) * 2
+    print("diff_vs_format: seed=%d values=%d codes=%d positions=2 sheet=%s" %
+          (SEED, len(VALUES), len(CODES), os.path.relpath(sheet_src, REPO)))
+    all_cells = cells()
+    eigen = eigen_values(all_cells, sheet_src)
+    calc = calc_values(all_cells)
+    examined = differ = 0
+    for (v, c, p), e, k in zip(all_cells, eigen, calc):
+        examined += 1
+        if e != k:
+            differ += 1
+            print("DIFF %s | %s | %s | eigen=%s | calc=%s" %
+                  (v, c, p, e, "<missing>" if k is None else k))
+    print("examined=%d" % examined)
+    if not (examined == expected == len(eigen) == len(calc) and examined > 0):
+        print("diff_vs_format: examined %d, expected %d (eigen %d, calc %d)" %
+              (examined, expected, len(eigen), len(calc)))
+        sys.exit(1)
+    print("differ=%d" % differ)
+    sys.exit(1 if differ else 0)
+
+
+if __name__ == "__main__":
+    main()
