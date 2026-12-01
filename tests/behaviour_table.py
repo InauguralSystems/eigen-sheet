@@ -142,6 +142,11 @@ def ledger_accepts(change, row):
                 length = rept_result_length(row)
                 return length is not None and length > bound["value"]
             return row["main"] == bound["value"]
+    # A formatter row's calc is the text Calc displays for that format code:
+    # exponent case and digit count are part of the answer, so match it byte
+    # for byte (normalize_calc_number is for Calc's CSV spelling of values).
+    if row.get("position") in ("text-format", "cell-format"):
+        return new == calc
     if new == normalize_calc_number(calc):
         return True
     if is_error(new) and is_error(calc):
@@ -180,6 +185,14 @@ def ledger_plants():
           "reason": "STATUS_SUM_OVERFLOW"},
          {"id": "plant-status-overflow", "formula": "status(K11:K12)",
           "main": "Sum: 1e+308   Average: 5e+307   Count: 2", "calc": "-"}),
+        ({"new": "1.2E+003", "reason": "Calc value"},
+         {"new": "1.2e+3", "reason": "lowercase e, exponent digits dropped"},
+         {"id": "plant-format-exponent", "formula": '=TEXT(1234.5,"0.0E+000")',
+          "position": "text-format", "main": "old", "calc": "1.2E+003"}),
+        ({"new": "#FMT", "reason": "Calc value"},
+         {"new": "#VALUE!", "reason": "another error where Calc displays #FMT"},
+         {"id": "plant-format-error", "formula": 'format(1E308,"0.00%")',
+          "position": "cell-format", "main": "old", "calc": "#FMT"}),
     ]
     for control, plant, row in controls_and_plants:
         if not ledger_accepts(control, row):
