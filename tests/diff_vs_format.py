@@ -37,7 +37,11 @@ SHOWN_FILTER = "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,true"
 
 # The table's codes plus the ones the brief adds; a code already in the table
 # is counted once.
-EXTRA_CODES = ["0.000E+00", "0.0E+000", "##0.0E+0", "0%", "#,##0", "0.0"]
+EXTRA_CODES = ["0.000E+00", "0.0E+000", "##0.0E+0", "0%", "#,##0", "0.0",
+               # round 2: three decimals, lowercase-e scientific, zero padding,
+               # optional digits, and a colour other than [RED]
+               "0.000", "0.00e+00", "0.000e+00", "##0.0e+0", "000.00", "00000",
+               "#.##", "#.00", "0.##", "#", "0.00;[Blue]-0.00"]
 CODES = []
 for _c in [c for _s, c in FORMAT_CODES] + EXTRA_CODES:
     if _c not in CODES:
@@ -94,7 +98,46 @@ def seeded_values(n):
     return out
 
 
+def wide_values():
+    """Round 2 (the blind review's class): 15, 16 and 17 significant digits,
+    values just under a power of ten at many exponents, values near 2^52 and
+    2^53 with a fraction, and negative zero."""
+    out = []
+    for total in (15, 16, 17):
+        for whole in (1, 2, 3, 5, 8, 10, 11, 12, 13, 14):
+            if whole >= total:
+                continue
+            for last in ("9", "8", "5"):
+                lit = "9" * whole + "." + "9" * (total - whole - 1) + last
+                out.append(lit)
+                if last == "9":
+                    out.append("-" + lit)
+    out += ["9999999999999.95", "9999999999999.96", "9999999999999.97", "9999999999999.98",
+            "9999999999999.99", "-9999999999999.98", "999999999999.999", "99999999999.9999",
+            "999999999999.99", "99999999999999.9", "99999999999999.99", "9999999999998.99",
+            "1999999999999.99", "9.99999999999999E+12", "9.99999999999999E+10",
+            "9.99999999999999E+20", "9.99999999999999E-05", "0.999999999999999",
+            "0.9999999999999999", "99.9999999999999", "999999999999999", "9999999999999999",
+            "1.23456789012345", "12345678.9012345", "1234567890.12345678", "0.123456789012345678",
+            "4503599627370495.5", "4503599627370495.375", "4503599627370494.75",
+            "-4503599627370495.5", "2251799813685247.5", "1125899906842623.25",
+            "9007199254740991", "9007199254740992", "9007199254740993", "4503599627370496.5",
+            "-0.0", "-0", "-0.0000001", "-0.00049", "-4E-16", "-0.5", "-0.05",
+            "123.456", "10", "0.1234", "-123.456"]
+    # Random 15 to 17 significant digits from the same seed.
+    rng = random.Random("%d-digits" % SEED)
+    while len(out) < 160:
+        n = rng.randrange(15, 18)
+        digits = str(rng.randrange(1, 10)) + "".join(str(rng.randrange(10)) for _ in range(n - 1))
+        point = rng.randrange(1, n)
+        lit = ("-" if rng.random() < 0.3 else "") + digits[:point] + "." + digits[point:]
+        out.append(lit)
+    seen = set(FIXED)
+    return [v for v in out if not (v in seen or seen.add(v))]
+
+
 VALUES = FIXED + seeded_values(300)
+VALUES += [v for v in wide_values() if v not in VALUES]
 
 
 def cells():
@@ -200,12 +243,17 @@ def main():
     eigen = eigen_values(all_cells, sheet_src)
     calc = calc_values(all_cells)
     examined = differ = 0
+    per_code = {c: [0, 0] for c in CODES}
     for (v, c, p), e, k in zip(all_cells, eigen, calc):
         examined += 1
+        per_code[c][0] += 1
         if e != k:
             differ += 1
+            per_code[c][1] += 1
             print("DIFF %s | %s | %s | eigen=%s | calc=%s" %
                   (v, c, p, e, "<missing>" if k is None else k))
+    for c in CODES:
+        print("code %-18s examined=%d differ=%d" % (c, per_code[c][0], per_code[c][1]))
     print("examined=%d" % examined)
     if not (examined == expected == len(eigen) == len(calc) and examined > 0):
         print("diff_vs_format: examined %d, expected %d (eigen %d, calc %d)" %
