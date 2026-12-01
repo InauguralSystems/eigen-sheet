@@ -3184,14 +3184,70 @@ define _round_digits(dg, place) as:
     local bumped is str of ((num of (char_at of [head, i])) + 1)
     return {"d": (substr of [head, 0, i]) + bumped + tail, "e": e}
 
-# Calc's displayed digits of a positive finite number: an integer below 2^53
-# in full, anything else at most 15 significant digits (its shortest
-# spelling rounded half away from zero).
-define _calc_digits(a) as:
+# The digits Calc writes for a positive finite number (rtl::math's
+# doubleToString): the shortest spelling, rounded half away from zero once,
+# to `decimals` places for a fixed format (fixed == 1) or to decimals + 1
+# significant digits for a scientific one, and never to more than 15
+# significant digits. A whole number below 2^53 is written in full in a fixed
+# format. When the requested places lie wholly below the first digit nothing
+# is rounded and the number is written as zero.
+define _lo_d2s(a, fixed, decimals) as:
     local dg is _spelling of a
-    if a == (floor of a) and a < 9007199254740992:
+    if fixed == 1 and dg.e >= (len of dg.d) - 1 and a < 9007199254740992:
         return dg
-    return _round_digits of [dg, dg.e - 14]
+    local ndigits is decimals + 1
+    if fixed == 1:
+        ndigits is ndigits + dg.e
+    if ndigits < 0:
+        return {"d": "", "e": 0}
+    local nround is ndigits
+    if nround > 15:
+        nround is 15
+    if (len of dg.d) > nround:
+        return _round_digits of [dg, dg.e - nround + 1]
+    return dg
+
+# floor(log10(a)) as the C library's log10 gives it: just below a power of
+# ten, log10 rounds up to that power's exponent (log10(9999999999999.98) is
+# 13.0), so Calc counts one more integer digit there. The true logarithm is
+# t - delta with t the next exponent; it rounds to t when delta is under
+# half the spacing of doubles next to t.
+define _lo_floor_log10(a) as:
+    local k is (_spelling of a).e
+    local t is k + 1
+    if t == 0 or t > 308:
+        return k
+    local p is pow of [10, t]
+    if a >= p:
+        return t
+    local delta is (p - a) / (p * (log of 10))
+    # the spacing of doubles just below t (t > 0) or just above |t| (t < 0)
+    local mag is t
+    if t < 0:
+        mag is 0 - t
+    local p2 is 1
+    loop while p2 * 2 <= mag:
+        p2 is p2 * 2
+    if t > 0 and p2 == t:
+        p2 is p2 / 2
+    if delta < p2 * (pow of [2, 0 - 53]):
+        return t
+    return k
+
+# Calc's count of integer digits (svl's GetPrecExp): log10 outside
+# [1e-7, 1e7], repeated scaling by ten inside it.
+define _prec_exp(a) as:
+    if a < 0.0000001 or a > 10000000:
+        return (_lo_floor_log10 of a) + 1
+    local n is 1
+    local x is a
+    loop while x < 1:
+        x is x * 10
+        n is n - 1
+    loop while x >= 10:
+        x is x / 10
+        n is n + 1
+    return n
 
 # The places 0..e of a digit string ("0" when it has none) and the places
 # -1..-decimals, padded with zeros.
@@ -3227,14 +3283,14 @@ define _approx_value(x) as:
     local x11 is x * 2048
     if x11 == (floor of x11):
         return x
-    local n is 14 - (_spelling of x).e
+    local n is 14 - (_lo_floor_log10 of x)
     local f is pow of [10, abs of n]
     local y is x * f
     if n < 0:
         y is x / f
     if y > 1.7976931348623157e308:
         return x
-    y is round of y
+    y is (round of y) * 1.0
     if n < 0:
         return y * f
     return y / f
@@ -3243,7 +3299,7 @@ define _calc_round(x, decimals) as:
     if x == 0:
         return x
     if decimals == 0:
-        return round of x
+        return (round of x) * 1.0
     if x >= 4503599627370496 or (x == (floor of x) and x < 9007199254740992):
         return x
     # Only as many places as the double's binary fraction can carry.
@@ -3258,7 +3314,11 @@ define _calc_round(x, decimals) as:
     if 52 - be < decimals:
         decimals is 52 - be
     local f is pow of [10, decimals]
-    return (floor of (_approx_value of (x * f + 0.5))) / f
+    local y is x * f
+    # Scaled into the integer-only range there is nothing left to round.
+    if y < 4503599627370496:
+        y is (floor of (_approx_value of (y + 0.5))) * 1.0
+    return y / f
 
 # Apply a NUMBER format code: prefix + grouped/decimal number + suffix.
 # Decimals = count of '0' after '.'; grouping if the integer part has ','; a '%'
@@ -3349,17 +3409,20 @@ define _fmt_number(value, code) as:
         local exponent is 0
         local mdg is {"d": "", "e": 0}
         if av != 0:
-            local dg is _calc_digits of av
-            exponent is dg.e
+            # Calc writes the number with as many significant digits as the
+            # mantissa has places; the exponent is that spelling's. With
+            # several integer places the exponent drops to a multiple of
+            # their count and the number is written again with the places
+            # that frees (a mantissa that then rounds up to the next power
+            # of ten keeps one more integer digit).
+            mdg is _lo_d2s of [av, 0, integer_places + decimals - 1]
+            exponent is mdg.e
             if integer_places > 1:
                 local shift is exponent % integer_places
                 if shift < 0:
                     shift is shift + integer_places
                 exponent is exponent - shift
-            mdg is _round_digits of [dg, exponent - decimals]
-            if mdg.e >= exponent + integer_places:
-                exponent is exponent + integer_places
-                mdg is _round_digits of [dg, exponent - decimals]
+                mdg is _lo_d2s of [av, 0, shift + decimals]
             mdg is {"d": mdg.d, "e": mdg.e - exponent}
         local mtext is _digits_int of mdg
         loop while (len of mtext) < integer_zeros:
@@ -3413,14 +3476,23 @@ define _fmt_number(value, code) as:
             decimals is decimals + 1
     if (_contains of [code, "%"]) == 1:
         v is v * 100
-    # Calc rounds the double, then shows at most 15 significant digits, so a
-    # huge value is written in full: 1E308 is a 1 and 308 zeros.
+    # Calc (svl's ImpGetNumberOutput) rounds the double to the places, then
+    # writes it with those places, but with no more than 15 significant
+    # digits counting the integer digits as GetPrecExp counts them; the
+    # places it gives up are written as zeros. A huge value is written in
+    # full: 1E308 is a 1 and 308 zeros.
     local ints is "0"
     local fracs is _digits_frac of [{"d": "", "e": 0}, decimals]
     local nonzero is 0
+    local prec_exp is 0
+    if v > 0:
+        prec_exp is _prec_exp of v
     local r is _calc_round of [v, decimals]
     if r != 0:
-        local dg is _round_digits of [_calc_digits of r, 0 - decimals]
+        local places is decimals
+        if decimals > 0 and decimals + prec_exp > 15 and prec_exp < 15:
+            places is 15 - prec_exp
+        local dg is _lo_d2s of [r, 1, places]
         ints is _digits_int of dg
         fracs is _digits_frac of [dg, decimals]
         if (len of dg.d) > 0:
