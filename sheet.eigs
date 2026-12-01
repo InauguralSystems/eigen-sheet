@@ -2316,11 +2316,14 @@ define _eval_factor_raw(st) as:
                 elif (_is_bool of aggregate_arg.v) == 1:
                     append of [vals, aggregate_arg.v.b]
                 elif (type of aggregate_arg.v) == "str" and (_is_number of aggregate_arg.v) == 1:
-                    # Normalize by numeric value, never by source spelling or
-                    # length.  Adding 0.0 also prevents integer-looking text
-                    # from selecting an overflowing int64 reduction path.
-                    local text_num is (num of aggregate_arg.v) + 0.0
-                    append of [vals, text_num]
+                    # PRODUCT follows Calc in rejecting direct text operands.
+                    # Other reducers normalize by value rather than spelling;
+                    # adding 0.0 also avoids an overflowing int64 reduction.
+                    if fname == "PRODUCT":
+                        st.err is "#VALUE!"
+                    else:
+                        local text_num is (num of aggregate_arg.v) + 0.0
+                        append of [vals, text_num]
                 elif fname != "COUNT" and fname != "COUNTA" and fname != "COUNTBLANK":
                     st.err is "#VALUE!"
             else:
@@ -2933,12 +2936,9 @@ define range_stats(sheet, c0, r0, c1, r1) as:
                     # ignores it (adding a string would be a type error).
                     local gv is get of [sheet, addr]
                     if (type of gv) == "num":
-                        # Preserve the last finite total when binary64 addition
-                        # would overflow.  This is the status bar's historical
-                        # saturating display behaviour, without ever replacing
-                        # the numeric accumulator with an error string.
-                        if not ((total > 0 and gv > 0 and total > 1.7976931348623157e308 - gv) or (total < 0 and gv < 0 and total < -1.7976931348623157e308 - gv)):
-                            total is total + gv
+                        # Keep overflow as numeric infinity.  The renderer's
+                        # _fmt boundary presents both sum and average as #NUM!.
+                        total is total + gv
                         count is count + 1
             r is r + 1
         c is c + 1

@@ -98,3 +98,11 @@ id	new	reason
 2444	#NUM!	Calc gives Err:502
 2446	#NUM!	Calc gives Err:502
 2447	#NUM!	Calc gives Err:502
+899	#VALUE!	Calc gives #VALUE!
+902	#VALUE!	Calc gives #VALUE!
+905	#VALUE!	Calc gives #VALUE!
+933	#VALUE!	Calc gives #VALUE!
+936	#VALUE!	Calc gives #VALUE!
+939	#VALUE!	Calc gives #VALUE!
+2564	Sum: #NUM!   Average: #NUM!   Count: 2	status overflow stays numeric through average and renders as #NUM!
+2565	Sum: #NUM!   Average: #NUM!   Count: 7	status overflow stays numeric through average and renders as #NUM!

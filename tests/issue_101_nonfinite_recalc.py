@@ -111,7 +111,8 @@ TARGETS = [
     ('="a"+1/0', "#DIV/0!"),
     ('=1/0*"a"', "#DIV/0!"),
     ('="a"*(1/0)', "#DIV/0!"),
-    ('=PRODUCT("5000000000","5000000000")', "2.5e+19"),
+    # LibreOffice Calc 24.2.7.2 returns #VALUE! for two direct text operands.
+    ('=PRODUCT("5000000000","5000000000")', "#VALUE!"),
     ('=SUM("9223372036854775807","1")', "9.223372036854776e+18"),
 ]
 lines.append('sheet.set_cell of [s,"Z1","5000000000"]')
