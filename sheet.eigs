@@ -31,6 +31,19 @@ define _is_alpha(ch) as:
         return 1
     return 0
 
+# A typed number as Calc reads it: every number is a double, so "-0" is a
+# negative zero (num of "-0" is the integer 0, which has no sign).
+define _cell_number(raw) as:
+    local n is num of raw
+    if n == 0 and (char_at of [raw, 0]) == "-":
+        return -0.0
+    return n
+
+define _is_neg_zero(x) as:
+    if x == 0 and (char_at of [str of x, 0]) == "-":
+        return 1
+    return 0
+
 define _is_digit(ch) as:
     local c is ord of ch
     if c >= 48 and c <= 57:
@@ -374,7 +387,9 @@ define _formula_number(st, v) as:
             if st.err == "":
                 st.err is "#NUM!"
             return 0
-        return v + 0.0
+        # Times one, not plus zero: -0.0 + 0.0 is +0.0, and Calc keeps the
+        # sign of a negative zero (TEXT(-0,"0.00E+00") is -0.00E+00).
+        return v * 1.0
     return v
 
 # Coerce to a formula number for arithmetic. The returned value is meaningful
@@ -1204,7 +1219,13 @@ define _eval_factor_raw(st) as:
         return 0
     if tk.t == "op" and tk.v == "-":
         st.i is st.i + 1
-        return 0 - (_to_num of [st, _eval_factor of st])
+        local negated is _to_num of [st, _eval_factor of st]
+        # Calc negates: -0 is a negative zero (0 - 0 would be +0).
+        if negated == 0:
+            if (_is_neg_zero of negated) == 1:
+                return 0.0
+            return -0.0
+        return 0 - negated
     if tk.t == "op" and tk.v == "+":
         st.i is st.i + 1
         return _to_num of [st, _eval_factor of st]
@@ -2822,7 +2843,7 @@ define recalc(sheet) as:
             dict_set of [formula_deps, addr, _deps of toks]
             append of [pending, addr]
         elif (_is_number of raw) == 1:
-            dict_set of [sheet.vals, addr, num of raw]
+            dict_set of [sheet.vals, addr, _cell_number of raw]
         elif (len of raw) > 0:
             # text literal: its value IS the string (used by & and text fns).
             # Numeric aggregates still skip it via _cell_is_num, so sums are
@@ -3347,8 +3368,8 @@ define _fmt_number(value, code, in_text) as:
             stripping is 0
     code is selected
     # Work in doubles: an integer-kind cell value must not overflow int64
-    # when a percent code scales it.
-    value is value + 0.0
+    # when a percent code scales it (times one keeps a negative zero).
+    value is value * 1.0
     # Calc refuses a percent format from 1.7E306 on (its D_MAX_D_BY_100),
     # before scaling by 100 could overflow: TEXT() and a formatted cell both
     # show #FMT.
@@ -3454,6 +3475,10 @@ define _fmt_number(value, code, in_text) as:
         if in_text == 1:
             letter is "E"
         local stext is prefix + mtext + letter + esign + etext + suffix
+        # Calc writes a negative zero's sign in a scientific code
+        # (-0.00E+00); a fixed code drops it.
+        if (_is_neg_zero of value) == 1:
+            return "-" + stext
         if neg == 1 and sections_used == 1:
             return "-" + stext
         return stext
@@ -3620,7 +3645,7 @@ define display(sheet, addr) as:
             return _apply_format of [v, sheet.formats[a]]
         return _fmt of v
     if (_is_number of raw) == 1:
-        local nv is num of raw
+        local nv is _cell_number of raw
         if (has_key of [sheet.formats, a]):
             return _apply_format of [nv, sheet.formats[a]]
         return _fmt of nv
