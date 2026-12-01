@@ -195,6 +195,13 @@ def calc_values(all_cells):
     """Calc's displayed text for every cell, from one headless conversion.
     A cell Calc did not write is None (a counted difference, never "")."""
     import openpyxl
+    import openpyxl.cell._writer as xlsx_writer
+    # openpyxl writes a float as "%.16g", so a 17-digit value reached Calc's
+    # cell as a different double from the one eigen-sheet's cell holds
+    # (4503599627370495.5 arrived as 4503599627370496). Write the shortest
+    # spelling that round-trips instead.
+    plain = xlsx_writer.safe_string
+    xlsx_writer.safe_string = lambda v: repr(v) if isinstance(v, float) else plain(v)
     tmp = tempfile.mkdtemp(prefix="eigen-sheet-format-calc-")
     try:
         wb = openpyxl.Workbook(); ws = wb.active
