@@ -1,0 +1,30 @@
+NEGATIVE-CONTROL status-refuses-COLOR05 rc=0 seconds=0.344 required baseline behavior; correction pending
+PLANT status-accepts-COLOR65 RED rc=1 seconds=0.341 STATUS-VIOLATION code="[COLOR65]0" value=1234.5 position=cell-format verdict=REFUSE status="accepted"
+RESTORED status-accepts-COLOR65 rc=0 seconds=0.355 examined=1 status-violations=0 refused-display-violations=0
+PLANT status-refuses-COLOR5-correction-pending RED rc=1 seconds=0.347 STATUS-VIOLATION code="[COLOR5]0" value=1234.5 position=cell-format verdict=SUPPORT status="refused"
+RESTORED status-refuses-COLOR5-correction-pending rc=0 seconds=0.355 examined=1 status-violations=0 refused-display-violations=0
+PLANT status-accepts-COLOR05 RED rc=1 seconds=0.350 STATUS-VIOLATION code="[COLOR05]0" value=1234.5 position=cell-format verdict=REFUSE status="accepted"
+RESTORED status-accepts-COLOR05 rc=0 seconds=0.338 examined=1 status-violations=0 refused-display-violations=0
+PLANT verdict-TAB RED rc=1 seconds=0.339 STATUS-VIOLATION code="[COLOR\t5]0" value=1234.5 position=cell-format verdict=SUPPORT status="refused"
+RESTORED verdict-TAB rc=0 seconds=0.341 examined=1 status-violations=0 refused-display-violations=0
+PLANT X2-no-colour-blanks RED rc=1 seconds=3.471 FAIL port/Calc verdict '[COLOR 5]0': port=False Calc=True
+RESTORED X2-no-colour-blanks rc=0 seconds=3.327 format_code_classes: all sets examined
+PLANT X3-five-indexed-colours RED rc=1 seconds=3.300 FAIL port/Calc verdict '  [blue] $###.?#?E-000#" units";\t "e"?0  #?); [COLOR48]YYYY-MM-DD;   "e"#,###??#??.# #?" units"': port=False Calc=True
+RESTORED X3-five-indexed-colours rc=0 seconds=3.346 format_code_classes: all sets examined
+PLANT X4-no-colour-rewrite RED rc=1 seconds=3.380 FAIL indexed colour rewrite '[COLOR 5]0': port='[COLOR 5]0' Calc='[COLOR5]0'
+RESTORED X4-no-colour-rewrite rc=0 seconds=3.323 format_code_classes: all sets examined
+PLANT bound-1-to-65 RED rc=1 seconds=3.327 FAIL port/Calc verdict '[COLOR65]0': port=True Calc=False
+RESTORED bound-1-to-65 rc=0 seconds=3.326 format_code_classes: all sets examined
+PLANT bound-1-to-99 RED rc=1 seconds=3.329 FAIL port/Calc verdict '[COLOR65]0': port=True Calc=False
+RESTORED bound-1-to-99 rc=0 seconds=3.333 format_code_classes: all sets examined
+CONTROL divergence-1-accepted-FMT-display one-sided rc=0 seconds=0.337 accepted display belongs to Calc check
+PLANT divergence-1-accepted-FMT-display RED rc=1 seconds=6.608 DIFF bar:digits | "0" | 1234.5 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="1235"
+RESTORED divergence-1-accepted-FMT-display rc=0 seconds=6.591 bar-only: examined=6550 status-violations=0 differ=0
+PLANT divergence-2-refused-nonFMT-display RED rc=1 seconds=0.344 REFUSED-DISPLAY-VIOLATION code="[COLOR65]0" value=1234.5 position=cell-format status=refused shown="wrong"
+RESTORED divergence-2-refused-nonFMT-display rc=0 seconds=0.379 examined=1 status-violations=0 refused-display-violations=0
+PLANT sweep-infers-refusal-from-display RED rc=1 seconds=0.411 STATUS-VIOLATION code="\"#FMT\"" value=1234.5 position=cell-format verdict=SUPPORT status="refused"
+RESTORED sweep-infers-refusal-from-display rc=0 seconds=0.366 examined=4 status-violations=0 refused-display-violations=0
+PLANT empty-fourth-separator RED rc=1 seconds=3.339 FAIL Calc handoff '0;-0;0;;' -> '0;-0;0;': canonical='0;-0;0;' expected='0;-0;0;;'
+RESTORED empty-fourth-separator rc=0 seconds=3.405 format_code_classes: all sets examined
+format_code_plants: plants=13 red=13 restored=13 failed=0
+evidence=/tmp/es103-fv/plants-wvuai79d

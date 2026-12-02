@@ -1,0 +1,1 @@
+amended claim audit: canonical-colours=64 literal-witnesses=4 sections-extra=3 shared-parse-call-sites=1 sample=750 fresh forbidden-claims=0 PASS

@@ -1,0 +1,80 @@
+Blind amended acceptance review — eigen-sheet #103
+
+Frozen artifact: /tmp/es103-fv/critic-amended-fl6bdc7g (changes on f7e8047).
+Manifest: /tmp/es103-fv/critic-snapshot-manifest.json; all 133 file hashes
+matched both before and after the review. No frozen file was edited.
+Read the entire referee ruling, including its amendment, README number-format
+claim, docs/format-103-change.md, docs/format-code-syntax.md, known differences,
+and relevant production, generator, runner, grammar and calibration code.
+
+Outcome: criterion 7 PASSES. No actionable formatter mismatch found.
+Both independent runs exited 0, ran sequentially on the supplied runtime,
+used TMPDIR=/tmp/es103-fv and PYTHONDONTWRITEBYTECODE=1, and retained the
+outer soft virtual-memory limit of 1500000 KiB.
+
+One-sided independent seed 782134091, count 20000, --hide-tsv:
+format_code_one_sided: seed=782134091 codes=20000 sha256=36257261bf2f29d22ea05f9742da5c1ed13ca723e0004f290d297a9a6662c617 held-out=44
+format_code_one_sided: cells=200000 checked=200000
+format_code_one_sided: seconds=276.725
+examined=20000 status-violations=0 refused-display-violations=0
+Log: /tmp/es103-fv/critic-one-sided.log
+The population contained 4367 SUPPORT and 15633 REFUSE codes, all 691
+source-derived/adversarial atoms and all 44 held-out codes. The source of
+the check reads public format_status explicitly, compares its result with
+verdict, and checks both real cell and TEXT() refusal displays for every
+one of 1234.5, -1234.5, 0, 45000.75 and text each. It asserts the observation
+count equals 20000 * 5 * 2. Accepted displays are correctly left out of this
+one-sided comparison; the accepted literal #FMT witnesses are present.
+
+Live independent seed 918273647, count 750, no --hide-tsv:
+format_code_support_sample: seed=918273647 codes=750 sha256=60717805e998b2367a1df6143133a8221016cd5700943cc9a8a63e12f34bdbee hide-tsv=False
+format_code_support_sample: codes=750 cells=3750 differ=0
+format_code_support_sample: seconds=172.552
+examined=750 differ=0 seconds=172.552
+Log: /tmp/es103-fv/critic-support.log
+Observations: /tmp/es103-fv/critic-support.jsonl
+All 750 codes are absent from the full TSV, independently checked by set
+intersection (zero overlap). The saved 3750 records contain every code on
+all five ruling values. The source creates a new Calc document per code,
+registers the format in en-US, and cross-checks CSV bytes against the cell's
+shown text. The tool requires LibreOffice 24.2.7.2. No displayed bytes are
+normalized. All saved Calc and formatter answers match.
+
+Architecture: sheet.eigs:4260 _fc_format is the sole caller of _fc_parse.
+It returns status and display together, refuses before TEXT value coercion,
+and gives parsed sections to rendering. format_status:4281 calls that same
+entry point. Formatted numeric, text and Boolean cell paths and TEXT() all
+obtain their display from it. The built-in scientific spelling lookup is
+stored by the parse in the sections; renderers do not lex the code again.
+Refusal is not inferred from the display token.
+
+Claims: the README number-format paragraph and docs/format-103-change.md
+match sections B–E and the amendment. They state measured en-US scope,
+version, five values, seed and sample size, explicit refusal status, and
+the literal #FMT distinction. Canonical indexed colours are exactly
+COLOR1..COLOR64; noncanonical variants and extra fourth separators are
+refused and named as measured differences. The syntax document names
+GetColor's stripping and the 1101–1104 rewrite and makes no closed-population
+claim. All 64 canonical indexed colours and all four literal witnesses have
+five-value TSV measurements. The old 2180, 2940 and 4004 rows are byte-identical
+subsequences at 40bc0c20, 5365f52f and e41868f, respectively.
+
+The frozen changes/fixed/103-format-code-tokens.md retained an overbroad
+scanner claim. The parent supplied a prose-only follow-up in the requested
+worktree. I read that note separately, without modifying the snapshot or
+rerunning code. Its measured SUPPORT scope, explicit status/literal
+distinction, canonical indexed-colour statement and known-difference link
+now match the ruling. Its '750 fresh' claim is consistent with the parent's
+reported builder run without --hide-tsv; this critic's independent run also
+used 750 wholly fresh codes.
+
+Known unresolved requirement, not a new formatter failure: amendment 6 asks
+for 'status refuses [COLOR05]0' to go red while section C requires exactly
+that refusal. The calibration source honestly marks it a green negative
+control and labels the separate COLOR5 refusal mutant correction-pending.
+Criterion 6 is NOT complete. I did not count it as complete or alter the
+ruling, grammar, tests or formatter. Other full suites and the full Calc
+ledger remeasurement were outside this critic rerun and were not repeated.
+
+After both run sessions completed, post-run pgrep found no soffice.bin or
+eigenscript process (both rc=1, empty output). Heavy lane released.
