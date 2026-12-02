@@ -113,3 +113,24 @@ The plant "status refuses `[COLOR05]0`" is REMOVED: refusing that code is correc
 - status refuses `[COLOR5]0`: red by 3(a), because `verdict` returns SUPPORT.
 
 The old `status-refuses-COLOR05` run is kept as a negative control. It is not a plant.
+
+## ADDITION (referee, 2026-12-02 08:09 CST): criterion 4b, TEXT() with a text argument
+
+This finding is NOT a failed review, because no criterion covered it. From the next review on, a TEXT()-on-text difference on a SUPPORT code is a SUPPORT display failure.
+
+**4b. TEXT() with a text argument.**
+- **What is evaluated.** For every SUPPORT code in the TSV, and every code in the criterion-4 samples, evaluate these in live Calc, in the code's own fresh document:
+  - `=TEXT("each";code)`, `=TEXT("";code)` and `=TEXT("12";code)`;
+  - the same three texts placed in cells, then referenced as `=TEXT(A1;code)`.
+- **Where the answers go.** Calc's answers are recorded in the TSV under a `text-arg` value tag. They are not inferred from the cell answers.
+- **What must hold.** eigen-sheet's `TEXT()` equals them byte for byte, and the run prints `text-arg examined=N differ=0`.
+- **Refused codes.** Criterion 3(b) also covers the three texts: a refused code shows `#FMT`.
+- **The critic's rerun.** The criterion-7 rerun includes 4b on the critic's own seed.
+
+**Plant for criterion 6.** Revert `TEXT()` to coerce its argument to a number first for SUPPORT codes. 4b must go red, then come back when restored.
+
+**README.** Replace the measurement sentence with:
+
+> This was measured on the TSV population plus N codes sampled with seed S against LibreOffice 24.2.7.2, en-US: in a formatted cell, with 1234.5, -1234.5, 0, 45000.75 and the text `each`; and in `TEXT()`, with those numbers and the text arguments `each`, the empty text and `12`, both as a literal and from a cell. Other text arguments to `TEXT()` are not claimed.
+
+**If Calc differs.** If Calc's TEXT() on text differs from its cell display for some code, the TSV records what Calc shows and the formatter follows it.
