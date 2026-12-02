@@ -245,7 +245,7 @@ class SectionScan:
         condition = False
         # zformat.cxx:803-809: up to four sections; don't split on raw ';'.
         for index in range(4):
-            section = dict(index=index, prefixes=[], leftover=None)
+            section = dict(index=index, prefixes=[], leftover=None, scanned=True, type=None)
             sections.append(section)
             color = numeral = locale = False
             while True:                                # :819-822,1116 prefix do/while
@@ -346,6 +346,7 @@ class SectionScan:
                         dependencies.append("locale keyword/character services: " + symbol)
                 elif kind == "FORMAT":                 # :1118-1142: handoff, even if empty
                     section["leftover"] = symbol
+                    section["type"] = "EMPTY" if not symbol else ("TEXT" if index == 3 else "SCAN")
                     break
                 else:                                  # :1227-1235
                     error = "scanner error"
@@ -370,10 +371,24 @@ class SectionScan:
                 # another next_symbol call at the current unconsumed tail.
             if self.pos == len(self.buf):                # :1250-1277 trailing empty section
                 if index < 3 and self.code.endswith(";"):
-                    sections.append(dict(index=index + 1, prefixes=[], leftover=""))
+                    sections.append(dict(index=index + 1, prefixes=[], leftover="",
+                                         scanned=False, type="EMPTY"))
+                    # :1267-1268: the current buffer, not the original code.
+                    if self.buf and self.buf[self.pos - 1] != ";":
+                        self.replace(self.pos, self.pos, ";", "trailing empty section :1268")
+                if index == 2 and kind == "FORMAT" and self.pos and self.buf[self.pos - 1] == ";":
+                    # :1270-1275 (#83510): even a semicolon exposed by deleting
+                    # a blank-only THIRD section makes the fourth type TEXT.
+                    fourth = next((s for s in sections if s["index"] == 3), None)
+                    if fourth is None:
+                        fourth = dict(index=3, prefixes=[], leftover="", scanned=False)
+                        sections.append(fourth)
+                    fourth["type"] = "TEXT"
                 break
         # Report any remaining input without inventing a fifth loop iteration.
-        return dict(code=self.code, sections=sections, drops=self.drops,
+        fourth = next((s for s in sections if s["index"] == 3), None)
+        text_mode = ("hidden" if not fourth["leftover"] else "format") if fourth and fourth["type"] == "TEXT" else "passthrough"
+        return dict(code=self.code, sections=sections, text_mode=text_mode, drops=self.drops,
                     rewrites=self.rewrites,
                     calls=self.calls, mutated="".join(self.buf),
                     unscanned="".join(self.buf[self.pos:]), error=error,
@@ -458,11 +473,36 @@ def self_test():
     failures += tsv_failures
     print("format_code_sections: TSV pairs=%d cells=%d failed=%d" %
           (len(fcc.section_blank_pairs()), cells, tsv_failures))
+    blank_failures = 0
+    for code in fcc.blank_only_codes():
+        result = scan(code)
+        # All generated nonblank sections are simple numeric bodies. Calc
+        # displays text unchanged unless the caller gives the fourth type TEXT.
+        expected = '""' if result["text_mode"] == "hidden" else '"each"'
+        shown = answers.get((code, '"each"'))
+        if result["error"] or shown != expected:
+            print("FAIL blank-only %r: mode=%s calc=%s expected=%s" %
+                  (code, result["text_mode"], shown, expected))
+            blank_failures += 1
+        # Removing the blanks leaves the same numeric sections. The special
+        # caller branch affects text selection only, so compare all four
+        # numeric displays to those separately measured empty-section codes.
+        control = code.replace("[RED]", "").replace(" ", "")
+        for value in fcc.VALUE_SETS["num"]:
+            expected = answers.get((control, value)) if control else '""'
+            shown = answers.get((code, value))
+            if expected is None or shown != expected:
+                print("FAIL blank-only numeric %r vs %r | %s: calc=%s/%s" %
+                      (code, control, value, shown, expected))
+                blank_failures += 1
+    failures += blank_failures
+    print("format_code_sections: blank-only codes=%d failed=%d" %
+          (len(fcc.blank_only_codes()), blank_failures))
     return failures
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--self-test"]:
+    if sys.argv[1:] in ([], ["--self-test"]):
         sys.exit(bool(self_test()))
     if len(sys.argv) != 2:
         sys.exit("usage: format_code_sections.py CODE | --self-test")

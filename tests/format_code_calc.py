@@ -99,7 +99,7 @@ def _sections():
     out = ["0;-0", "0;(0)", "0;-0;\"zero\"", "0;-0;\"zero\";\"t\"", "0;-0;0;\"t\"",
             "0;", "0;;", "0;;;", ";;", ";;;", "0;;\"z\"", ";-0", "0.0;-0.00;\"z\"",
             "0;\"neg\"", "\"p\";\"n\";\"z\";\"t\"", "0\\;0", "0\\\\;0"]
-    return list(dict.fromkeys(out + _blank_codes("sections")))
+    return list(dict.fromkeys(out + _blank_codes("sections") + blank_only_codes()))
 
 
 def _colour():
@@ -165,6 +165,26 @@ def section_blank_pairs():
 def _blank_codes(key):
     return list(dict.fromkeys(c for k, code, control in section_blank_pairs()
                               if k == key for c in (code, control)))
+
+
+def blank_only_codes():
+    """Each section position x one/two blanks, with empty-section controls.
+
+    Short forms end at the replaced section; full forms also exercise a
+    following separator. Include an all-blank code and a colour-only body.
+    """
+    out = []
+    for n in (0, 1, 2):
+        for position in range(4):
+            for length in dict.fromkeys((position + 1, 4)):
+                parts = ["0", "-0", "0", ""][:length]
+                parts[position] = " " * n
+                code = ";".join(parts)
+                if code:  # Empty code is REJECTED, owned by section-edge.
+                    out.append(code)
+        if n:
+            out += [" " * n, "0;-0;[RED]" + " " * n]
+    return list(dict.fromkeys(out))
 
 
 def _section_edges():

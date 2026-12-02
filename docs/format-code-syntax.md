@@ -104,7 +104,7 @@ NF_SYMBOLTYPE_FRAC_FDIV
 | `blank` | Blank of a character's width `_x` | `NF_SYMBOLTYPE_BLANK` | `_` and the next character stand for a space as wide as that character. The table records the text Calc writes for it. | `0_)`; `0_E`; `0_ "each"`; `_(0_)` | `num` | **REFUSE** | `tests/format_code_calc.tsv`, key `blank` |
 | `fill` | Fill `*x` | `NF_SYMBOLTYPE_STAR` | `*` and the next character repeat that character to fill the column. | `0*-`; `0*e`; `0* "each"` | `num` | **OUT OF SCOPE** | The shown text is a function of the column's width and font, which a format code does not fix. The table still records what the CSV filter writes for the three codes (no fill character), and that text is not the on-screen display. |
 | `text` | Text placeholder `@` | `@` (no type of its own) | `@` stands for a text cell's content. Codes: `@` alone, in the one numeric section, in a fourth section, with literals, first of two sections, twice, and as the text section after one, two or three numeric sections (`0;@`, `0;-0;@`, `0;-0;0;@`). | `@`; `0@`; `0;0;0;@`; `0;0;0;"each "@`; `0;0;0;@" e"`; `@;0`; `"t"@@`; `0;@`; `0;-0;@`; `0;-0;0;@`; `0;-0;"zero";@`; `0.0;-0.00;"z";"t"@` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `text` |
-| `sections` | Sections | top-level `;`, `BRACKET_SYMBOLTYPE_FORMAT` | Up to 4 sections (the subformat loop of `zformat.cxx`). A code with more is the `sections-extra` row's. Generated: one to four sections without `@` (sections with `@` are the `text` row's); omitted sections (`0;`), empty sections (`0;;`, `;;;`), and a fourth section of literal text. Also generated: one and two bare blanks in each of the first three sections and a fourth text section, before/after colour prefixes and after a plain locale prefix, plus quoted/escaped, interior and suffix controls and odd/even backslash runs before semicolons. Each code is run on the four numbers and a text cell. | generated (64 codes), e.g. `0;-0`; `0;`; `0;;;`; `0;-0;0;"t"`; `"p";"n";"z";"t"` | `num+text` | **SUPPORT** | `tests/format_code_calc.tsv`, key `sections` |
+| `sections` | Sections | top-level `;`, `BRACKET_SYMBOLTYPE_FORMAT` | Up to 4 sections (the subformat loop of `zformat.cxx`). A code with more is the `sections-extra` row's. Generated: one to four sections without `@` (sections with `@` are the `text` row's); omitted sections (`0;`), empty sections (`0;;`, `;;;`), and a fourth section of literal text. Also generated: one and two bare blanks in each of the first three sections and a fourth text section, before/after colour prefixes and after a plain locale prefix, blank-only sections in positions one through four (one/two blanks, both terminal and followed by a separator), all-blank codes, plus quoted/escaped, interior and suffix controls and odd/even backslash runs before semicolons. Each code is run on the four numbers and a text cell. | generated (85 codes), e.g. `0;-0`; `0;`; `0;;;`; `0;-0;0;"t"`; `"p";"n";"z";"t"` | `num+text` | **SUPPORT** | `tests/format_code_calc.tsv`, key `sections` |
 | `colour` | Named and indexed colours | `NF_KEY_COLOR`, `NF_KEY_BLACK`, `NF_KEY_BLUE`, `NF_KEY_GREEN`, `NF_KEY_CYAN`, `NF_KEY_RED`, `NF_KEY_MAGENTA`, `NF_KEY_BROWN`, `NF_KEY_GREY`, `NF_KEY_YELLOW`, `NF_KEY_WHITE`, `BRACKET_SYMBOLTYPE_COLOR` | A bracketed colour at the start of a section sets the text colour and adds no text. Generated: the ten names, lower and mixed case, `COLOR1`, `COLOR5`, `COLOR56`, `COLOR57`, `COLOR64`, colours in a second section, and one/two blanks immediately after the opening bracket. | generated (21 codes), e.g. `[RED]0`; `[COLOR56]0`; `[COLOR57]0`; `0;[RED]0` | `num+text` | **SUPPORT** | `tests/format_code_calc.tsv`, key `colour` |
 | `condition` | Conditions | bracket comparison `[<n]`, `[<=n]`, `[=n]`, `[<>n]`, `[>=n]`, `[>n]`: `NUMBERFORMAT_OP_LT`, `NUMBERFORMAT_OP_LE`, `NUMBERFORMAT_OP_EQ`, `NUMBERFORMAT_OP_NE`, `NUMBERFORMAT_OP_GE`, `NUMBERFORMAT_OP_GT` | A comparison at the start of a section chooses the section for values that meet it. Bare blanks after it, and inside the comparison before its number, are deleted. The cross includes one and two blanks with unspaced controls. | `[<0]0;0`; `[>=1E3]0.0E+0;0`; `[=2]0" each";0`; `[>0]"p";[<0]"n";"z"`; `[>0]0;[<0]-0;0;@`; `[<100]0;0;@`; `[<>0]0;"z"` ; crossed (9 codes), e.g. `[>0] 0;0`; `[>0]  0;0`; `[< 0]0;0` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `condition` |
 | `bracket-error` | Malformed bracket | `BRACKET_SYMBOLTYPE_ERROR` | A bracket the parser cannot read: empty, a doubled or reversed comparison, or an unknown word. | `[]0`; `[<<0]0`; `[=>0]0`; `[>>1]0`; `[<=>1]0`; `[X]0` | `num` | **REFUSE** | `tests/format_code_calc.tsv`, key `bracket-error` |
@@ -277,13 +277,22 @@ stop there (`bracket-error`). A FORMAT result, empty or nonempty, is the
 per-section input at 1121-1142 (`sections`); ERROR stops at 1227-1230
 (`bracket-error`). The bound is four (809, `sections-extra` owns overflow),
 and a trailing separator creates an empty section (1250-1277, `sections`).
+The caller also checks its mutated buffer at 1270-1275 (#83510): after the
+third section, a final semicolon gives the fourth section type TEXT and hides
+text. Deleting a blank-only third section can expose that semicolon. Thus
+`0;-0; ` hides text, while `0;-0;` displays `each`; `0;-0;0; ` displays
+`each`, while `0;-0;0;` hides text. A scanned empty fourth section has type
+EMPTY, unlike an implied fourth section marked TEXT. A whole code of one or
+two blanks is accepted (empty numeric display, text `each`); the empty code
+is rejected (`section-edge`). The port reports these types and `text_mode`,
+and tests the text selection and all four numeric Calc answers.
 
 Only U+0020 is skipped by these states. After a colour or condition bracket,
 one or two blanks disappear before the next scanner call reaches the body.
 A plain locale prefix `[$-409]` behaves the same way. Currency `[$EUR]`
 instead enters `SsGetString`, so blanks following it remain; inside a body
 and at its end they remain too. The blank rules need no new verdict row: `sections`
-owns the skip, `literal` the retained blanks, and `condition` / `currency`
+owns the skip and the retained bare blanks, and `condition` / `currency`
 keep their REFUSE verdicts for the compound cases. The new `section-edge`
 row refuses unfinished/error/fallback spellings without changing those verdicts.
 
