@@ -96,9 +96,10 @@ def _literal():
 
 def _sections():
     # Text sections with `@` are the `text` row's (REFUSE).
-    return ["0;-0", "0;(0)", "0;-0;\"zero\"", "0;-0;\"zero\";\"t\"", "0;-0;0;\"t\"",
+    out = ["0;-0", "0;(0)", "0;-0;\"zero\"", "0;-0;\"zero\";\"t\"", "0;-0;0;\"t\"",
             "0;", "0;;", "0;;;", ";;", ";;;", "0;;\"z\"", ";-0", "0.0;-0.00;\"z\"",
-            "0;\"neg\"", "\"p\";\"n\";\"z\";\"t\""]
+            "0;\"neg\"", "\"p\";\"n\";\"z\";\"t\"", "0\\;0", "0\\\\;0"]
+    return list(dict.fromkeys(out + _blank_codes("sections")))
 
 
 def _colour():
@@ -106,7 +107,7 @@ def _colour():
                                   "BROWN", "GREY", "YELLOW", "WHITE")]
     out += ["[red]0", "[Red]0.0", "[COLOR1]0", "[COLOR5]0.0E+0", "[COLOR56]0",
             "[COLOR57]0", "[COLOR64]0", "[RED]0;[BLUE]-0", "0;[RED]0"]
-    return out
+    return out + ["[" + " " * n + "RED]0" for n in (1, 2)]
 
 
 def _date_numeric():
@@ -130,11 +131,54 @@ def _bracket_e():
         for body in ("0.00", "#,##0.00", "0.00E+0", "0.00e+0"):
             out.append("[$%s]%s" % (sym, body))
     out += ["[$eur-41e]0.00", "[$EUR-41E]0.00", "[$e-409]0", "[$E-409]0"]
+    return list(dict.fromkeys(out + _blank_codes("currency")))
+
+
+def section_blank_pairs():
+    """Fixed positional cross; controls are independently written syntax.
+
+    The generator never asks the port what to delete. Both arms are recorded
+    by Calc, without trimming text. Quoting the retained blanks is the control
+    after currency/in the body/at its end; deleting them is the start control.
+    """
+    out = []
+    for n in (1, 2):
+        sp = " " * n
+        for before, after in (("", "0"), ("0;", "-0"), ("0;-0;", "0"),
+                              ("0;-0;0;", '"t"'), ("[RED]", "0"),
+                              ("0;[RED]", "-0"), ("0;-0;[RED]", "0"),
+                              ("", "[RED]0"), ("[RED]", "0.00E+00"),
+                              ("0.00;", "(0.00)"), ("[$-409]", "0"),
+                              ("0;[$-409]", "-0"), ("", '" "0'), ("", "\\ 0")):
+            out.append(("sections", before + sp + after, before + after))
+        for before, after in (("[>0]", "0;0"), ("[>0]0;[<0]", "-0;0"),
+                              ("[<", "0]0;0")):
+            out.append(("condition", before + sp + after, before + after))
+        for before, after in (("[$EUR]", "0"), ("0;[$EUR]", "-0"),
+                              ("0;-0;[$EUR]", "0")):
+            out.append(("currency", before + sp + after, before + '"' + sp + '"' + after))
+        for before, after in (("0", "0"), ("0", "")):
+            out.append(("sections", before + sp + after, before + '"' + sp + '"' + after))
+    return out
+
+
+def _blank_codes(key):
+    return list(dict.fromkeys(c for k, code, control in section_blank_pairs()
+                              if k == key for c in (code, control)))
+
+
+def _section_edges():
+    # Every EOF state, plus error arms and time-to-prefix fallback. Calc's
+    # acceptance is measured, never inferred from these lexical states.
+    out = ["", '"', "[", "[RED", "[<", "[H", "]0"]
+    out += ["[" + op + "0]0" for op in ("==", "<=", ">=", "<>")]
+    out += ["[" + time + "]0" for time in ("HM", "Hh", "HHH")]
     return out
 
 
 # REFUSE rows whose codes are crossed by a generator as well as listed.
-CROSSED = {"currency": _bracket_e}
+CROSSED = {"currency": _bracket_e, "condition": lambda: _blank_codes("condition"),
+           "section-edge": _section_edges}
 
 GENERATED = {
     "literal": _literal,

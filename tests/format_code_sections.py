@@ -192,7 +192,11 @@ class SectionScan:
             else:
                 raise AssertionError("unreachable switch default: " + state)  # :1931-1932
         self.trace.add("state:" + state)
-        token = dict(kind=kind, symbol=symbol, state=state, start=start, end=self.pos)
+        # :1670 loop exits at EOF in any state, or on SsStop. Preserve the
+        # unfinished state instead of inventing a missing quote/bracket.
+        self.trace.add("exit:" + state)
+        token = dict(kind=kind, symbol=symbol, state=state, start=start, end=self.pos,
+                     consumed="".join(self.buf[start:self.pos]))
         self.calls.append(token)
         return token
 
@@ -228,12 +232,18 @@ class SectionScan:
                         break
                     self.pos += 1
                     # :843-876 invalid/missing number is replaced by 0.
-                    try:
+                    # Simple en-US numbers need no locale service. For other
+                    # spellings, report the dependency instead of pretending
+                    # Python float() is Calc's IsNumberFormat (:847-855).
+                    value = None
+                    if not number:
+                        value = 0.0
+                    elif re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", number):
                         value = float(number)
                         if not math.isfinite(value):
-                            raise ValueError()
-                    except ValueError:
-                        value = 0.0
+                            value = 0.0
+                    else:
+                        dependencies.append("condition numeric validation/normalization: " + number)
                     token["number"] = number
                     token["limit"] = value
                 elif kind.startswith(("NATNUM", "DBNUM")):
@@ -281,8 +291,10 @@ class SectionScan:
                 # SsGetTime can fall into SsGetPrefix without changing FORMAT
                 # (:1854-1859). ScanFormat must adjudicate this malformed
                 # handoff before the loop can continue (:1142-1146,1220-1224).
-                dependencies.append("ScanFormat validation before further sections")
-                break
+                dependencies.append("further sections require ScanFormat to accept " + repr(symbol))
+                # On success :1176-1182 replaces the consumed string and
+                # inserts/advances over ';'. At this boundary that is exactly
+                # another next_symbol call at the current unconsumed tail.
             if self.pos == len(self.buf):                # :1250-1277 trailing empty section
                 if index < 3 and self.code.endswith(";"):
                     sections.append(dict(index=index + 1, prefixes=[], leftover=""))
@@ -309,7 +321,7 @@ def self_test():
         "[$-409] 0": ["0"], "0 0 ": ["0 0 "],
         '" "0': ['" "0'], "\\ 0": ["\\ 0"],
         "0\\;0;0": ["0\\;0", "0"], "0_;0": ["0_;0"],
-        "[HHH]0": ["HHH"], "0;;;": ["0", "", "", ""],
+        "[HHH]0": ["HHH", "0"], "0;;;": ["0", "", "", ""],
     }
     failures = 0
     for code, expected in witnesses.items():
@@ -318,6 +330,35 @@ def self_test():
             print("FAIL handoff %r: %r expected %r" % (code, got, expected))
             failures += 1
     print("format_code_sections: handoffs=%d failed=%d" % (len(witnesses), failures))
+    # Match each port handoff to an independently spelled control, then
+    # require the actual TSV display strings of BOTH to agree on all cells.
+    # Only syntax in the handoff is canonicalized; Calc text stays byte exact.
+    import format_code_calc as fcc
+    answers = {}
+    for line in open(fcc.TSV, encoding="utf-8").read().splitlines()[1:]:
+        _key, code, value, shown = line.split("\t")
+        k = (code, value)
+        assert k not in answers or answers[k] == shown, "inconsistent Calc ledger"
+        answers[k] = shown
+
+    def leftovers(code):
+        result = scan(code)
+        assert not result["error"], (code, result["error"])
+        return [re.sub(r'"( +)"', r'\1', s["leftover"]) for s in result["sections"]]
+
+    cells = tsv_failures = 0
+    for _key, code, control in fcc.section_blank_pairs():
+        same_handoff = leftovers(code) == leftovers(control)
+        for value in fcc.VALUE_SETS["num+text"]:
+            a, b = answers.get((code, value)), answers.get((control, value))
+            cells += 1
+            if not same_handoff or a is None or b is None or a != b or a == "REJECTED":
+                print("FAIL TSV section %r vs %r | %s | handoff=%r/%r | calc=%s/%s" %
+                      (code, control, value, leftovers(code), leftovers(control), a, b))
+                tsv_failures += 1
+    failures += tsv_failures
+    print("format_code_sections: TSV pairs=%d cells=%d failed=%d" %
+          (len(fcc.section_blank_pairs()), cells, tsv_failures))
     return failures
 
 

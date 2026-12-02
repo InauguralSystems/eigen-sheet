@@ -198,6 +198,7 @@ def section_source_sites(text):
     sites = {"state:" + s for s in enum_members(text, "ScanState")}
     assert set(re.findall(r"eState\s*=\s*(Ss\w+)", body)) <= {s[6:] for s in sites}
     assert "eState != SsStop" in body
+    sites.update("exit:" + s for s in enum_members(text, "ScanState"))
     for m in re.finditer(r"\bif\s*\(", body):
         line = code.count("\n", 0, bs + 1 + m.start()) + 1
         sites.update("if@%d:%s" % (line, arm) for arm in ("then", "else"))
@@ -225,6 +226,7 @@ def section_port_sites():
     for n in ast.walk(func):
         if isinstance(n, ast.Constant) and isinstance(n.value, str) and re.fullmatch(r"Ss\w+", n.value):
             sites.add("state:" + n.value)
+            sites.add("exit:" + n.value)
         if not isinstance(n, ast.Call) or not isinstance(n.func, ast.Attribute):
             continue
         if n.func.attr == "branch":
@@ -350,6 +352,14 @@ def main():
     for site, owners in documented.items():
         if not owners or set(owners) - set(keys):
             fail("section scan %s names unknown rows %s" % (site, owners))
+    visited = set()
+    for code in {code for _key, code, _value in fcc.population(rows)}:
+        visited.update(fcs.scan(code)["trace"])
+    for site in sorted(sites - visited):
+        fail("ImpNextSymbol no BAR code reaches %s" % site)
+    report("ImpNextSymbol reached by BAR codes", len(sites & visited), len(sites))
+    if fcs.self_test():
+        fail("section port self-test against Calc TSV")
 
     # locale-only: each code's answers equal its control's
     answers = {}
