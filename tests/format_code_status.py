@@ -34,6 +34,11 @@ def main():
     for code, shown in (('"$"', "$"), ('\\$', "$"), ('$0', '$1235'), ('0;0;0;$0', '1235'),
                         ('0,0E+0', '12E+2'), ('","0E+0', ',1E+3'), ('\\,0E+0', ',1E+3')):
         cases.append((("1234.5", code, "cell-format"), ("accepted", shown)))
+    for literal in (chr(0xa0), chr(0x200b)):
+        for code, shown in (("\\" + literal, literal), ("0\\" + literal, "1235" + literal),
+                            ("0;\\" + literal, "1235"), ("0;0;0;\\" + literal, "1235")):
+            cases.append((("1234.5", code, "cell-format"), ("accepted", shown)))
+            cases.append((('"each"', code, "cell-format"), ("accepted", literal if code.startswith("0;0;0;") else "each")))
     sheet = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "sheet.eigs")
     actual = eigen_observations([cell for cell, _expect in cases], sheet)
     assert len(actual) == len(cases)

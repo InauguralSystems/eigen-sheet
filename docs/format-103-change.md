@@ -35,6 +35,18 @@ The repairs follow these vendored rules:
   spellings remain known formatter refusals.
 - More than four sections, including `0;-0;0;;`, `0;-0;0;"t";` and
   `0;-0;0;0;`, remain refused under the sections-extra row.
+- A section with an unquoted, unescaped `$` and no placeholder is refused,
+  including fourth sections. This is deliberate over-refusal: the automatic
+  path in `zforscan.cxx:1024-1046,1631-1635` treats a preceding quote or
+  backslash specially. All 32 critic spellings are listed as known
+  differences, including the six cases that previously matched Calc.
+- Scaling commas before an exponent are refused. FinalScan's divisor count
+  survives the exponent (`zforscan.cxx:2137-2147,1849-1868`) and makes its
+  first digit fail the check at `1964-1969`. Grouping commas remain allowed.
+- An escaped character carries its UTF-8 continuation bytes with it, matching
+  `Next_Symbol`'s `SsGetChar` at `zforscan.cxx:828-832,933-936`. The new
+  full-alphabet sample found eight escaped NBSP/U+200B cases; all eight have
+  measured Calc rows and remain SUPPORT.
 
 The amendment also requires refusal to be determined before TEXT() value
 coercion. Every formatted numeric, text and Boolean cell path obtains its

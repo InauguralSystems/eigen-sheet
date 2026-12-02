@@ -3500,8 +3500,17 @@ define _fc_lex(code) as:
             elif ch == "\\":
                 if i + 1 >= n:
                     return null
-                append of [cur, _fc_sym of ["str", char_at of [code, i + 1]]]
-                i is i + 2
+                # Next_Symbol's SsGetChar consumes a character, not a byte
+                # (zforscan.cxx:828-832,933-936). Carry its UTF-8 continuation
+                # bytes with it, just as a quoted substring preserves them.
+                local j is i + 2
+                loop while j < n:
+                    local byte is ord of (char_at of [code, j])
+                    if byte < 128 or byte >= 192:
+                        break
+                    j is j + 1
+                append of [cur, _fc_sym of ["str", substr of [code, i + 1, j - i - 1]]]
+                i is j
             elif ch == "#" or ch == "0" or ch == "?" or ch == "." or ch == "," or ch == "%" or ch == "-" or ch == " " or ch == "/":
                 append of [cur, _fc_sym of ["del", ch]]
                 i is i + 1
