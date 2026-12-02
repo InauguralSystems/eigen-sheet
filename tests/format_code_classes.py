@@ -160,24 +160,22 @@ def char_groups(text):
 
 
 def sections(code):
-    """The number of top-level sections: `;` outside quotes, brackets and
-    after a backslash."""
-    n, quote, depth, i = 1, False, 0, 0
-    while i < len(code):
-        c = code[i]
-        if quote:
-            quote = c != '"'
-        elif c == '"':
-            quote = True
-        elif c in "\\_*":
-            i += 1
-        elif c == "[":
+    """Count source boundaries, including overflow beyond the caller's four.
+
+    ImpNextSymbol toggles every quote, regardless of backslash; only a
+    semicolon checks IsCombiningSymbol (zformat.cxx:1480-1497,1809-1833).
+    """
+    n, quote, depth, combining = 1, False, 0, False
+    for c in code:
+        if c == '"':
+            quote = not quote
+        elif not quote and c == "[":
             depth += 1
-        elif c == "]":
+        elif not quote and c == "]":
             depth -= 1
-        elif c == ";" and depth == 0:
+        elif not quote and c == ";" and depth == 0 and not combining:
             n += 1
-        i += 1
+        combining = not combining if c in "\\_*" else False
     return n
 
 

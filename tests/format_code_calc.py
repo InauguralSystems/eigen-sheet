@@ -400,6 +400,9 @@ def population_claims(rows):
             comparison.update(c for c in raw_terminal_codes() if c.endswith(("_;", "*;")))
         if row["key"] == "section-edge":
             comparison.update(set(bracket_whitespace_codes()) & set(_colour()))
+            # The old EOF probe is now a literal SUPPORT production; keep
+            # its original measurement key and byte position as a control.
+            comparison.add('"')
         codes = {c for _k, c, _v in population([row])}
         for code in codes:
             target = controls if code in comparison else claims

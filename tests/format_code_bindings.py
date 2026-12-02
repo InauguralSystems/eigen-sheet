@@ -27,6 +27,12 @@ VERDICT_DEPENDENCIES = {
     "": "REFUSE", "0'e'": "REFUSE", "0 (E)": "REFUSE",
     "0.0E+0%": "REFUSE", "SS,0": "REFUSE", "SS.0#": "REFUSE",
     "0***;0": "REFUSE", "0*\\*;0": "REFUSE", "0*_*;0": "REFUSE",
+    # Correct quote split leaves a bracket inside the numeric body;
+    # ScanFormat rejects it after this lexical handoff (not a port error).
+    '\\"0.00;[RED]-0.00': 'REFUSE',
+    '0;\\"0.00;[RED]-0.00': 'REFUSE',
+    '0;-0;\\"0.00;[RED]-0.00': 'REFUSE',
+    '0;-0;0;\\"0.00;[RED]-0.00': 'REFUSE',
 }
 
 

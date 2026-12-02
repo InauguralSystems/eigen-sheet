@@ -457,6 +457,13 @@ def handoff_code(result):
     for section in result["sections"]:
         if section.get("synthetic_type"):
             continue  # 1271 changes a type; it does not add source text
+        if (not section["scanned"] and not section["leftover"] and parts
+                and result["sections"][section["index"] - 1]["leftover"].count('"') % 2):
+            # :1252 can create an implied empty slot after a semicolon
+            # INSIDE an unclosed quoted region. No source separator was
+            # consumed, and :1268 appends none when the last char is ';'.
+            # Serializing another ';' would extend the literal body.
+            continue
         prefixes = []
         for token in section["prefixes"]:
             if "number" in token:

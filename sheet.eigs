@@ -3375,7 +3375,7 @@ define _calc_round(x, decimals) as:
 _FC_REFUSED is "#FMT"
 
 define _fc_sym(t, s) as:
-    return {"t": t, "s": s}
+    return {"t": t, "s": s, "raw": s}
 
 # A bracket that opens a section: a colour name or COLORn (zforscan.cxx
 # GetColor, 541-654: n from 1 to 64). Any other bracket is refused.
@@ -3516,7 +3516,9 @@ define _fc_lex(original) as:
                         append of [cur, _fc_sym of ["str", substr of [code, i, n - i]]]
                         i is n
                     else:
-                        append of [cur, _fc_sym of ["str", substr of [code, i + 1, j - i - 1]]]
+                        local token is _fc_sym of ["str", substr of [code, i + 1, j - i - 1]]
+                        token.raw is substr of [code, i, j - i + 1]
+                        append of [cur, token]
                         i is j + 1
                 elif ch == "\\":
                     if i + 1 >= n:
@@ -3534,7 +3536,9 @@ define _fc_lex(original) as:
                         if byte < 128 or byte >= 192:
                             break
                         j is j + 1
-                    append of [cur, _fc_sym of ["str", substr of [code, i + 1, j - i - 1]]]
+                    local token is _fc_sym of ["str", substr of [code, i + 1, j - i - 1]]
+                    token.raw is substr of [code, i, j - i]
+                    append of [cur, token]
                     i is j
                 elif ch == "#" or ch == "0" or ch == "?" or ch == "." or ch == "," or ch == "%" or ch == "-" or ch == " " or ch == "/":
                     append of [cur, _fc_sym of ["del", ch]]
@@ -3654,7 +3658,7 @@ define _fc_date_section(syms, start) as:
 # and commas right after a placeholder divide by 1000 each (2070-2147),
 # one percent sign (2341-2345), and the exponent (1849-1868). Text, a - and a
 # space stand only before the first placeholder or after the last.
-define _fc_number_section(syms, start) as:
+define _fc_number_section(syms, start, text_body) as:
     local out is []
     local counter is 0
     local pre is 0
@@ -3722,7 +3726,29 @@ define _fc_number_section(syms, start) as:
                 next_digit is 1
             if exp == 1:
                 return null
-            if prev_digit == 1 and next_digit == 1:
+            # PreviousChar/NextChar skip STRING symbols, unlike
+            # PreviousType (zforscan.cxx:1128-1188,2057-2074).
+            local p is i - 1
+            loop while p > start and (syms[p].t == "str" or syms[p].t == "headspace"):
+                p is p - 1
+            local q is i + 1
+            loop while q < n - 1 and (syms[q].t == "str" or syms[q].t == "headspace"):
+                q is q + 1
+            local previous is ""
+            local following is ""
+            if p >= start and (len of syms[p].raw) > 0:
+                previous is char_at of [syms[p].raw, (len of syms[p].raw) - 1]
+            if q < n and (len of syms[q].raw) > 0:
+                following is char_at of [syms[q].raw, 0]
+            local grouping is 0
+            if (previous == "0" or previous == "#" or previous == "?") and (following == "0" or following == "#" or following == "?"):
+                grouping is 1
+            # The positive numeric grammar only admits adjacent grouping
+            # placeholders; the fourth TEXT body has the broader literal
+            # production and needs the full character look-through above.
+            if text_body == 0:
+                grouping is prev_digit * next_digit
+            if grouping == 1:
                 if decsep == 1:
                     return null
                 group is 1
@@ -3766,10 +3792,10 @@ define _fc_number_section(syms, start) as:
         if t == "exp":
             after_exponent is 1
         if t == "headspace":
-            if k >= first:
+            if k >= first and text_body == 0:
                 return null
             out[k].t is "str"
-        if (t == "str" or t == "percent") and k > first and k < last:
+        if text_body == 0 and (t == "str" or t == "percent") and k > first and k < last:
             if t != "str" or after_exponent == 1:
                 return null
             for c in range of (len of out[k].s):
@@ -3847,7 +3873,7 @@ define _fc_section(syms) as:
     if has_date == 1:
         return _fc_date_section of [syms, start]
     if has_digit == 1:
-        return _fc_number_section of [syms, start]
+        return _fc_number_section of [syms, start, 0]
     return _fc_text_section of [syms, start]
 
 # The whole code: up to four sections, the fourth for text, and only text in
@@ -3885,7 +3911,10 @@ define _fc_parse(code) as:
             # ScanFormat canonicalizes grouping before the caller forces
             # the fourth type to TEXT (zforscan.cxx:2392-2468;
             # zformat.cxx:1217-1219). Its placeholders then display literally.
-            local numbered is _fc_section of raw[k]
+            # ScanFormat normalizes the numeric body BEFORE its fourth
+            # type becomes TEXT. Numeric literal placement restrictions
+            # are irrelevant to the final text, but grouping still runs.
+            local numbered is _fc_number_section of [raw[k], 0, 1]
             if numbered != null and numbered.kind == "number":
                 sec.toks is numbered.toks
         else:
