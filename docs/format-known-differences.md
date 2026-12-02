@@ -45,3 +45,10 @@ Calc's detection skips a symbol immediately following a quote or backslash
 the formatter does not port that automatic-format path in this repair.
 
 Measured known-difference codes: 422 (including six over-refusal controls).
+
+Scaling commas before an exponent (for example `?,,E+0`, `#,,E+0`,
+`0,E+0`, `0.0,,,e-00`, and `0, " "E0`) are refusal controls: Calc also
+rejects them. The rule covers any divisor-comma run before the exponent,
+even with intervening literal text, any placeholder kind, either letter
+case, any exponent sign or width, and any section position. Grouping
+commas and quoted/escaped comma text are distinct from divisors.

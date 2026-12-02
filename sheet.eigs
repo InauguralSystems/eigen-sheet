@@ -3635,7 +3635,9 @@ define _fc_number_section(syms, start) as:
         if sym.t == "str" or sym.t == "headspace":
             append of [out, sym]
         elif sym.t == "exp":
-            if exp == 1 or pct > 0:
+            # Divisor commas survive E in FinalScan, so the next digit
+            # fails its nThousand check (zforscan.cxx:1964-1969,2137-2147).
+            if exp == 1 or pct > 0 or thou > 0:
                 return null
             if i + 1 >= n or (_fc_is_del of [syms[i + 1], "0#"]) == 0:
                 return null

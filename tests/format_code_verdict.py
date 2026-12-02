@@ -182,6 +182,10 @@ def _number(tokens):
             next_digit = i + 1 < len(tokens) and tokens[i + 1][0] == "digit"
             if prev_digit and next_digit and i < point:
                 continue
+            # FinalScan keeps nThousand after E and rejects the exponent's
+            # digit at zforscan.cxx:1964-1969 (divisors set at 2137-2147).
+            if exps:
+                return False
             j = i
             while j > 0 and tokens[j - 1][0] == ",":
                 j -= 1

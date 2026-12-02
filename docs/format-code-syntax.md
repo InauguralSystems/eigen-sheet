@@ -56,6 +56,14 @@ at least 20,000 codes without reading TSV answers; its alphabet comes from
 the vendored character groups and keyword table. A separate seeded sample
 of up to 1,000 fresh SUPPORT codes is measured live against Calc. Both
 include independently spelled past findings when the TSV rows are hidden.
+Sections with an unquoted, unescaped `$` and no digit placeholder are
+REFUSE, including fourth sections and cases where Calc's text happens to
+match. Scaling commas before an exponent are also REFUSE: FinalScan retains
+`nThousand` across `E` and rejects the exponent digit at
+`zforscan.cxx:1964-1969` (the divisor is set at 2137-2147). Grouping commas
+between integer placeholders and quoted/escaped comma literals remain
+eligible for SUPPORT.
+
 See [known differences](format-known-differences.md) for Calc-displayed
 spellings that the grammar refuses. The claim is limited to the measured
 population and seeded sample in en-US; no other locale or fill width is
