@@ -22,6 +22,22 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def lo_space(c):
+    # Same source pin, include/o3tl/string_view.hxx:416-430. In particular
+    # NBSP is NOT whitespace here, while U+200B IS. Python \s differs.
+    n = ord(c)
+    return 0 < n <= 32 or 0x2000 <= n <= 0x200b or 0x2028 <= n <= 0x2029
+
+
+def lo_trim(text):
+    start, end = 0, len(text)
+    while start < end and lo_space(text[start]):
+        start += 1
+    while end > start and lo_space(text[end - 1]):
+        end -= 1
+    return text[start:end]
+
+
 class SectionScan:
     def __init__(self, code):
         self.code = code
@@ -71,9 +87,20 @@ class SectionScan:
         tail = "".join(self.buf[self.pos - 1:])
         if len(tail) <= len(word) or tail[:len(word)].upper() != word:
             return None
-        m = re.match(r"\s*([+-]?[0-9]+)", tail[len(word):])
-        n = int(m[1]) if m else 0
-        return n if -(2**31) <= n < 2**31 else 0
+        # o3tl::toInt32, string_view.hxx:459-465; sal/rtl/strtmpl.hxx:664-710.
+        # Scan rather than int(huge_string), which has Python-specific limits.
+        digits = lo_trim(tail[len(word):])
+        negative = digits.startswith("-")
+        if digits.startswith(("+", "-")):
+            digits = digits[1:]
+        n = 0
+        for digit in digits:
+            if not "0" <= digit <= "9":
+                break
+            n = n * 10 + ord(digit) - ord("0")
+            if n > 2**31 - (not negative):
+                return 0
+        return -n if negative else n
 
     def next_symbol(self):
         kind, letter, state, symbol = "FORMAT", " ", "SsStart", ""
@@ -261,7 +288,7 @@ class SectionScan:
                     self.pos += 1                      # :885-888 closing bracket
                 elif kind.startswith(("NATNUM", "DBNUM")):
                     # :919-995 duplicate numeral and NatNum12 parameters.
-                    params = symbol.partition(" ")[2].strip()
+                    params = lo_trim(symbol.partition(" ")[2])
                     if numeral or (kind.startswith("NATNUM") and kind != "NATNUM12" and params):
                         error = "numeral prefix"
                         break
@@ -376,6 +403,10 @@ def self_test():
     for code in ("[$-000000409]0", "[$-3ff]0", "0;[$-3FF]0", "[$-103ff]0"):
         if scan(code)["error"] != "locale identifier":
             print("FAIL locale prefix %r: must cancel before handoff" % code)
+            failures += 1
+    for code in ("[DBNum\u00a01]0", "[NatNum1 \u00a0]0"):
+        if not scan(code)["error"]:
+            print("FAIL source whitespace: %r must cancel" % code)
             failures += 1
     caller_cases = {
         "[<] 0": ("[<0]0", 4),
