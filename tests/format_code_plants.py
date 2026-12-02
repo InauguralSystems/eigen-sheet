@@ -19,7 +19,7 @@ import time
 sys.dont_write_bytecode = True
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TESTS = ROOT / 'tests'
-TEMP = os.environ.get('TMPDIR', '/tmp/es103-fv')
+TEMP = os.environ.get('TMPDIR', '/tmp/es103-fr3')
 
 
 def run(name, command, folder):
@@ -88,7 +88,13 @@ def main():
         ('empty-fourth-separator', port, replace_once('(";" if trailing else "")', '""'), None, 'classes'),
         ('dollar-accepted-wrong-text', sheet, replace_once('if bare_dollar == 1 and placeholder == 0:', 'if bare_dollar == 1 and placeholder == 0 and false:'), ['$'], 'one-sided'),
         ('comma-before-E-accepted', sheet, replace_once('if exp == 1 or pct > 0 or thou > 0:', 'if exp == 1 or pct > 0:'), ['0,E+0'], 'one-sided'),
-        ('escape-consumes-one-byte', sheet, replace_once('local j is i + 2\n                loop while j < n:', 'local j is i + 2\n                loop while false:'), ['\\' + chr(0xa0), '\\' + chr(0x200b)], 'one-sided'),
+        ('fourth-ignores-divisor-error', sheet,
+         replace_once('if (_fc_fourth_valid of raw[k]) == 0:', 'if false:'),
+         ['0;-0;0;#,,,#'], 'one-sided'),
+        ('quoted-auto-dollar-omits-number', sheet,
+         replace_once('define _fc_auto_dollar(body) as:\n',
+                      'define _fc_auto_dollar(body) as:\n    return 0\n'), None, 'sampler'),
+        ('escape-consumes-one-byte', sheet, replace_once('local j is i + 2\n                    loop while j < n:', 'local j is i + 2\n                    loop while false:'), ['\\' + chr(0xa0), '\\' + chr(0x200b)], 'one-sided'),
         ('TEXT-coerces-text-first', sheet,
          replace_once('elif mode == 1 or (state != null and (type of value) == "str" and (_is_number of value) == 0):',
                       'elif mode == 1:'), ['0'], 'text-arg'),
@@ -112,6 +118,10 @@ def main():
             command = [sys.executable, str(TESTS / 'format_code_text_args.py'), '--sheet', str(destination)]
         elif checker == 'bar':
             command = [sys.executable, str(TESTS / 'diff_vs_format.py'), '--bar-only', str(destination)]
+        elif checker == 'sampler':
+            command = [sys.executable, str(TESTS / 'format_code_support_sample.py'),
+                       '--generator', 'structural', '--seed', '10320261215', '--count', '200',
+                       '--sheet', str(destination)]
         else:
             command = witness(codes, destination if is_sheet else sheet) if codes else classes
         try:
@@ -131,12 +141,47 @@ def main():
             restored = [sys.executable, str(TESTS / 'format_code_text_args.py'), '--sheet', str(sheet)]
         elif checker == 'bar':
             restored = [sys.executable, str(TESTS / 'diff_vs_format.py'), '--bar-only', str(sheet)]
+        elif checker == 'sampler':
+            restored = [sys.executable, str(TESTS / 'format_code_support_sample.py'),
+                        '--generator', 'structural', '--seed', '10320261215', '--count', '200',
+                        '--sheet', str(sheet)]
         else:
             restored = witness(codes, sheet) if codes else classes
         rc, output, seconds = run(name + '-restored', restored, folder)
         assert rc == 0, (name, rc, output[-1000:])
         print('RESTORED %s rc=0 seconds=%.3f %s' % (name, seconds, output.splitlines()[-1]), flush=True)
-    print('format_code_plants: plants=%d red=%d restored=%d failed=0' % (len(mutants), len(mutants), len(mutants)))
+    # Mutate BOTH recognizers: their agreement must not conceal wrong text.
+    # These checks use freshly drawn structural samples, with no witness list.
+    joint = [
+        ('split-escapes-quote',
+         replace_once('        if ch == "\\\"":\n            quoted is 1 - quoted',
+                      '        if ch == "\\\"" and (i == 0 or (char_at of [code, i - 1]) != "\\\\"):\n            quoted is 1 - quoted'),
+         replace_once('        if ch == \x27"\x27:\n            quoted = not quoted',
+                      '        if ch == \x27"\x27 and (i == 0 or code[i - 1] != chr(92)):\n            quoted = not quoted')),
+        ('joint-comma-before-E',
+         replace_once('if exp == 1 or pct > 0 or thou > 0:', 'if exp == 1 or pct > 0:'),
+         replace_once('            if exps:\n                return False',
+                      '            if False:\n                return False')),
+    ]
+    for name, sheet_mutation, verdict_mutation in joint:
+        snapshot = {p: p.read_bytes() for p in (sheet, verdict)}
+        command = [sys.executable, str(TESTS / 'format_code_support_sample.py'),
+                   '--generator', 'structural', '--seed', '10320261215', '--count', '200']
+        try:
+            sheet.write_text(sheet_mutation(snapshot[sheet].decode()))
+            verdict.write_text(verdict_mutation(snapshot[verdict].decode()))
+            rc, output, seconds = run(name + '-red', command, folder)
+            assert rc == 1 and 'DIFF SUPPORT ' in output, (name, rc, output[-2000:])
+            evidence = next(l for l in output.splitlines() if 'DIFF SUPPORT ' in l)
+            print('PLANT %s SAMPLER RED rc=1 seconds=%.3f %s' % (name, seconds, evidence), flush=True)
+        finally:
+            for p, contents in snapshot.items():
+                p.write_bytes(contents)
+        rc, output, seconds = run(name + '-restored', command, folder)
+        assert rc == 0, (name, rc, output[-2000:])
+        print('RESTORED %s SAMPLER rc=0 seconds=%.3f %s' % (name, seconds, output.splitlines()[-1]), flush=True)
+    total = len(mutants) + len(joint)
+    print('format_code_plants: plants=%d red=%d restored=%d failed=0' % (total, total, total))
     print('evidence=' + str(folder))
 
 
