@@ -1,0 +1,13 @@
+FAIL status regression ('1234.5', '?,,E+0', 'cell-format') got=('accepted', '1E+3') expected=('refused', '#FMT')
+FAIL status regression ('1234.5', '#,,E+0', 'cell-format') got=('accepted', '1E+3') expected=('refused', '#FMT')
+FAIL status regression ('1234.5', '0,E+0', 'cell-format') got=('accepted', '1E+3') expected=('refused', '#FMT')
+FAIL status regression ('1234.5', '0.0,,,e-00', 'cell-format') got=('accepted', '1.2e03') expected=('refused', '#FMT')
+FAIL status regression ('1234.5', '0, " "E0', 'cell-format') got=('accepted', '1  E3') expected=('refused', '#FMT')
+FAIL status regression ('1234.5', '[RED]0,,E#', 'cell-format') got=('accepted', '1E3') expected=('refused', '#FMT')
+FAIL status regression ('1234.5', '?,,E+0', 'text-format') got=('accepted', '1E+3') expected=('refused', '#FMT')
+FAIL status regression ('1234.5', '#,,E+0', 'text-format') got=('accepted', '1E+3') expected=('refused', '#FMT')
+FAIL status regression ('1234.5', '0,E+0', 'text-format') got=('accepted', '1E+3') expected=('refused', '#FMT')
+FAIL status regression ('1234.5', '0.0,,,e-00', 'text-format') got=('accepted', '1.2e03') expected=('refused', '#FMT')
+FAIL status regression ('1234.5', '0, " "E0', 'text-format') got=('accepted', '1  E3') expected=('refused', '#FMT')
+FAIL status regression ('1234.5', '[RED]0,,E#', 'text-format') got=('accepted', '1E3') expected=('refused', '#FMT')
+format_code_status: examined=83 differ=12

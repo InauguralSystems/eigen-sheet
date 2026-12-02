@@ -1,0 +1,6 @@
+own-codes=200 sha=68bbe272385bd331
+format_code_calc: documents=100/200
+format_code_support_sample: codes=200 cells=1000 differ=0
+text-arg examined=1200 differ=0
+number-arg examined=1600 differ=0
+examined=200 differ=0 seconds=77.8

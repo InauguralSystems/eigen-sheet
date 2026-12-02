@@ -1,0 +1,17 @@
+own-codes=200 sha=0e9ee8bfe318d54a
+format_code_calc: documents=100/200
+DIFF SUPPORT code="\\\"(;" value=1234.5 eigen="\"(" calc="\"(;"
+DIFF SUPPORT code="\\\"(;" value=0 eigen="\"(" calc="\"(;"
+DIFF SUPPORT code="\\\"(;" value=45000.75 eigen="\"(" calc="\"(;"
+format_code_support_sample: codes=200 cells=1000 differ=3
+DIFF text-arg code="\\\"(;" value=text-arg:literal:"12" eigen="\"(" calc="\"(;"
+DIFF text-arg code="\\\"(;" value=text-arg:cell:"12" eigen="\"(" calc="\"(;"
+DIFF number-arg code="\\\"(;" value=number-arg:literal:1234.5 eigen="\"(" calc="\"(;"
+DIFF number-arg code="\\\"(;" value=number-arg:literal:0 eigen="\"(" calc="\"(;"
+DIFF number-arg code="\\\"(;" value=number-arg:literal:45000.75 eigen="\"(" calc="\"(;"
+DIFF number-arg code="\\\"(;" value=number-arg:cell:1234.5 eigen="\"(" calc="\"(;"
+DIFF number-arg code="\\\"(;" value=number-arg:cell:0 eigen="\"(" calc="\"(;"
+DIFF number-arg code="\\\"(;" value=number-arg:cell:45000.75 eigen="\"(" calc="\"(;"
+text-arg examined=1200 differ=2
+number-arg examined=1600 differ=6
+examined=200 differ=11 seconds=75.2

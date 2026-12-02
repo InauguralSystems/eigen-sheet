@@ -1,0 +1,4 @@
+[('0,E+0', 'SUPPORT', ('accepted', '1E+3')), ('?,,E+0', 'SUPPORT', ('accepted', '1E+3')), ('#,,E+0', 'SUPPORT', ('accepted', '1E+3')), ('0.0,E+00', 'SUPPORT', ('accepted', '1.2E+03'))]
+format_code_one_sided: cells=76 checked=76
+format_code_one_sided: seconds=0.182
+examined=4 status-violations=0 refused-display-violations=0
