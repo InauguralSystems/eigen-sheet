@@ -252,6 +252,7 @@ class SectionScan:
         sections, error, dependencies = [], None, []
         condition = cancel = False
         op1 = op2 = None
+        limit1 = limit2 = 0.0
         index = 0
         conditions = ("LT", "GT", "EQ", "NE", "LE", "GE")
         def prefix(kind):
@@ -301,9 +302,9 @@ class SectionScan:
                             self.replace(self.pos, self.pos, "0", "missing condition number :875")
                         token["number"], token["limit"] = number, value
                         if self.caller_branch(877, index == 0):
-                            section["limit1"] = value
+                            limit1 = value
                         else:
-                            section["limit2"] = value
+                            limit2 = value
                         if self.caller_branch(885, self.pos < len(self.buf) and self.buf[self.pos] == "]"):
                             self.pos += 1
                         else:
@@ -398,8 +399,12 @@ class SectionScan:
                         # :1138-1225: ScanFormat, its type result, rewrites and
                         # text-section relocation are explicitly dependencies.
                         section["type"] = "TEXT" if index == 3 else "SCAN"
-                        if self.pos < len(self.buf) and self.buf[self.pos - 1] != ";":
-                            dependencies.append("further sections require ScanFormat to accept " + repr(symbol))
+                        # :1176-1182. ScanFormat's spelling/type/validation is
+                        # external; its splice removes the consumed separator.
+                        # Model that splice even when its body is unchanged.
+                        self.replace(start, self.pos, symbol, "ScanFormat identity splice :1176")
+                        if self.caller_branch(1179, self.pos < len(self.buf)):
+                            self.replace(self.pos, self.pos, ";", "section separator :1181")
                 elif self.caller_branch(1227, kind == "ERROR"):
                     error, cancel = "scanner error", True
                 elif self.caller_branch(1232, prefix(kind)):
@@ -419,14 +424,15 @@ class SectionScan:
                     # #83510: test the buffer AFTER deletions and insertions.
                     fourth = next((s for s in sections if s["index"] == 3), None)
                     if fourth is None:
-                        fourth = dict(index=3, prefixes=[], leftover="", scanned=False)
+                        fourth = dict(index=3, prefixes=[], leftover="", scanned=False, synthetic_type=True)
                         sections.append(fourth)
                     fourth["type"] = "TEXT"
                 cancel = True
             index += 1
         fourth = next((s for s in sections if s["index"] == 3), None)
         text_mode = ("hidden" if not fourth["leftover"] else "format") if fourth and fourth["type"] == "TEXT" else "passthrough"
-        return dict(code=self.code, sections=sections, text_mode=text_mode, drops=self.drops,
+        return dict(code=self.code, sections=sections, text_mode=text_mode, operators=[op1, op2],
+                    limits=[limit1, limit2], drops=self.drops,
                     rewrites=self.rewrites, calls=self.calls, mutated="".join(self.buf),
                     unscanned="".join(self.buf[self.pos:]), error=error,
                     dependencies=dependencies, trace=sorted(self.trace))
@@ -434,6 +440,111 @@ class SectionScan:
 
 def scan(code):
     return SectionScan(code).sections()
+
+
+def handoff_code(result):
+    """Serialize the port's EFFECT, not its input or branch labels.
+
+    Calc independently normalizes this spelling; its returned FormatString
+    must equal the original's. Keep a second observation of mutated so the
+    1176/1268 splice cannot disappear behind reconstructing section separators.
+    Explicit conditions use the returned operators AND limits. Implicit
+    defaults are observed by literal_selection, without adding conditions
+    that could change Calc's negative-sign rules.
+    """
+    parts = []
+    spell = dict(LT="<", GT=">", EQ="=", NE="<>", LE="<=", GE=">=")
+    for section in result["sections"]:
+        if section.get("synthetic_type"):
+            continue  # 1271 changes a type; it does not add source text
+        prefixes = []
+        for token in section["prefixes"]:
+            if "number" in token:
+                index = section["index"]
+                number = result["limits"][index]
+                text = token["number"] if number is None else str(number)
+                prefixes.append("[" + spell.get(result["operators"][index], "MISSING") + text + "]")
+            else:
+                prefixes.append(token["consumed"])
+        parts.append("".join(prefixes) + (section["leftover"] or ""))
+    return ";".join(parts) + ((";" + result["unscanned"]) if result["unscanned"] else "")
+
+
+def selected_section(result, value):
+    """Select a port handoff; no numeric renderer in the bar.
+
+    Source: ImpCheckCondition:2149-2172, GetSubformatIndex:2450-2472;
+    two-section zero adjustment:1362-1366. None means an external body/type
+    or numeric-input dependency, never an invented displayed string.
+    """
+    if result["error"]:
+        return None
+    sections = {s["index"]: s for s in result["sections"]}
+    if value.startswith('"'):
+        if any("@" in (s["leftover"] or "") for s in sections.values()):
+            return None  # ScanFormat's TEXT typing/relocation dependency
+        if result["text_mode"] == "passthrough":
+            return None
+        index = 3
+    else:
+        number = float(value)
+        operators = list(result["operators"])
+        limits = result["limits"]
+        if any(n is None for n in limits):
+            return None
+        # This post-loop adjustment is observable at zero, including a
+        # specified EMPTY second section (0;). Keep lexical operators intact.
+        if (operators == ["GT", None] and limits == [0.0, 0.0]
+                and not (sections.get(2, {}).get("leftover"))):
+            operators[0] = "GE"
+        def test(op, limit):
+            return {None: True, "LT": number < limit, "GT": number > limit,
+                    "EQ": number == limit, "NE": number != limit,
+                    "LE": number <= limit, "GE": number >= limit}[op]
+        index = 0 if test(operators[0], limits[0]) else 1 if test(operators[1], limits[1]) else 2
+    section = sections.get(index)
+    if (section and not section["leftover"] and len(sections) == 1
+            and any("number" in t for t in section["prefixes"])
+            and not result["mutated"].endswith(";")):
+        return None  # 1306: missing conditional first body becomes GENERAL
+    return section
+
+
+def literal_selection(result, value, standard=None):
+    if value.startswith('"') and result["text_mode"] == "passthrough":
+        if any("@" in (s["leftover"] or "") for s in result["sections"]):
+            return None
+        return json.loads(value)
+    section = selected_section(result, value)
+    if not section:
+        return None  # post-loop GENERAL/ScanFormat text relocation
+    body = section["leftover"] or ""
+    if not body:
+        if value.startswith('"') or section["type"] == "EMPTY":
+            return ""
+        # :2591-2599: zero tokens with a non-EMPTY type uses Standard.
+        # Its text comes from Calc's separately measured GENERAL row.
+        return standard
+    if re.fullmatch(r'"[^";]*"', body):
+        return body[1:-1]
+    return None
+
+
+def body_query(result, value):
+    """Replay the SELECTED body in Calc, without rejoining its separators.
+
+    Nonnegative numeric inputs avoid external negative-sign policy. All
+    prefixes other than selection conditions stay with the body. Text typing
+    and missing implicit GENERAL sections stay explicitly external.
+    """
+    if value.startswith('"') or float(value) < 0:
+        return None
+    if any("@" in (s["leftover"] or "") for s in result["sections"]):
+        return None
+    section = selected_section(result, value)
+    if not section or not section["leftover"]:
+        return None  # literal_selection observes EMPTY versus Standard
+    return "".join(t["consumed"] for t in section["prefixes"] if "number" not in t) + section["leftover"]
 
 
 def self_test():
@@ -625,6 +736,9 @@ def self_test():
     if answers.get(("[$ EUR]0", "1234.5")) != '" EUR1235"' or scan("[RED ]0")["error"] != "color prefix":
         print("FAIL bracket-space source/Calc witnesses")
         failures += 1
+    import format_code_bindings as bindings
+    binding_failures, _bound = bindings.check(answers)
+    failures += binding_failures
     print("format_code_sections: failed=%d" % failures)
     return failures
 

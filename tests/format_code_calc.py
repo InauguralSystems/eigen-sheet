@@ -100,7 +100,8 @@ def _sections():
             "0;", "0;;", "0;;;", ";;", ";;;", "0;;\"z\"", ";-0", "0.0;-0.00;\"z\"",
             "0;\"neg\"", "\"p\";\"n\";\"z\";\"t\"", "0\\;0", "0\\\\;0"]
     return list(dict.fromkeys(out + _blank_codes("sections") + blank_only_codes() + leading_whitespace_codes()
-                              + raw_terminal_codes() + raw_combining_codes("sections")))
+                              + raw_terminal_codes() + raw_combining_codes("sections")
+                              + ['"p"', '"p";"n"', '"p";"n";"z"', '"p";', '"p";"n";']))
 
 
 def raw_terminal_codes():
@@ -245,6 +246,22 @@ def bracket_whitespace_codes():
     return [t.format(w=w) for w in (" ", "\t", "\u00a0", "\u200b") for t in templates]
 
 
+def condition_selection_codes():
+    # All operator pairs; limit1 and limit2 differ, each has witnesses below,
+    # equal and above in VALUE_SETS. Distinct literal bodies expose selection
+    # without depending on numeric rendering or sign handling.
+    return ['[%s%s]"p";[%s%s]"n";"z"' % (op1, n1, op2, n2)
+            for op1 in ("<", ">", "=", "<>", "<=", ">=")
+            for op2 in ("<", ">", "=", "<>", "<=", ">=")
+            for n1, n2 in (("1234.5", "-1234.5"), ("0", "45000.75"))]
+
+
+def condition_default_codes():
+    # Post-loop raw-final-character predicates 1306/1322/1342: missing first,
+    # second or third body, each crossed with explicitly empty via raw ';'.
+    return [code + suffix for code in ("[>0]", "[>0]0", "[>0]0;[<0]0") for suffix in ("", ";")]
+
+
 def _section_edges():
     # Every EOF state, plus error arms and time-to-prefix fallback. Calc's
     # acceptance is measured, never inferred from these lexical states.
@@ -265,12 +282,13 @@ def _section_edges():
                        "2147483647]0", "2147483648]0", "-2147483648]0", "-2147483649]0",
                        "x]0", "1x]0", "01]0", "١]0"):
             out.append("[" + word + suffix)
-    out += ["[nAtNuM1]0", "[dBnUm1]0", "[DBNum0]0"]
+    out += ["[nAtNuM1]0", "[dBnUm1]0", "[DBNum0]0",
+            "[$-F800]YYYY-MM-DD", "[$-F400]HH:MM:SS"]
     return out + bracket_whitespace_codes()
 
 
 # REFUSE rows whose codes are crossed by a generator as well as listed.
-CROSSED = {"currency": _bracket_e, "condition": lambda: _blank_codes("condition"),
+CROSSED = {"currency": _bracket_e, "condition": lambda: _blank_codes("condition") + condition_selection_codes() + condition_default_codes(),
            "blank": lambda: [c for c in raw_terminal_codes() if c.endswith("_;")] + raw_combining_codes("blank"),
            "fill": lambda: [c for c in raw_terminal_codes() if c.endswith("*;")] + raw_combining_codes("fill"),
            "section-edge": _section_edges}
@@ -366,7 +384,7 @@ def code_verdicts(rows):
     return {c: next(iter(v)) for c, v in claims.items()}
 
 
-def calc_answers(cells, group=lambda code: code):
+def calc_answers(cells, group=lambda code: code, metadata=None):
     """Calc's displayed text for each (key, code, value).
 
     Cells are recorded in one fresh document per `group(code)`; the default
@@ -418,10 +436,14 @@ def calc_answers(cells, group=lambda code: code):
                 try:
                     k = nf.queryKey(code, loc, False)
                     keys[code] = k if k != -1 else nf.addNew(code, loc)
+                    if metadata is not None:
+                        metadata[code] = nf.getByKey(keys[code]).getPropertyValue("FormatString")
                 except Exception as e:
                     if "MalformedNumberFormat" not in type(e).__name__ + repr(e):
                         raise
                     keys[code] = None
+                    if metadata is not None:
+                        metadata[code] = None
             shown = []
             for r, i in enumerate(idx):
                 _k, code, value = cells[i]
@@ -522,7 +544,8 @@ def main():
     rows = class_rows(open(DOC, encoding="utf-8").read())
     cells = population(rows)
     assert cells, "empty population"
-    answers = calc_answers(cells)
+    metadata = {}
+    answers = calc_answers(cells, metadata=metadata)
     assert len(answers) == len(cells)
     out = render(cells, answers)
     rejected = sum(a is None for a in answers)
@@ -530,7 +553,13 @@ def main():
         recorded = open(TSV, encoding="utf-8").read()
         table = {parse_record(l)[:3]: parse_record(l)[3] for l in recorded.split("\n")[1:] if l}
         twins_differ = check_twins(table)
-        same = recorded == out and twins_differ == 0
+        metadata_differ = 0
+        metadata_path = os.path.join(ROOT, "tests", "format_code_sections_calc.json")
+        if os.path.exists(metadata_path):
+            pinned = json.load(open(metadata_path, encoding="utf-8"))["normalized"]
+            metadata_differ = sum(code not in pinned or pinned[code] != fmt for code, fmt in metadata.items())
+            print("format_code_calc: metadata codes=%d differ=%d" % (len(metadata), metadata_differ))
+        same = recorded == out and twins_differ == 0 and metadata_differ == 0
         print("format_code_calc: rows=%d rejected=%d %s" % (len(cells), rejected,
               "SAME" if same else "DIFFERS from tests/format_code_calc.tsv"))
         sys.exit(0 if same else 1)

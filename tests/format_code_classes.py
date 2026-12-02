@@ -309,14 +309,14 @@ def cpp_tokens(expression):
 
 
 def raw_source_reads(text):
-    """All raw buffer reads in the loop and its local scanner helpers.
+    """All raw buffer reads in the constructor and its scanner helpers.
 
     Keep length/slice/copy reads, not just character comparisons. Exclude
     write-only remove/insert statements. Symbol consumers are a distinct
     boundary: IsNumberFormat, GetColor, ScanFormat and locale services.
     """
     code = strip_comments(text)
-    starts = [re.search(r"for\s*\(\s*nIndex\s*=\s*0\s*;", code).start()]
+    starts = [code.index("SvNumberformat::SvNumberformat(OUString& rString,")]
     starts += [code.index(name + "(") for name in
                ("sal_Int32 SvNumberformat::ImpGetNumber", "bool IsCombiningSymbol",
                 "SvNumberformat::LocaleType SvNumberformat::ImpGetLocaleType",
@@ -326,7 +326,7 @@ def raw_source_reads(text):
         bs = code.index("{", start)
         end = closing(code, bs, "{", "}")
         for i, line in enumerate(code[bs+1:end].splitlines(), code.count("\n", 0, bs)+1):
-            if re.search(r"\b(?:sBuff|rString|rStringBuffer|aBufStr)\b", line) and not re.search(r"\b(?:sBuff|rString)\.(?:remove|insert)\(", line):
+            if re.search(r"\b(?:sBuff|rString|rStringBuffer|aBufStr)\b", line) and not re.search(r"\b(?:sBuff|rString)\.(?:remove|insert|append)\(", line):
                 reads[i] = line.strip()
     return reads
 

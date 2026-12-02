@@ -200,8 +200,9 @@ def cross_codes(classes, verdict):
     support = [r["key"] for r in classes if r["verdict"] == "SUPPORT"]
     rng = random.Random("%d-codes" % SEED)
     named = {}
+    effective = bar.code_verdicts(classes)
     for key in support:
-        codes = bar.generated(key)
+        codes = [c for c in bar.generated(key) if effective[c] == "SUPPORT"]
         for c in codes:
             if protected(c):
                 named.setdefault(c, "protected:" + key)

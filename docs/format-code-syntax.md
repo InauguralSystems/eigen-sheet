@@ -113,9 +113,9 @@ NF_SYMBOLTYPE_FRAC_FDIV
 | `blank` | Blank of a character's width `_x` | `NF_SYMBOLTYPE_BLANK` | `_` and the next character stand for a space as wide as that character. The table records the text Calc writes for it. | `0_)`; `0_E`; `0_ "each"`; `_(0_)`; crossed (15 codes), terminal `_;` in all four section positions | `num` | **REFUSE** | `tests/format_code_calc.tsv`, key `blank` |
 | `fill` | Fill `*x` | `NF_SYMBOLTYPE_STAR` | `*` and the next character repeat that character to fill the column. | `0*-`; `0*e`; `0* "each"`; crossed (29 codes), terminal `*;` in all four section positions | `num` | **OUT OF SCOPE** | The shown text is a function of the column's width and font, which a format code does not fix. The table still records what the CSV filter writes for the three codes (no fill character), and that text is not the on-screen display. |
 | `text` | Text placeholder `@` | `@` (no type of its own) | `@` stands for a text cell's content. Codes: `@` alone, in the one numeric section, in a fourth section, with literals, first of two sections, twice, and as the text section after one, two or three numeric sections (`0;@`, `0;-0;@`, `0;-0;0;@`). | `@`; `0@`; `0;0;0;@`; `0;0;0;"each "@`; `0;0;0;@" e"`; `@;0`; `"t"@@`; `0;@`; `0;-0;@`; `0;-0;0;@`; `0;-0;"zero";@`; `0.0;-0.00;"z";"t"@` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `text` |
-| `sections` | Sections | top-level `;`, `BRACKET_SYMBOLTYPE_FORMAT` | Up to 4 sections (the subformat loop of `zformat.cxx`). A code with more is the `sections-extra` row's. Generated: one to four sections without `@` (sections with `@` are the `text` row's); omitted sections (`0;`), empty sections (`0;;`, `;;;`), and a fourth section of literal text. Also generated: one and two bare blanks in each of the first three sections and a fourth text section, before/after colour prefixes and after a plain locale prefix, blank-only sections in positions one through four (one/two blanks, both terminal and followed by a separator), all-blank codes, plus quoted/escaped, interior and suffix controls and odd/even backslash runs before semicolons. Also generated: leading TAB (U+0009), NBSP (U+00A0) and U+200B in each of the four sections and after colour. Each code is run on the four numbers and a text cell.  The original raw final `;` creates an empty next section even in `\;`, `_;` or `*;` (1252); after section three it hides text (1271). Terminal `_;` and `*;` measurements are controls owned by `blank` (REFUSE) and `fill` (OUT OF SCOPE). | generated (124 codes), e.g. `0;-0`; `0;`; `0;;;`; `0;-0;0;"t"`; `"p";"n";"z";"t"` | `num+text` | **SUPPORT** | `tests/format_code_calc.tsv`, key `sections` |
+| `sections` | Sections | top-level `;`, `BRACKET_SYMBOLTYPE_FORMAT` | Up to 4 sections (the subformat loop of `zformat.cxx`). A code with more is the `sections-extra` row's. Generated: one to four sections without `@` (sections with `@` are the `text` row's); omitted sections (`0;`), empty sections (`0;;`, `;;;`), and a fourth section of literal text. Also generated: one and two bare blanks in each of the first three sections and a fourth text section, before/after colour prefixes and after a plain locale prefix, blank-only sections in positions one through four (one/two blanks, both terminal and followed by a separator), all-blank codes, plus quoted/escaped, interior and suffix controls and odd/even backslash runs before semicolons. Also generated: leading TAB (U+0009), NBSP (U+00A0) and U+200B in each of the four sections and after colour. Each code is run on the four numbers and a text cell.  The original raw final `;` creates an empty next section even in `\;`, `_;` or `*;` (1252); after section three it hides text (1271). Terminal `_;` and `*;` measurements are controls owned by `blank` (REFUSE) and `fill` (OUT OF SCOPE). | generated (129 codes), e.g. `0;-0`; `0;`; `0;;;`; `0;-0;0;"t"`; `"p";"n";"z";"t"` | `num+text` | **SUPPORT** | `tests/format_code_calc.tsv`, key `sections` |
 | `colour` | Named and indexed colours | `NF_KEY_COLOR`, `NF_KEY_BLACK`, `NF_KEY_BLUE`, `NF_KEY_GREEN`, `NF_KEY_CYAN`, `NF_KEY_RED`, `NF_KEY_MAGENTA`, `NF_KEY_BROWN`, `NF_KEY_GREY`, `NF_KEY_YELLOW`, `NF_KEY_WHITE`, `BRACKET_SYMBOLTYPE_COLOR` | A bracketed colour at the start of a section sets the text colour and adds no text. Generated: the ten names, lower and mixed case, `COLOR1`, `COLOR5`, `COLOR56`, `COLOR57`, `COLOR64`, colours in a second section, and one/two blanks immediately after the opening bracket. | generated (21 codes), e.g. `[RED]0`; `[COLOR56]0`; `[COLOR57]0`; `0;[RED]0` | `num+text` | **SUPPORT** | `tests/format_code_calc.tsv`, key `colour` |
-| `condition` | Conditions | bracket comparison `[<n]`, `[<=n]`, `[=n]`, `[<>n]`, `[>=n]`, `[>n]`: `NUMBERFORMAT_OP_LT`, `NUMBERFORMAT_OP_LE`, `NUMBERFORMAT_OP_EQ`, `NUMBERFORMAT_OP_NE`, `NUMBERFORMAT_OP_GE`, `NUMBERFORMAT_OP_GT` | A comparison at the start of a section chooses the section for values that meet it. Bare blanks after it, and inside the comparison before its number, are deleted. The cross includes one and two blanks with unspaced controls. | `[<0]0;0`; `[>=1E3]0.0E+0;0`; `[=2]0" each";0`; `[>0]"p";[<0]"n";"z"`; `[>0]0;[<0]-0;0;@`; `[<100]0;0;@`; `[<>0]0;"z"` ; crossed (9 codes), e.g. `[>0] 0;0`; `[>0]  0;0`; `[< 0]0;0` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `condition` |
+| `condition` | Conditions | bracket comparison `[<n]`, `[<=n]`, `[=n]`, `[<>n]`, `[>=n]`, `[>n]`: `NUMBERFORMAT_OP_LT`, `NUMBERFORMAT_OP_LE`, `NUMBERFORMAT_OP_EQ`, `NUMBERFORMAT_OP_NE`, `NUMBERFORMAT_OP_GE`, `NUMBERFORMAT_OP_GT` | A comparison at the start of a section chooses the section for values that meet it. Bare blanks after it, and inside the comparison before its number, are deleted. The cross includes one and two blanks with unspaced controls. | `[<0]0;0`; `[>=1E3]0.0E+0;0`; `[=2]0" each";0`; `[>0]"p";[<0]"n";"z"`; `[>0]0;[<0]-0;0;@`; `[<100]0;0;@`; `[<>0]0;"z"` ; crossed (87 codes), e.g. `[>0] 0;0`; `[>0]  0;0`; `[< 0]0;0` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `condition` |
 | `bracket-error` | Malformed bracket | `BRACKET_SYMBOLTYPE_ERROR` | A bracket the parser cannot read: empty, a doubled or reversed comparison, or an unknown word. | `[]0`; `[<<0]0`; `[=>0]0`; `[>>1]0`; `[<=>1]0`; `[X]0` | `num` | **REFUSE** | `tests/format_code_calc.tsv`, key `bracket-error` |
 | `sections-extra` | More than 4 sections | (top-level `;` past the fourth section) | A code with five sections. | `0;0;0;0;0`; `0;-0;0;@;0`; `0;-0;"z";"t";"x"` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `sections-extra` |
 | `currency` | Currency and locale bracket | `NF_SYMBOLTYPE_CURRENCY`, `NF_SYMBOLTYPE_CURRDEL`, `NF_SYMBOLTYPE_CURREXT` | `[$symbol-LCID]`: a currency symbol and an optional hexadecimal language ID. A bare `[$-LCID]` with no effect in en-US is the `locale-only` row's. Bare blanks after this bracket stay in the body; the cross includes one and two blanks in the first, second and third sections with quoted-blank controls. A lowercase `e` in the bracket is crossed with `E`: the row's codes are the four listed plus those crossed by `_bracket_e` in `tests/format_code_calc.py`. | `[$$-409]#,##0.00`; `[$EUR]0.00E+0`; `[$€-407]0.00`; `[$£-809]0.00`; crossed (41 codes), e.g. `[$eur]0.00`; `[$Fe]#,##0.00`; `[$eur]0.00E+0`; `[$eur]0.00e+0`; `[$eur-41e]0.00` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `currency` |
@@ -131,7 +131,7 @@ NF_SYMBOLTYPE_FRAC_FDIV
 | `general` | General and Boolean | `NF_KEY_GENERAL`, `NF_KEY_BOOLEAN`, `NF_KEY_TRUE`, `NF_KEY_FALSE` | `GENERAL` is the standard number output; `BOOLEAN` shows nonzero as TRUE and zero as FALSE. `TRUE` and `FALSE` are words of the output, after `NF_KEY_LASTKEYWORD`, and are run as codes to record what Calc does with them. | `GENERAL`; `BOOLEAN`; `GENERAL" each e"`; `General`; `0;GENERAL`; `TRUE`; `FALSE` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `general` |
 | `numeral` | Numeral modifiers | `BRACKET_SYMBOLTYPE_NATNUM12` | Spelled-out numbers. The bracket parser in `zformat.cxx` takes `NatNum0`..`NatNum19` and `DBNum1`..`DBNum9`; in en-US only `NatNum12` changes an answer (the others are the `locale-only` row's, each checked against its control); one past each range (`NatNum20`, `DBNum10`) is run. | `[NatNum12 cardinal]0" each"`; `[NatNum12 cardinal]0`; `[NatNum12]0`; `[NatNum20]0`; `[DBNum10]0` | `num` | **REFUSE** | `tests/format_code_calc.tsv`, key `numeral` |
 | `locale-only` | Modifiers with no effect in en-US | bracket `[~buddhist]`, `[~hijri]`; `BRACKET_SYMBOLTYPE_LOCALE`, `BRACKET_SYMBOLTYPE_NATNUM0`, `BRACKET_SYMBOLTYPE_NATNUM1`, `BRACKET_SYMBOLTYPE_NATNUM2`, `BRACKET_SYMBOLTYPE_NATNUM3`, `BRACKET_SYMBOLTYPE_NATNUM4`, `BRACKET_SYMBOLTYPE_NATNUM5`, `BRACKET_SYMBOLTYPE_NATNUM6`, `BRACKET_SYMBOLTYPE_NATNUM7`, `BRACKET_SYMBOLTYPE_NATNUM8`, `BRACKET_SYMBOLTYPE_NATNUM9`, `BRACKET_SYMBOLTYPE_NATNUM10`, `BRACKET_SYMBOLTYPE_NATNUM11`, `BRACKET_SYMBOLTYPE_NATNUM13`, `BRACKET_SYMBOLTYPE_NATNUM14`, `BRACKET_SYMBOLTYPE_NATNUM15`, `BRACKET_SYMBOLTYPE_NATNUM16`, `BRACKET_SYMBOLTYPE_NATNUM17`, `BRACKET_SYMBOLTYPE_NATNUM18`, `BRACKET_SYMBOLTYPE_NATNUM19`, `BRACKET_SYMBOLTYPE_DBNUM1`, `BRACKET_SYMBOLTYPE_DBNUM2`, `BRACKET_SYMBOLTYPE_DBNUM3`, `BRACKET_SYMBOLTYPE_DBNUM4`, `BRACKET_SYMBOLTYPE_DBNUM5`, `BRACKET_SYMBOLTYPE_DBNUM6`, `BRACKET_SYMBOLTYPE_DBNUM7`, `BRACKET_SYMBOLTYPE_DBNUM8`, `BRACKET_SYMBOLTYPE_DBNUM9` | A calendar, language or numeral modifier whose en-US answer equals the same code without it. The codes are pairs, `code` vs `control`; the check requires every answer of the code to equal the control's. | `[~buddhist]YYYY-MM-DD` vs `YYYY-MM-DD`; `[~buddhist]YYYY` vs `YYYY`; `[~hijri]D MMMM YYYY` vs `D MMMM YYYY`; `[~hijri]YYYY` vs `YYYY`; `[$-409]0" each"` vs `0" each"`; `[$-41E]0` vs `0`; `[$-41e]0` vs `0`; `[$-41E]0.00E+0` vs `0.00E+0`; `[$-41e]0.00E+0` vs `0.00E+0`; `[NatNum0]0` vs `0`; `[NatNum1]0` vs `0`; `[NatNum2]0` vs `0`; `[NatNum3]0` vs `0`; `[NatNum4]0` vs `0`; `[NatNum5]0` vs `0`; `[NatNum6]0` vs `0`; `[NatNum7]0` vs `0`; `[NatNum8]0` vs `0`; `[NatNum9]0` vs `0`; `[NatNum10]0` vs `0`; `[NatNum11]0` vs `0`; `[NatNum13]0` vs `0`; `[NatNum14]0` vs `0`; `[NatNum15]0` vs `0`; `[NatNum16]0` vs `0`; `[NatNum17]0` vs `0`; `[NatNum18]0` vs `0`; `[NatNum19]0` vs `0`; `[DBNum1]0` vs `0`; `[DBNum2]0` vs `0`; `[DBNum3]0` vs `0`; `[DBNum4]0` vs `0`; `[DBNum5]0` vs `0`; `[DBNum6]0` vs `0`; `[DBNum7]0` vs `0`; `[DBNum8]0` vs `0`; `[DBNum9]0` vs `0`; `[DBNum1]0.0E+0` vs `0.0E+0` | `num` | **OUT OF SCOPE** | What these modifiers do is a property of a locale or calendar other than en-US, which this bar fixes; in en-US each code's answer in `tests/format_code_calc.tsv` (key `locale-only`) equals its control's, so there is no en-US behaviour to hold a builder to. Pinning them needs a second locale, which is not decided here. |
-| `section-edge` | Section scanner endpoints and fallbacks | `ImpNextSymbol` unfinished states and error arms | EOF in any lexical state, an unmatched closing bracket, doubled comparison, mixed/repeated bracketed time letters, duplicate prefixes, conditions in forbidden positions, numeral parameters and locale endpoints. Calc may accept a lexical fallback; every displayed answer is recorded. | crossed (102 codes), e.g. `]0`; `[==0]0`; `[HM]0`; `[RED` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `section-edge` |
+| `section-edge` | Section scanner endpoints and fallbacks | `ImpNextSymbol` unfinished states and error arms | EOF in any lexical state, an unmatched closing bracket, doubled comparison, mixed/repeated bracketed time letters, duplicate prefixes, conditions in forbidden positions, numeral parameters and locale endpoints. Calc may accept a lexical fallback; every displayed answer is recorded. | crossed (104 codes), e.g. `]0`; `[==0]0`; `[HM]0`; `[RED` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `section-edge` |
 <!-- classes-end -->
 
 ## Character table
@@ -371,8 +371,8 @@ left for each per-section scan. It never reads the formatter.
 | `caller@1151:then` | true arm / enter or repeat | `sections`, `section-edge` | `pSc->GetNatNumModifier() && !NumFor[nIndex].GetNatNum().IsSet()` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
 | `caller@1169:else` | false arm / stop or continue | `sections`, `section-edge` | `NumFor[nIndex].GetNatNum().GetNatNum() == 1 && ((eLanguage = MsLangId::getRealLanguage( eLan)) == LANGUAGE_THAI) && NumFor[nIndex].GetNatNum().GetLang() == LANGUAGE_DONTKNOW` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
 | `caller@1169:then` | true arm / enter or repeat | `sections`, `section-edge` | `NumFor[nIndex].GetNatNum().GetNatNum() == 1 && ((eLanguage = MsLangId::getRealLanguage( eLan)) == LANGUAGE_THAI) && NumFor[nIndex].GetNatNum().GetLang() == LANGUAGE_DONTKNOW` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
-| `caller@1179:else` | false arm / stop or continue | `sections`, `section-edge` | `nPos < sBuff.getLength()` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
-| `caller@1179:then` | true arm / enter or repeat | `sections`, `section-edge` | `nPos < sBuff.getLength()` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1179:else` | false arm / stop or continue | `sections`, `section-edge` | `nPos < sBuff.getLength()` | `self.pos < len(self.buf)` | PORT |
+| `caller@1179:then` | true arm / enter or repeat | `sections`, `section-edge` | `nPos < sBuff.getLength()` | `self.pos < len(self.buf)` | PORT |
 | `caller@1184:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex > 0` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
 | `caller@1184:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex > 0` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
 | `caller@1190:else` | false arm / stop or continue | `sections`, `section-edge` | `pSc->GetScannedType() == SvNumFormatType::TEXT` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
@@ -408,7 +408,7 @@ left for each per-section scan. It never reads the formatter.
 | `caller@1263:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex == 1 && eOp2 == NUMBERFORMAT_OP_NO` | `index == 1 and op2 is None` | PORT |
 | `caller@1263:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex == 1 && eOp2 == NUMBERFORMAT_OP_NO` | `index == 1 and op2 is None` | PORT |
 | `caller@1268:else` | false arm / stop or continue | `sections`, `section-edge` | `sBuff[nPos-1] != ';'` | `bool(self.buf) and self.buf[self.pos - 1] != ';'` | PORT |
-| `caller@1268:then` | true arm / enter or repeat | `sections`, `section-edge` | `sBuff[nPos-1] != ';'` | `bool(self.buf) and self.buf[self.pos - 1] != ';'` | DEPENDENCY: post-ScanFormat canonical buffer can replace final semicolon |
+| `caller@1268:then` | true arm / enter or repeat | `sections`, `section-edge` | `sBuff[nPos-1] != ';'` | `bool(self.buf) and self.buf[self.pos - 1] != ';'` | PORT |
 | `caller@1271:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex == 2 && eSymbolType == BRACKET_SYMBOLTYPE_FORMAT && sBuff[nPos-1] == ';'` | `index == 2 and kind == 'FORMAT' and bool(self.pos) and (self.buf[self.pos - 1] == ';')` | PORT |
 | `caller@1271:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex == 2 && eSymbolType == BRACKET_SYMBOLTYPE_FORMAT && sBuff[nPos-1] == ';'` | `index == 2 and kind == 'FORMAT' and bool(self.pos) and (self.buf[self.pos - 1] == ';')` | PORT |
 | `caller@1279:else` | false arm / stop or continue | `sections`, `section-edge` | `NumFor[nIndex].GetNatNum().IsSet()` | — | DEPENDENCY: error cursor or post-handoff numeral language/date metadata |
@@ -455,7 +455,9 @@ row refuses unfinished/error/fallback spellings without changing those verdicts.
 The port stops at the handoff boundary. It reports locale services and
 extended LCID calendar/numeral insertion as dependencies; it does not port
 `ScanFormat`, display rendering, conversion mode, installed-locale data,
-or the post-ScanFormat string rewrites. Calc, measured through the recording
+or ScanFormat's canonical spelling and text relocation. It models the caller's
+1176/1181/1268 splice with an identity body; the separate Calc metadata/body
+observations bind its effects. Calc, measured through the recording
 path, remains the authority on acceptance and displayed text.
 
 The source-local caller checks also pin missing condition-number insertion,
@@ -478,9 +480,9 @@ list explicitly bounds what the lexical port can decide without Calc services.
 ## Raw-code read boundary
 
 The following census is derived from every raw-buffer read (including length,
-copy and slice reads) in the caller loop 809-1282, ImpNextSymbol, ImpGetNumber,
+copy and slice reads) in the whole constructor 750-1370, ImpNextSymbol, ImpGetNumber,
 IsCombiningSymbol, the keyword-number helper and ImpGetLocaleType. Write-only
-insert/remove operations are excluded. The source expression is pinned token
+insert/remove/append operations are excluded. The source expression is pinned token
 for token. This includes the locale helper reading the prefix symbol supplied
 by its caller. The original string is read at 1252; other reads see the mutable
 buffer. Full-symbol consumers (colour validation, condition numeric input,
@@ -489,34 +491,45 @@ canonical comparison and ScanFormat) are accounted by the caller table.
 <!-- raw-code-begin -->
 | Source line | Raw read | Population | Codes (Calc TSV) |
 |---|---|---|---|
-| `822` | `eSymbolType = ImpNextSymbol(sBuff, nPos, sStr);` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | ` 0`, `0;-0;0\;` |
-| `842` | `sal_Int32 nCntChars = ImpGetNumber(sBuff, nPos, sStr);` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[< 0]0;0`, `[>0` |
-| `885` | `if ( nPos < sBuff.getLength() && sBuff[nPos] == ']' )` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[< 0]0;0`, `[>0` |
-| `999` | `sBuff[nPos-1] != ']' )` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[$-`, `[$-409]0" each"` |
-| `1082` | `sInsertCalendar = ImpObtainCalendarAndNumerals( sBuff, nPos, eLan, aTmpLocale);` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[$-00000409]0` |
-| `1179` | `if (nPos < sBuff.getLength())` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `0;-0` |
-| `1250` | `if (sBuff.getLength() == nPos)` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `0;`, `0; ` |
-| `1252` | `if (nIndex < 3 && rString[rString.getLength()-1] == ';')` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `0\;`, `0_;`, `0*;`, `0;-0;0\;` |
-| `1268` | `if (sBuff[nPos-1] != ';')` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `0;` |
-| `1271` | `if (nIndex == 2 && eSymbolType == BRACKET_SYMBOLTYPE_FORMAT && sBuff[nPos-1] == ';')` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `0;-0;0;`, `0;-0;0; ` |
-| `1442` | `sal_Int32 nLen = rString.getLength();` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[< 0]0;0`, `[>0` |
-| `1446` | `cToken = rString[nPos];` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[< 0]0;0`, `[>0` |
-| `1485` | `switch (rStringBuffer[nPos])` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `0\;0`, `0\\;0`, `0\\\;0`, `0_;0`, `0*;0`, `0\_;0`, `0_*;0` |
-| `1612` | `sal_Int32 nLen = rString.size();` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[$-00000409]0`, `[$-000000409]0` |
-| `1615` | `cToken = rString[nPos];` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[$-41e]0`, `[$-41E]0`, `[$-3ff]0` |
-| `1646` | `if (0 <= nPos && nPos + static_cast<sal_Int32>(rKeyword.size()) < static_cast<sal_Int32>(rString.size()) && o3tl::matchIgnoreAsciiCase( rString, rKeyword, nPos))` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[NatNum0]0`, `[NatNum19]0`, `[NatNum20]0`, `[DBNum1]0`, `[DBNum9]0`, `[DBNum10]0` |
-| `1648` | `nNumber = o3tl::toInt32(rString.substr( nPos + rKeyword.size()));` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[NatNum0]0`, `[NatNum19]0`, `[DBNum9]0` |
-| `1665` | `sal_Int32 nLen = rString.getLength();` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[`, ` 0` |
-| `1672` | `cToken = rString[nPos];` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[`, ` 0`, `0;-0` |
-| `1740` | `if ( nPos < nLen && rString[nPos] == '-' )` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[$EUR]0.00E+0`, `[$-409]0" each"`, `[$-` |
-| `1764` | `const OUString aBufStr( rString.toString());` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[NatNum19]0`, `[DBNum9]0`, `[HHH]0`, `[RED]0` |
-| `1767` | `if ( lcl_matchKeywordAndGetNumber( aBufStr, nPos-1, aNatNum, nNatNumNum) &&` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[NatNum19]0`, `[NatNum20]0` |
-| `1771` | `sBuffSymbol.append( aBufStr.subView(--nPos, aNatNum.getLength()+1) );` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[NatNum12]0`, `[NatNum19]0` |
-| `1777` | `else if ( lcl_matchKeywordAndGetNumber( aBufStr, nPos-1, aDBNum, nDBNum) &&` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[DBNum9]0`, `[DBNum10]0` |
-| `1781` | `sBuffSymbol.append( aBufStr.subView(--nPos, aDBNum.getLength()+1) );` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[DBNum9]0` |
-| `1789` | `sal_Unicode cUpper = rChrCls().uppercase( aBufStr, nPos-1, 1)[0];` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[HHH]0`, `[RED]0` |
-| `1815` | `else if (cToken == ';' && (nPos < 2 &#124;&#124; !IsCombiningSymbol( rString, nPos-2)))` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `0\;0`, `0\\;0`, `0_;0`, `0*;0` |
-| `1844` | `sal_Unicode cUpper = rChrCls().uppercase(rString.toString(), nPos-1, 1)[0];` | `sections`, `section-edge`, `condition`, `locale-only`, `numeral`, `colour`, `blank`, `fill` | `[HHH]0`, `[HM]0`, `[Hh]0` |
+| `761` | `rScan.ReplaceBooleanEquivalent( rString);` | caller/scanner or explicit service boundary | `BOOLEAN`, `TRUE`, `FALSE` |
+| `763` | `OUStringBuffer sBuff(rString);` | caller/scanner or explicit service boundary | `0` |
+| `775` | `sBuff.replace( cNBSp, &#x27; &#x27;);` | caller/scanner or explicit service boundary | ` 0` |
+| `777` | `sBuff.replace( cNNBSp, &#x27; &#x27;);` | caller/scanner or explicit service boundary | ` 0` |
+| `822` | `eSymbolType = ImpNextSymbol(sBuff, nPos, sStr);` | caller/scanner or explicit service boundary | ` 0`, `0;-0;0\;` |
+| `842` | `sal_Int32 nCntChars = ImpGetNumber(sBuff, nPos, sStr);` | caller/scanner or explicit service boundary | `[< 0]0;0`, `[>0` |
+| `885` | `if ( nPos &lt; sBuff.getLength() &amp;&amp; sBuff[nPos] == &#x27;]&#x27; )` | caller/scanner or explicit service boundary | `[< 0]0;0`, `[>0` |
+| `999` | `sBuff[nPos-1] != &#x27;]&#x27; )` | caller/scanner or explicit service boundary | `[$-`, `[$-409]0" each"` |
+| `1082` | `sInsertCalendar = ImpObtainCalendarAndNumerals( sBuff, nPos, eLan, aTmpLocale);` | caller/scanner or explicit service boundary | `[$-00000409]0` |
+| `1179` | `if (nPos &lt; sBuff.getLength())` | caller/scanner or explicit service boundary | `0;-0` |
+| `1250` | `if (sBuff.getLength() == nPos)` | caller/scanner or explicit service boundary | `0;`, `0; ` |
+| `1252` | `if (nIndex &lt; 3 &amp;&amp; rString[rString.getLength()-1] == &#x27;;&#x27;)` | caller/scanner or explicit service boundary | `0\;`, `0_;`, `0*;`, `0;-0;0\;` |
+| `1268` | `if (sBuff[nPos-1] != &#x27;;&#x27;)` | caller/scanner or explicit service boundary | `0;` |
+| `1271` | `if (nIndex == 2 &amp;&amp; eSymbolType == BRACKET_SYMBOLTYPE_FORMAT &amp;&amp; sBuff[nPos-1] == &#x27;;&#x27;)` | caller/scanner or explicit service boundary | `0;-0;0;`, `0;-0;0; ` |
+| `1292` | `nCheckPos = std::max&lt;sal_Int32&gt;( sBuff.indexOf(&#x27;]&#x27;) + 1, 1);` | caller/scanner or explicit service boundary | `[$-F400]HH:MM:SS` |
+| `1297` | `nCheckPos = std::max&lt;sal_Int32&gt;( sBuff.indexOf(&#x27;]&#x27;) + 1, 1);` | caller/scanner or explicit service boundary | `[$-F800]YYYY-MM-DD` |
+| `1306` | `sBuff[sBuff.getLength() - 1] != &#x27;;&#x27; )` | caller/scanner or explicit service boundary | `[>0]`, `[>0];` |
+| `1322` | `sBuff[sBuff.getLength() - 1] != &#x27;;&#x27; &amp;&amp;` | caller/scanner or explicit service boundary | `[>0]0`, `[>0]0;` |
+| `1342` | `sBuff[sBuff.getLength() - 1] != &#x27;;&#x27; &amp;&amp;` | caller/scanner or explicit service boundary | `[>0]0;[<0]0`, `[>0]0;[<0]0;` |
+| `1359` | `rString = sBuff.makeStringAndClear();` | caller/scanner or explicit service boundary | `0` |
+| `1360` | `sFormatstring = rString;` | caller/scanner or explicit service boundary | `0` |
+| `1442` | `sal_Int32 nLen = rString.getLength();` | caller/scanner or explicit service boundary | `[< 0]0;0`, `[>0` |
+| `1446` | `cToken = rString[nPos];` | caller/scanner or explicit service boundary | `[< 0]0;0`, `[>0` |
+| `1485` | `switch (rStringBuffer[nPos])` | caller/scanner or explicit service boundary | `0\;0`, `0\;0`, `0\\;0`, `0_;0`, `0*;0`, `0\_;0`, `0_*;0` |
+| `1612` | `sal_Int32 nLen = rString.size();` | caller/scanner or explicit service boundary | `[$-00000409]0`, `[$-000000409]0` |
+| `1615` | `cToken = rString[nPos];` | caller/scanner or explicit service boundary | `[$-41e]0`, `[$-41E]0`, `[$-3ff]0` |
+| `1646` | `if (0 &lt;= nPos &amp;&amp; nPos + static_cast&lt;sal_Int32&gt;(rKeyword.size()) &lt; static_cast&lt;sal_Int32&gt;(rString.size()) &amp;&amp; o3tl::matchIgnoreAsciiCase( rString, rKeyword, nPos))` | caller/scanner or explicit service boundary | `[NatNum0]0`, `[NatNum19]0`, `[NatNum20]0`, `[DBNum1]0`, `[DBNum9]0`, `[DBNum10]0` |
+| `1648` | `nNumber = o3tl::toInt32(rString.substr( nPos + rKeyword.size()));` | caller/scanner or explicit service boundary | `[NatNum0]0`, `[NatNum19]0`, `[DBNum9]0` |
+| `1665` | `sal_Int32 nLen = rString.getLength();` | caller/scanner or explicit service boundary | `[`, ` 0` |
+| `1672` | `cToken = rString[nPos];` | caller/scanner or explicit service boundary | `[`, ` 0`, `0;-0` |
+| `1740` | `if ( nPos &lt; nLen &amp;&amp; rString[nPos] == &#x27;-&#x27; )` | caller/scanner or explicit service boundary | `[$EUR]0.00E+0`, `[$-409]0" each"`, `[$-` |
+| `1764` | `const OUString aBufStr( rString.toString());` | caller/scanner or explicit service boundary | `[NatNum19]0`, `[DBNum9]0`, `[HHH]0`, `[RED]0` |
+| `1767` | `if ( lcl_matchKeywordAndGetNumber( aBufStr, nPos-1, aNatNum, nNatNumNum) &amp;&amp;` | caller/scanner or explicit service boundary | `[NatNum19]0`, `[NatNum20]0` |
+| `1771` | `sBuffSymbol.append( aBufStr.subView(--nPos, aNatNum.getLength()+1) );` | caller/scanner or explicit service boundary | `[NatNum12]0`, `[NatNum19]0` |
+| `1777` | `else if ( lcl_matchKeywordAndGetNumber( aBufStr, nPos-1, aDBNum, nDBNum) &amp;&amp;` | caller/scanner or explicit service boundary | `[DBNum9]0`, `[DBNum10]0` |
+| `1781` | `sBuffSymbol.append( aBufStr.subView(--nPos, aDBNum.getLength()+1) );` | caller/scanner or explicit service boundary | `[DBNum9]0` |
+| `1789` | `sal_Unicode cUpper = rChrCls().uppercase( aBufStr, nPos-1, 1)[0];` | caller/scanner or explicit service boundary | `[HHH]0`, `[RED]0` |
+| `1815` | `else if (cToken == &#x27;;&#x27; &amp;&amp; (nPos &lt; 2 &#124;&#124; !IsCombiningSymbol( rString, nPos-2)))` | caller/scanner or explicit service boundary | `0\;0`, `0\;0`, `0_;0`, `0*;0` |
+| `1844` | `sal_Unicode cUpper = rChrCls().uppercase(rString.toString(), nPos-1, 1)[0];` | caller/scanner or explicit service boundary | `[HHH]0`, `[HM]0`, `[Hh]0` |
 <!-- raw-code-end -->
 
 The terminal population crosses each combining label with all four positions,
@@ -555,3 +568,49 @@ bracket population crosses U+0020/TAB/NBSP/U+200B with leading/trailing colour,
 locale suffix, bracket-start condition, between operator characters, before
 the number, between digit runs, and after the number. `[ RED]0` is a SUPPORT
 comparison control in section-edge; the other compound cases retain REFUSE.
+
+## Effects bound to Calc
+
+`format_code_bindings.py` checks every code's port cancellation against the
+TSV verdict, cross-checked with Calc's returned FormatString (null for a
+rejection). The exact downstream exceptions below are checked, used and pinned
+to their original verdict; an added exception requires an explicit code.
+For every accepted code, both the mutated buffer and the reconstructed handoff
+are submitted to Calc when the metadata oracle is recorded. Their returned
+FormatString must match the original's. The oracle stores Calc's observations,
+not expected Python port objects. A changed output that has no Calc observation
+fails. Only numeric spelling inside actual prefix conditions is compared as a
+double (`1E3` equals `1000`); no displayed string is normalized. Colours and
+all other canonical characters remain exact. The ordinary `--check` also
+re-measures the original codes' metadata, in addition to all displayed cells.
+
+Distinct literal bodies expose selection without a numeric renderer. All six
+condition operators cross all six second operators and two unequal limit pairs
+(72 codes); the four values include below/equal/above each limit. Literal one,
+two and three-section codes expose default operators, zero and explicit-empty
+fallbacks. The observer reads the actual returned operators and limits, using
+2149-2172/2450-2472 plus the two-section zero adjustment at 1362-1366.
+Nontrivial IsNumberFormat input and ScanFormat text relocation remain external;
+the observer returns no invented answer for them. Existing text-mode witnesses
+still bind #83510, whose raw-string distinction canonical FormatString alone
+loses (`0;-0;0; ` and `0;-0;0;` can normalize identically).
+
+Every source PORT arm must occur in a code whose verdict/handoff comparison
+succeeds; condition-number loop arms are included. Arms seen only in a waived
+code cannot satisfy this count. This replaces reachability as the effect check.
+The caller splice at 1176 removes the consumed semicolon and 1181 puts it back
+when more input follows. Its final reinsert at 1268 is PORT, reached by `0;`;
+its mutated-buffer observation differs if that insertion is deleted. ScanFormat
+normalization, typing and validation remain external, but the splice is modeled.
+
+The effect check also renders each selected nonempty numeric handoff separately
+in Calc for the three nonnegative recorded values. It keeps non-condition
+prefixes with that body and compares Calc's displayed answer byte for byte
+with the original TSV. It never rejoins sections for this comparison: that
+would let Calc recover boundaries which the port got wrong. Negative inputs
+use the distinct-literal selection probes, leaving numeric sign services to
+Calc. Zero-token handoffs consult the actual type: EMPTY gives empty output;
+other types use Calc's independently recorded GENERAL answer (2591-2599).
+Text relocation and nontrivial input-number service results remain explicit
+dependencies. Record the metadata with `format_code_bindings.py --record`,
+then the body observations with `format_code_bindings.py --record-bodies`.
