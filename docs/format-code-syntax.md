@@ -614,3 +614,32 @@ other types use Calc's independently recorded GENERAL answer (2591-2599).
 Text relocation and nontrivial input-number service results remain explicit
 dependencies. Record the metadata with `format_code_bindings.py --record`,
 then the body observations with `format_code_bindings.py --record-bodies`.
+
+## Exact downstream verdict disagreements
+
+The six original REFUSE disagreements are enumerated below. For all six, the
+port returns a lexical FORMAT handoff without cancellation, while Calc rejects
+registration for every recorded value. The five nonempty bodies go to the
+downstream ScanFormat boundary; empty-code rejection is at the outer addNew
+API boundary. They do not change what eigen-sheet must show: each effective
+verdict is REFUSE, so both a formatted cell and TEXT() must show `#FMT`,
+regardless of Calc accepting or rejecting that code. The port is not the
+formatter's acceptance oracle at that boundary. These exact exceptions cannot
+silently expand: each must stay REFUSE and Calc-REJECTED and be used by the
+population-wide check; BROWN and other accepted codes have no exception.
+
+| Code | TSV keys | Port | Calc | Required formatter text |
+|---|---|---|---|---|
+| `0'e'` | `bare` | handoff | REJECTED | `#FMT` |
+| `0 (E)` | `bare` | handoff | REJECTED | `#FMT` |
+| `0.0E+0%` | `percent-repeat` | handoff | REJECTED | `#FMT` |
+| `SS,0` | `time100` | handoff | REJECTED | `#FMT` |
+| `SS.0#` | `time100` | handoff | REJECTED | `#FMT` |
+| empty string | `section-edge` | handoff | REJECTED | `#FMT` |
+
+The combining cross additionally finds three lexical handoffs rejected by
+Calc: `0***;0`, `0*\*;0`, `0*_*;0`. All are fill (OUT OF SCOPE), whose shown
+text depends on width/font; no SUPPORT display or acceptance rule is waived.
+They are exact, used OUT OF SCOPE exceptions in the same verdict check.
+All other codes must agree, and all TSV cells must agree with the metadata
+registration verdict. There are no SUPPORT disagreements.
