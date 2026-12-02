@@ -2,7 +2,7 @@
 """Number-format differential: eigen-sheet against Calc, its codes drawn from
 the format-code syntax bar (docs/format-code-syntax.md, tests/format_code_calc.tsv).
 
-Three parts, each counted:
+The original three parts, each counted, plus criterion 4b:
 
   bar      Every code of the TSV, by its class's verdict in the document:
              SUPPORT       eigen-sheet's formatted cell must show the TSV's
@@ -24,6 +24,9 @@ Three parts, each counted:
   live     For each sampled bar code, the live Calc's answers on the bar's
            values must equal the TSV's (else the live channel is not the
            bar's, and the run fails).
+  text-arg Directly measured TSV TEXT formulas for every SUPPORT code and
+           both original samples, with each/empty/12 in literal and cell
+           positions. Numeric literal/reference formulas are also checked.
 
 Calc's side comes from the bar's own route: LibreOffice 24.2.7.2 headless,
 one fresh document per code (no two codes share a document, so a code never
@@ -162,7 +165,7 @@ VALUES = FIXED + seeded_values(300)
 VALUES += [v for v in wide_values() if v not in VALUES]
 
 
-def tsv_rows():
+def tsv_rows(include_formulas=False):
     """[(key, code, value, calc)] from the bar's TSV; calc is the text, or None
     for REJECTED."""
     lines = open(bar.TSV, encoding="utf-8").read().split("\n")
@@ -172,6 +175,8 @@ def tsv_rows():
         if not l:
             continue
         k, c, v, a = bar.parse_record(l)
+        if bar.formula_value(v) and not include_formulas:
+            continue
         out.append((k, c, v, None if a == "REJECTED" else json.loads(a)))
     return out
 
@@ -223,11 +228,18 @@ def cross_codes(classes, verdict):
 def eigen_program(batch, with_status=False):
     lines = ["import sheet", "s is sheet.new_sheet of null"]
     for i, (v, c, p) in enumerate(batch, 1):
-        if p == "text-format":
-            f = '=TEXT(%s,"%s")' % (v, c.replace('"', '""'))
+        if p in ("text-format", "text-reference"):
+            argument = v
+            if p == "text-reference":
+                raw = "=" + v if v.startswith('"') else v
+                lines.append('sheet.set_cell of [s, "B%d", "%s"]' % (i, lua_quote(raw)))
+                argument = "B%d" % i
+            f = '=TEXT(%s,"%s")' % (argument, c.replace('"', '""'))
             lines.append('sheet.set_cell of [s, "A%d", "%s"]' % (i, lua_quote(f)))
         else:
             cell = json.loads(v) if v.startswith('"') else v   # a text cell holds the text
+            if p == "text-cell-format":
+                cell = "=" + v  # preserve text type for empty/numeric text
             lines.append('sheet.set_cell of [s, "A%d", "%s"]' % (i, lua_quote(cell)))
             lines.append('sheet.set_format of [s, "A%d", "%s"]' % (i, lua_quote(c)))
     lines.append("sheet.recalc of s")
@@ -426,6 +438,8 @@ def main():
     args = parser.parse_args()
     sheet_src = args.sheet
     bar_differ = check_bar(sheet_src)
+    from format_code_text_args import check_recorded
+    bar_differ += check_recorded(sheet_src)
     if args.bar_only:
         raise SystemExit(bool(bar_differ))
     try:

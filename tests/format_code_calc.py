@@ -12,7 +12,7 @@ the row's values:
   +text the text cell "each" as well
 
 One headless LibreOffice session (a fresh profile under /tmp/es103-bar or
-$TMPDIR) builds one sheet: each cell holds the value and, as its number
+$TMPDIR) builds a fresh document per code: each cell holds the value and, as its number
 format, the code added with locale en-US through the API (the code reaches
 Calc's own format-code scanner unchanged; no xlsx import mapping).  A code
 the scanner refuses (MalformedNumberFormatException) is recorded as
@@ -23,7 +23,9 @@ displayed string read through the API, or the run fails.
 
 Writes tests/format_code_calc.tsv: key, code, value, calc.  `value` is a
 number literal or a JSON string for text; `calc` is a JSON string or the
-bare token REJECTED.
+bare token REJECTED. Appended text-arg/number-arg value tags measure direct
+TEXT formulas, both literal and reference inputs, independently of cell
+display. The two original seeded samples are pinned before the append.
 
 Usage: format_code_calc.py            write the table
        format_code_calc.py --check    regenerate and fail if it differs
@@ -42,6 +44,20 @@ VALUE_SETS = {
 LIBREOFFICE = "LibreOffice 24.2.7.2"   # the version the table was recorded with
 SHOWN_FILTER = "Text - txt - csv (StarCalc)"
 SHOWN_OPTIONS = "44,34,76,1,,0,false,true,true"
+TEXT_VALUES = ('"each"', '""', '"12"')
+FORMULA_VALUES = tuple("text-arg:" + p + ":" + v for p in ("literal", "cell") for v in TEXT_VALUES)
+# Numeric cell references also substantiate the referee's README sentence.
+FORMULA_VALUES += tuple("number-arg:" + p + ":" + v for p in ("literal", "cell") for v in VALUE_SETS["num"])
+
+
+def formula_value(value):
+    return value.startswith(("text-arg:", "number-arg:"))
+
+
+def formula_parts(value):
+    tag, position, raw = value.split(":", 2)
+    assert value in FORMULA_VALUES, value
+    return position, raw
 
 
 def _digits():
@@ -444,6 +460,8 @@ def calc_answers(cells, group=lambda code: code, metadata=None):
         desk = ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", ctx)
         loc = Locale("en", "US", "")
         for g, idx in enumerate(groups.values()):
+            if g and g % 100 == 0:
+                print("format_code_calc: documents=%d/%d" % (g, len(groups)), flush=True)
             doc = desk.loadComponentFromURL("private:factory/scalc", "_blank", 0, (prop("Hidden", True),))
             nf = doc.NumberFormats
             sh = doc.Sheets.getByIndex(0)
@@ -467,11 +485,25 @@ def calc_answers(cells, group=lambda code: code, metadata=None):
                 if keys[code] is None:
                     shown.append(None)
                     continue
-                if value.startswith('"'):
+                if formula_value(value):
+                    position, raw = formula_parts(value)
+                    argument = raw
+                    if position == "cell":
+                        source = sh.getCellByPosition(1, r)
+                        # ="" is an empty TEXT value, rather than a blank
+                        # cell (whose reference would supply numeric zero).
+                        if raw.startswith('"'):
+                            source.setFormula("=" + raw)
+                        else:
+                            source.setValue(float(raw))
+                        argument = "B%d" % (r + 1)
+                    cell.setFormula('=TEXT(%s;"%s")' % (argument, code.replace('"', '""')))
+                elif value.startswith('"'):
                     cell.setString(json.loads(value))
                 else:
                     cell.setValue(float(value))
-                cell.NumberFormat = keys[code]
+                if not formula_value(value):
+                    cell.NumberFormat = keys[code]
                 shown.append(cell.getString())
             out = os.path.join(tmp, "shown%d.csv" % g)
             doc.storeToURL("file://" + out, (prop("FilterName", SHOWN_FILTER),
@@ -561,7 +593,8 @@ def main():
         print("format_code_calc: the table was recorded with %s; refusing to compare or rewrite" % LIBREOFFICE)
         sys.exit(1)
     rows = class_rows(open(DOC, encoding="utf-8").read())
-    cells = population(rows)
+    from format_code_text_args import population as text_population
+    cells = population(rows) + text_population()
     assert cells, "empty population"
     metadata = {}
     answers = calc_answers(cells, metadata=metadata)
@@ -576,7 +609,8 @@ def main():
         metadata_path = os.path.join(ROOT, "tests", "format_code_sections_calc.json")
         if os.path.exists(metadata_path):
             pinned = json.load(open(metadata_path, encoding="utf-8"))["normalized"]
-            metadata_differ = sum(code not in pinned or pinned[code] != fmt for code, fmt in metadata.items())
+            original_codes = {c for _k, c, _v in population(rows)}
+            metadata_differ = sum(code not in pinned or pinned[code] != fmt for code, fmt in metadata.items() if code in original_codes)
             print("format_code_calc: metadata codes=%d differ=%d" % (len(metadata), metadata_differ))
         same = recorded == out and twins_differ == 0 and metadata_differ == 0
         print("format_code_calc: rows=%d rejected=%d %s" % (len(cells), rejected,

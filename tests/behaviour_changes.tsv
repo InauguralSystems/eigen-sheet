@@ -234,3 +234,5 @@ id	new	reason
 2675	$0.00	Calc gives $0.00
 2676	-0.00	Calc gives -0.00
 2677	-0.00	Calc gives -0.00
+1858	abc	Calc TEXT falls back to nonnumeric text; ScText interpr1-text.cxx:23-103 (criterion 4b)
+1860	abc	Calc TEXT falls back to nonnumeric text; ScText interpr1-text.cxx:23-103 (criterion 4b)

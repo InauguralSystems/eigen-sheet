@@ -4280,7 +4280,9 @@ define _fc_render_text(text, secs) as:
 # returns acceptance and display together. Rendering receives the parsed
 # sections and never scans the code again. The referee amendment separates
 # refusal from valid literal output such as "#FMT".
-# mode 1 is a text cell, mode 3 a Boolean cell; other modes render a number.
+# mode 1 is a text cell, mode 3 a Boolean cell. TEXT() converts numeric
+# strings but falls back to text for nonnumeric strings, including "":
+# Calc ScText, vendor/interpr1-text.cxx:23-103 (upstream 9868-9948).
 # state is supplied
 # only by TEXT(), so a refused code is decided before value coercion.
 define _fc_format(value, code, mode, state) as:
@@ -4293,7 +4295,7 @@ define _fc_format(value, code, mode, state) as:
             shown is "TRUE"
         else:
             shown is "FALSE"
-    elif mode == 1:
+    elif mode == 1 or (state != null and (type of value) == "str" and (_is_number of value) == 0):
         shown is _fc_render_text of [value, secs]
     else:
         local v is value

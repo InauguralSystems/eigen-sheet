@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fresh SUPPORT codes against Calc, with num+text and exact displayed bytes.
+"""Fresh SUPPORT codes against Calc, with cells and TEXT literal/references.
 
 Each code is recorded in its own fresh Calc document by format_code_calc's
 normal API/CSV route. Two fixed-seed generators compose class productions or
@@ -50,17 +50,22 @@ def broad_candidates(rng):
         yield "".join(pieces), seen
 
 
-def tsv_codes(hide=False):
+def tsv_codes(hide=False, include_formulas=True):
     with open(calc.TSV, encoding="utf-8") as stream:
         lines = stream.read().split("\n")
     assert lines[0] == "key\tcode\tvalue\tcalc"
-    codes = {calc.parse_record(line)[1] for line in lines[1:] if line}
+    codes = {calc.parse_record(line)[1] for line in lines[1:] if line
+             and (include_formulas or not calc.formula_value(calc.parse_record(line)[2]))}
     return codes - held_out_codes() if hide else codes
 
 
 def sample_codes(seed=SEED, count=CODES, hide=False, generator="candidate"):
     assert 1 <= count <= 1000
-    excluded = tsv_codes(hide)
+    # The requested original samples replay their population before 4b was
+    # recorded. New seeds exclude EVERY measured code, including 4b rows.
+    replay = not hide and count == CODES and (seed, generator) in (
+        (SEED, "candidate"), (BROAD_SEED, "alphabet"))
+    excluded = tsv_codes(hide, include_formulas=not replay)
     forced = sorted(c for c in held_out_codes() if hide and c not in excluded and verdict(c) == "SUPPORT")
     assert len(forced) <= count, "sample too small for the held-out SUPPORT findings"
     rng = random.Random(seed)
@@ -89,8 +94,10 @@ def sample_codes(seed=SEED, count=CODES, hide=False, generator="candidate"):
 
 def check(codes, sheet_src, save=None):
     cells = [("support-sample", c, v) for c in codes for v in VALUES]
+    formula_cells = [("support-sample", c, v) for c in codes for v in calc.FORMULA_VALUES]
     assert calc.version().startswith(calc.LIBREOFFICE + " ")
-    answers = calc.calc_answers(cells)
+    all_answers = calc.calc_answers(cells + formula_cells)
+    answers = all_answers[:len(cells)]
     eigen = eigen_values([(v, c, "cell-format") for _k, c, v in cells], sheet_src)
     assert len(eigen) == len(answers) == len(cells) > 0
     differ = 0
@@ -106,7 +113,13 @@ def check(codes, sheet_src, save=None):
         with open(save, "w", encoding="utf-8") as stream:
             for record in records:
                 stream.write(json.dumps(record, ensure_ascii=False) + "\n")
+        # Retain direct formula observations too; never derive them from
+        # the formatted-cell answers in the JSONL compatibility output.
+        with open(save + ".tsv", "w", encoding="utf-8") as stream:
+            stream.write(calc.render(cells + formula_cells, all_answers))
     print("format_code_support_sample: codes=%d cells=%d differ=%d" % (len(codes), len(cells), differ))
+    from format_code_text_args import compare
+    differ += compare(formula_cells, all_answers[len(cells):], sheet_src)
     return differ
 
 

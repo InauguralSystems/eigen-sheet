@@ -386,7 +386,7 @@ def main():
             if got != m.group(1):
                 fail("%s sha256 %s, SOURCE says %s" % (m.group(2), got, m.group(1)))
             pinned += 1
-    report("vendored files", pinned, 4)
+    report("vendored files", pinned, 5)
 
     text = open(fcc.DOC, encoding="utf-8").read()
     rows = fcc.class_rows(text)
@@ -647,7 +647,8 @@ def main():
         fail("generator %s has no SUPPORT row" % k)
 
     # Calc's table holds exactly the population, every row answered
-    want = fcc.population(rows)
+    from format_code_text_args import population as text_population
+    want = fcc.population(rows) + text_population()
     lines = open(fcc.TSV, encoding="utf-8").read().split("\n") if os.path.exists(fcc.TSV) else []
     if not lines or lines[0] != "key\tcode\tvalue\tcalc":
         fail("tests/format_code_calc.tsv is missing or has no header")
