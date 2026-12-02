@@ -85,7 +85,12 @@ def _tokens(body):
         elif ch == "$":
             out.append(("dollar", ch))
             i += 1
-        elif ch in "+() ;":
+        elif ch == " ":
+            # Next_Symbol's raw space is DEL, while a quoted/escaped
+            # space is STRING. NextChar observes that distinction.
+            out.append(("space", ch))
+            i += 1
+        elif ch in "+();":
             out.append(("literal", ch))
             i += 1
         elif ch in "Ee":
@@ -110,7 +115,7 @@ def _tokens(body):
 
 
 def _literals(tokens):
-    return all(kind in ("literal", "headspace", "-") for kind, _text in tokens)
+    return all(kind in ("literal", "headspace", "space", "-") for kind, _text in tokens)
 
 
 def _date(tokens):
@@ -161,7 +166,7 @@ def _number(tokens):
         if kind == "headspace":
             if i >= first:
                 return False
-        elif kind == "literal":
+        elif kind in ("literal", "space"):
             if first < i < last and any(ch not in ' ;\\"-' for ch in text):
                 return False
         elif kind == "-":
@@ -195,6 +200,23 @@ def _number(tokens):
     return True
 
 
+def _fourth_valid(tokens):
+    # FinalScan runs before the fourth type becomes TEXT. A divisor comma
+    # followed by another placeholder is an error even there
+    # (zforscan.cxx:1964-1969,2057-2074,2137-2147).
+    divisor = False
+    for i, (kind, _text) in enumerate(tokens):
+        if kind == "digit" and divisor:
+            return False
+        if kind == "," and i and tokens[i - 1][0] == "digit":
+            j = i + 1
+            while j < len(tokens) - 1 and tokens[j][0] in ("literal", "headspace", "dollar"):
+                j += 1
+            if j == len(tokens) or tokens[j][0] != "digit":
+                divisor = True
+    return True
+
+
 def _section(raw, fourth=False):
     body = raw.lstrip(" ")
     if body.startswith("["):
@@ -224,8 +246,9 @@ def _section(raw, fourth=False):
     if fourth:
         # Calc scans its fourth body as TEXT: numeric placeholders there are
         # literal characters. Brackets and the @ placeholder remain refused.
-        return all(kind in ("literal", "headspace", "-", "digit", ".", ",", "%")
-                   for kind, _text in tokens)
+        return (_fourth_valid(tokens) and
+                all(kind in ("literal", "headspace", "space", "-", "digit", ".", ",", "%")
+                    for kind, _text in tokens))
     if _literals(tokens):
         return True
     if any(kind == "date" for kind, _text in tokens):

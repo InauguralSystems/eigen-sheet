@@ -291,6 +291,8 @@ def _section_edges():
     # Every EOF state, plus error arms and time-to-prefix fallback. Calc's
     # acceptance is measured, never inferred from these lexical states.
     out = ["", '"', "[", "[RED", "[<", "[H", "]0"]
+    out += ['0;-0;0;#,,,#', '0;-0;0;0,,0', '0;-0;0;0,,""0',
+            '0;-0;0;0, 0', '0;-0;0;0, ""0']
     out += ["[" + op + "0]0" for op in ("==", "<=", ">=", "<>")]
     out += ["[" + time + "]0" for time in ("HM", "Hh", "HHH")]
     out += ["[RED][BLUE]0", "0;[>0]0", "[>0][<0]0", "0;0;[>0]0",

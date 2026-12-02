@@ -53,6 +53,15 @@ even with intervening literal text, any placeholder kind, either letter
 case, any exponent sign or width, and any section position. Grouping
 commas and quoted/escaped comma text are distinct from divisors.
 
+The structural sample also drew `0;-0;0;#,,,#`. Calc rejects it: ScanFormat
+checks a placeholder after a scaling-comma run before the caller forces
+section four to TEXT (`zforscan.cxx:1964-1969`; `zformat.cxx:1217-1219`).
+It is now REFUSE in both acceptors, as are the measured refusal controls
+`0;-0;0;0,,0`, `0;-0;0;0,,""0`, `0;-0;0;0, 0`, and `0;-0;0;0, ""0`.
+These are shared rejections, not Calc-displayed differences. In contrast,
+`0;-0;0;0,\ 0` remains SUPPORT: its escaped blank is a STRING and is skipped
+by NextChar, while a raw blank is still a DEL at that point in the scan.
+
 The quote repair matches the accepted one-to-four-section family, including
 `\";`, `0\";0`, `\"0;-0`, and `\"\";0`. Quote-only `"` and `0-0` now
 match Calc and have been removed from the difference list. The five new

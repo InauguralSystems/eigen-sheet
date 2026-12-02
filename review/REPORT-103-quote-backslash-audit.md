@@ -4,6 +4,25 @@ Scope: every quote/backslash reader in `verdict()` and the call graph of
 `_fc_parse`, against vendored LibreOffice `d1b4743f`. Formula string quoting,
 CSV quoting, and UI keyboard bindings are different input languages.
 
+Implementation locations on the repaired tree (the table below gives the
+corresponding vendored source lines and disposition):
+
+| Reader | Python site | EigenScript site |
+| --- | --- | --- |
+| Quote toggle / combining parity | `tests/format_code_verdict.py:44` | `sheet.eigs:3437` |
+| Quoted token / unmatched EOF | `tests/format_code_verdict.py:59` | `sheet.eigs:3484` |
+| Backslash token / unmatched EOF / UTF-8 | `tests/format_code_verdict.py:69` | `sheet.eigs:3523` |
+| Literal semicolon after splitting | `tests/format_code_verdict.py:93` | `sheet.eigs:3552` |
+| Raw versus quoted/escaped space origin | `tests/format_code_verdict.py:88` | `sheet.eigs:3712` |
+| Interior quoted/escaped literal constraints | `tests/format_code_verdict.py:169` | `sheet.eigs:3824` |
+| Bracket-prefix handling | `tests/format_code_verdict.py:222` | `sheet.eigs:3484` |
+| Dollar origin and refusal | `tests/format_code_verdict.py:243` | `sheet.eigs:3941` |
+| Fourth-body scanner rejection | `tests/format_code_verdict.py:203` | `sheet.eigs:3905` |
+| Fourth-body normalization | `tests/format_code_verdict.py:246` | `sheet.eigs:3960` |
+| Original/mutated terminal character | no display renderer | `sheet.eigs:3586` |
+| Unsupported bare underscore/star | `tests/format_code_verdict.py:112` | `sheet.eigs:3579` |
+| Whole-code scientific built-in lookup | no quote/backslash reader | `sheet.eigs:4263` |
+
 | Site | Calc source and rule | Disposition |
 | --- | --- | --- |
 | Python `_split`; EigenScript `_fc_split` | `zformat.cxx:1677-1680,1809-1833`: every double quote toggles section quoting, including a quote preceded by backslash. `1480-1497`: only `;` tests parity of a contiguous backslash/underscore/star run. | Fixed independently: Python carries parity forward; EigenScript walks backward from each candidate separator. Neither imports or generates the other. |
@@ -33,3 +52,27 @@ grouping cases (`45` differences); replaying its same measured 750 codes
 after the repair gave `cells=3750 differ=0`, `text-arg examined=4500 differ=0`,
 and `number-arg examined=6000 differ=0`. Final live reruns and fault plants
 are recorded in the round report.
+
+## Fourth-body scanner state follow-up
+
+The next structural sample drew `0;-0;0;#,,,#`, which Calc rejects before
+the fourth type is forced to TEXT. Both acceptors now check the divisor
+counter against subsequent placeholders (`zforscan.cxx:1964-1969`). The
+sampled spelling and four sibling refusal controls are named in the known
+difference document, explicitly as shared Calc rejections.
+
+This also exposed an origin distinction: a raw space is DEL in Next_Symbol
+(`zforscan.cxx:795-811`), whereas a quoted or escaped space is STRING
+(`823-832`). NextChar looks forward before FinalScan converts raw spaces
+to strings. Python now carries that raw-space origin separately; EigenScript
+already did. `0, 0` therefore fails the divisor check, while `0,\ 0` groups.
+The fourth-body normalizer also preserves FinalScan's evolving symbol types:
+processed spaces/dashes become strings, grouping commas become empty,
+ordinary comma runs stay one string, and repeated decimal points remain
+literal (`zforscan.cxx:2057-2203`). Literal placement constraints for ordinary
+numeric formatting are unchanged.
+
+A live probe of 24 fourth-body codes covered raw/quoted/escaped spaces,
+comma runs, grouping across literals, repeated points, percent signs, and
+dash literals. All five rejections agreed; all 19 SUPPORT codes matched on
+95 cells, 114 text-argument formulas and 152 number-argument formulas.
