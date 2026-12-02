@@ -467,7 +467,11 @@ def handoff_code(result):
             else:
                 prefixes.append(token["consumed"])
         parts.append("".join(prefixes) + (section["leftover"] or ""))
-    return ";".join(parts) + ((";" + result["unscanned"]) if result["unscanned"] else "")
+    # An empty fourth FORMAT skips ScanFormat's separator-removing splice
+    # (:1131-1138), so its consumed terminal separator stays in the buffer.
+    trailing = (len(parts) == 4 and result["sections"][-1]["type"] == "EMPTY"
+                and result["calls"][-1]["consumed"] == ";")
+    return ";".join(parts) + (";" if trailing else "") + ((";" + result["unscanned"]) if result["unscanned"] else "")
 
 
 def selected_section(result, value):

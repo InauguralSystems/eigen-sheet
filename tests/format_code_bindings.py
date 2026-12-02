@@ -112,6 +112,14 @@ def check(answers, waivers=None):
                 failures += 1
                 ok = False
         if actual_accept and calc_accept:
+            # For this plain numeric body ScanFormat adds no spelling change.
+            # Check GetColor's rewrite itself, before re-entry into Calc can
+            # silently perform a missing strip for the port (:1101-1104).
+            if re.fullmatch(r"\[COLOR *[0-9]+ *\]0", code, re.I) and result["mutated"] != expected:
+                print("FAIL indexed colour rewrite %r: port=%r Calc=%r" %
+                      (code, result["mutated"], expected))
+                failures += 1
+                ok = False
             for spelling in spellings(result):
                 shown = normalized.get(spelling, "UNMEASURED")
                 handoffs += 1

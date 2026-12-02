@@ -139,7 +139,8 @@ def _colour():
                                   "BROWN", "GREY", "YELLOW", "WHITE")]
     out += ["[red]0", "[Red]0.0", "[COLOR1]0", "[COLOR5]0.0E+0", "[COLOR56]0",
             "[COLOR57]0", "[COLOR64]0", "[RED]0;[BLUE]-0", "0;[RED]0"]
-    return out + ["[" + " " * n + "RED]0" for n in (1, 2)]
+    return list(dict.fromkeys(out + ["[" + " " * n + "RED]0" for n in (1, 2)]
+                              + ["[COLOR%d]0" % n for n in range(1, 65)]))
 
 
 def _date_numeric():
