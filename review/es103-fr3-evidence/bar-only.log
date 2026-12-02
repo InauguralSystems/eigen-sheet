@@ -1,0 +1,5 @@
+bar-only SUPPORT examined=3162 differ=0
+bar-only REFUSE examined=4384 differ=0
+bar-only: examined=7546 status-violations=0 differ=0
+text-arg examined=13038 differ=0
+number-arg examined=17384 differ=0

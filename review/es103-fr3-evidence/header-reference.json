@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/LibreOffice/core/d1b4743f59aa401b340bb1d2c7993af8f266e9e2/include/svl/zformat.hxx",
+  "sha256": "fc9fa85e3e8a6ca4d0e48873de36c8b645cbb081297c55f226bebbede2195cc6",
+  "lines": [
+    403,
+    405,
+    418,
+    420
+  ]
+}

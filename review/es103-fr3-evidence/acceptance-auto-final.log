@@ -1,0 +1,97 @@
+{"name": "smoke", "command": ["bash", "tests/test_smoke.sh"], "rc": 0, "seconds": 0.522}
+PASS: recalc model (chain, SUM, precedence, cycle, topo order) byte-exact
+PASS: private helpers stay out of the import surface
+{"name": "behaviour", "command": ["/usr/bin/python3", "tests/behaviour_table.py", "--check"], "rc": 0, "seconds": 16.875}
+PLANT-RED LEDGER-WRONG id=plant-bound new=answer calc=-
+PLANT-RED LEDGER-WRONG id=plant-rept-in-bound new=#VALUE! calc=x
+PLANT-RED LEDGER-WRONG id=plant-rept-wrong-answer new=definitely-wrong calc=Err:502
+PLANT-RED LEDGER-WRONG id=plant-rept-bound-name new=definitely-wrong calc=Err:502
+PLANT-RED LEDGER-WRONG id=plant-status-overflow new=Sum: 1e+308   Average: #NUM!   Count: 2 calc=-
+PLANT-RED LEDGER-WRONG id=plant-format-exponent new=1.2e+3 calc=1.2E+003
+PLANT-RED LEDGER-WRONG id=plant-format-error new=#VALUE! calc=#FMT
+behaviour_table: rows=2694 same-as-main=2457 listed-changes=237 differ=0
+{"name": "support-candidate", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "candidate", "--save", "/tmp/es103-fr3/candidate.jsonl"], "rc": 0, "seconds": 196.232}
+format_code_calc: documents=500/750
+format_code_calc: documents=600/750
+format_code_calc: documents=700/750
+format_code_support_sample: codes=750 cells=3750 differ=0
+text-arg examined=4500 differ=0
+number-arg examined=6000 differ=0
+format_code_support_sample: seconds=195.892
+examined=750 differ=0 seconds=195.892
+{"name": "support-alphabet", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "alphabet", "--save", "/tmp/es103-fr3/alphabet.jsonl"], "rc": 0, "seconds": 201.007}
+format_code_calc: documents=500/750
+format_code_calc: documents=600/750
+format_code_calc: documents=700/750
+format_code_support_sample: codes=750 cells=3750 differ=0
+text-arg examined=4500 differ=0
+number-arg examined=6000 differ=0
+format_code_support_sample: seconds=200.646
+examined=750 differ=0 seconds=200.646
+{"name": "support-structural-final", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "structural", "--save", "/tmp/es103-fr3/structural-final.jsonl"], "rc": 0, "seconds": 219.974}
+format_code_calc: documents=500/750
+format_code_calc: documents=600/750
+format_code_calc: documents=700/750
+format_code_support_sample: codes=750 cells=3750 differ=0
+text-arg examined=4500 differ=0
+number-arg examined=6000 differ=0
+format_code_support_sample: seconds=219.635
+examined=750 differ=0 seconds=219.635
+{"name": "critic-exact", "command": ["/usr/bin/python3", "/tmp/es103-fr3/critic_replay.py"], "rc": 0, "seconds": 183.694}
+format_code_calc: documents=200/600
+format_code_calc: documents=300/600
+format_code_calc: documents=400/600
+format_code_calc: documents=500/600
+format_code_support_sample: codes=600 cells=3000 differ=0
+text-arg examined=3600 differ=0
+number-arg examined=4800 differ=0
+critic exact replay examined=600 differ=0
+{"name": "heldout-structural", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "structural", "--seed", "10320261216", "--hide-tsv", "--save", "/tmp/es103-fr3/heldout.jsonl"], "rc": 0, "seconds": 261.173}
+format_code_calc: documents=500/750
+format_code_calc: documents=600/750
+format_code_calc: documents=700/750
+format_code_support_sample: codes=750 cells=3750 differ=0
+text-arg examined=4500 differ=0
+number-arg examined=6000 differ=0
+format_code_support_sample: seconds=260.822
+examined=750 differ=0 seconds=260.822
+{"name": "plants", "command": ["/usr/bin/python3", "tests/format_code_plants.py"], "rc": 0, "seconds": 703.344}
+PLANT TEXT-coerces-text-first RED rc=1 seconds=56.730 DIFF text-arg code="\"items\"0" value=text-arg:literal:"each" eigen="#VALUE!" calc="each"
+RESTORED TEXT-coerces-text-first rc=0 seconds=55.247 format_code_text_args: seconds=55.078
+PLANT split-escapes-quote SAMPLER RED rc=1 seconds=65.208 DIFF SUPPORT code="0;-0;#\\\";#" value=0 eigen="\"" calc="\";"
+RESTORED split-escapes-quote SAMPLER rc=0 seconds=64.915 examined=200 differ=0 seconds=64.615
+PLANT joint-comma-before-E SAMPLER RED rc=1 seconds=62.522 DIFF SUPPORT code="0;-0;#,,E+#" value=1234.5 eigen="1235" calc=null
+RESTORED joint-comma-before-E SAMPLER rc=0 seconds=65.373 examined=200 differ=0 seconds=64.998
+format_code_plants: plants=21 red=21 restored=21 failed=0
+evidence=/tmp/es103-fr3/plants-z6d3i27o
+{"name": "sweep", "command": ["/usr/bin/python3", "tests/format_code_sweep.py"], "rc": 0, "seconds": 13.928}
+format_code_sweep: seed=7 codes=6000 values=9 examined=54000 crashed=0
+{"name": "one-sided", "command": ["/usr/bin/python3", "tests/format_code_one_sided.py"], "rc": 0, "seconds": 732.592}
+format_code_one_sided: seed=10320261202 codes=20000 sha256=8bd4d69f886dc7b3f13cd435c65ba6c355176036689db574c1a1b6941db8b589 held-out=44
+format_code_one_sided: cells=380000 checked=380000
+format_code_one_sided: seconds=731.054
+examined=20000 status-violations=0 refused-display-violations=0
+{"name": "critic-one-sided", "command": ["/usr/bin/python3", "tests/format_code_one_sided.py", "--seed", "61290377"], "rc": 0, "seconds": 939.465}
+format_code_one_sided: seed=61290377 codes=20000 sha256=e0a8751722c1d01eb1845bb493632bfff641a0f95205517d21e6ee5c935e4e8c held-out=44
+format_code_one_sided: cells=380000 checked=380000
+format_code_one_sided: seconds=937.938
+examined=20000 status-violations=0 refused-display-violations=0
+{"name": "diff", "command": ["/usr/bin/python3", "tests/diff_vs_format.py"], "rc": 0, "seconds": 306.35}
+cross builtin                examined=3288 differ=0
+cross legacy                 examined=21920 differ=0
+cross protected              examined=55896 differ=0
+cross regression             examined=1096 differ=0
+cross sample                 examined=59184 differ=0
+live (bar codes on the live channel) examined=558 differ=0
+examined=148930
+differ=0
+{"name": "calc-check", "command": ["/usr/bin/python3", "tests/format_code_calc.py", "--check"], "rc": 0, "seconds": 541.248}
+format_code_calc: documents=2200/2640
+format_code_calc: documents=2300/2640
+format_code_calc: documents=2400/2640
+format_code_calc: documents=2500/2640
+format_code_calc: documents=2600/2640
+format_code_calc: twins=8 cells=36 differ=0
+format_code_calc: metadata codes=2640 differ=0
+format_code_calc: rows=35776 rejected=354 SAME
+ACCEPTANCE-DONE

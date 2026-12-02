@@ -1,0 +1,20 @@
+{"name": "issue_100_pdf_export", "rc": 1, "seconds": 0.168, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_100_pdf_export.py"]}
+{"name": "issue_100_pdf_library", "rc": 0, "seconds": 0.167, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_100_pdf_library.py"]}
+{"name": "issue_101_nonfinite_recalc", "rc": 0, "seconds": 6.666, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_101_nonfinite_recalc.py"]}
+{"name": "issue_103_negative_zero", "rc": 0, "seconds": 0.267, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_103_negative_zero.py"]}
+{"name": "issue_70_blank_lookups", "rc": 0, "seconds": 0.567, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_70_blank_lookups.py"]}
+{"name": "issue_71_irr_no_root", "rc": 0, "seconds": 0.317, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_71_irr_no_root.py"]}
+{"name": "issue_72_readme_standalone", "rc": 1, "seconds": 1.123, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_72_readme_standalone.py"]}
+{"name": "issue_74_aggregate_args", "rc": 1, "seconds": 1.579, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_74_aggregate_args.py"]}
+{"name": "issue_75_bad_input_test", "rc": 0, "seconds": 1.277, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_75_bad_input_test.py"]}
+{"name": "issue_76_malformed_formulas", "rc": 0, "seconds": 0.369, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_76_malformed_formulas.py"]}
+{"name": "issue_78_error_paths_test", "rc": 0, "seconds": 0.369, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_78_error_paths_test.py"]}
+{"name": "issue_88_truncated_xlsx_xml", "rc": 0, "seconds": 1.823, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_88_truncated_xlsx_xml.py"]}
+{"name": "issue_89_scientific_notation", "rc": 1, "seconds": 0.519, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_89_scientific_notation.py"]}
+{"name": "issue_90_exact_blank_lookups", "rc": 0, "seconds": 0.573, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_90_exact_blank_lookups.py"]}
+{"name": "issue_98_malformed_args_recalc", "rc": 0, "seconds": 0.872, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_98_malformed_args_recalc.py"]}
+{"name": "baseline-issue_100_pdf_export", "rc": 1, "seconds": 0.168, "command": ["/usr/bin/python3", "/tmp/es103-fr3/baseline-ba065b2/tests/issue_100_pdf_export.py"]}
+{"name": "baseline-issue_72_readme_standalone", "rc": 1, "seconds": 0.681, "command": ["/usr/bin/python3", "/tmp/es103-fr3/baseline-ba065b2/tests/issue_72_readme_standalone.py"]}
+{"name": "baseline-issue_74_aggregate_args", "rc": 1, "seconds": 1.579, "command": ["/usr/bin/python3", "/tmp/es103-fr3/baseline-ba065b2/tests/issue_74_aggregate_args.py"]}
+{"name": "baseline-issue_89_scientific_notation", "rc": 1, "seconds": 0.468, "command": ["/usr/bin/python3", "/tmp/es103-fr3/baseline-ba065b2/tests/issue_89_scientific_notation.py"]}
+issue regressions: total=15 passed=11 baseline-environment-failures=4 new-failures=0

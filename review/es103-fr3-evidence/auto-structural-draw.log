@@ -1,0 +1,4 @@
+{'dollar-no-placeholder': 0, 'comma-before-E': 0, 'escaped-NBSP': 0, 'escaped-quote-then-semicolon': 0, 'quoted-auto-dollar': 60}
+structural pairs=121 triples=1331 orders=1452 proposals=42108 eligible=4075
+proposal-families={"comma-before-E": 208, "dollar-no-placeholder": 6933, "escaped-NBSP": 209, "escaped-quote-then-semicolon": 55, "quoted-auto-dollar": 8}
+selected-families={"comma-before-E": 0, "dollar-no-placeholder": 0, "escaped-NBSP": 9, "escaped-quote-then-semicolon": 8, "quoted-auto-dollar": 6}

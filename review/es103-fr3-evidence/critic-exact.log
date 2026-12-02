@@ -1,0 +1,13 @@
+critic exact seed=73310977 codes=600 source=alpha600.json sha256=335c862b78a88ccff22e2d41859e3677eaac47aeccd6cbdde269d7064ecaccd3
+format_code_one_sided: cells=11400 checked=11400
+format_code_one_sided: seconds=16.423
+examined=600 status-violations=0 refused-display-violations=0
+format_code_calc: documents=100/600
+format_code_calc: documents=200/600
+format_code_calc: documents=300/600
+format_code_calc: documents=400/600
+format_code_calc: documents=500/600
+format_code_support_sample: codes=600 cells=3000 differ=0
+text-arg examined=3600 differ=0
+number-arg examined=4800 differ=0
+critic exact replay examined=600 differ=0

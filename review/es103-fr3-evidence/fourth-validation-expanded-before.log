@@ -1,0 +1,24 @@
+'0;-0;0;#,,,#' REFUSE ('refused', '#FMT') calc= None
+'0;-0;0;0,,0' REFUSE ('refused', '#FMT') calc= None
+'0;-0;0;0,0' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;#,""#' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;#$,$#' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;,0' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;0,' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;0.,0' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;0..0' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;0%%' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;0"",0' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;0,""0' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;0,,""0' REFUSE ('refused', '#FMT') calc= None
+'0;-0;0;0,\\00' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;0.0,0' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;0..0,0' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;#-,#' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;# ,#' SUPPORT ('accepted', '1235') calc= '1235'
+'0;-0;0;0, 0' SUPPORT ('refused', '#FMT') calc= None
+Traceback (most recent call last):
+  File "/tmp/es103-fr3/fourth_validation.py", line 19, in <module>
+    assert (verdict(co)=='SUPPORT')==(got[0]=='accepted')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,54 @@
+structural pairs=121 triples=1331 orders=1452 proposals=42108 eligible=4075
+proposal-families={"comma-before-E": 208, "dollar-no-placeholder": 6933, "escaped-NBSP": 209, "escaped-quote-then-semicolon": 55, "quoted-auto-dollar": 8}
+selected-families={"comma-before-E": 0, "dollar-no-placeholder": 0, "escaped-NBSP": 9, "escaped-quote-then-semicolon": 8, "quoted-auto-dollar": 6}
+format_code_support_sample: seed=10320261215 codes=200 sha256=eefbcd6b16e6a7feae9214b4bcb218b754b41fe5287964bcd2f39c3f93822a4d hide-tsv=False
+format_code_calc: documents=100/200
+DIFF SUPPORT code="\\\\\"u8dc72c3a$\"" value=1234.5 eigen="\\u8dc72c3a$" calc="1235\\u8dc72c3a$"
+DIFF SUPPORT code="\\\\\"u8dc72c3a$\"" value=-1234.5 eigen="\\u8dc72c3a$" calc="-1235\\u8dc72c3a$"
+DIFF SUPPORT code="\\\\\"u8dc72c3a$\"" value=45000.75 eigen="\\u8dc72c3a$" calc="45001\\u8dc72c3a$"
+DIFF SUPPORT code="\\\\\"u41ee7936$" value=1234.5 eigen="\\\"u41ee7936$" calc="1235\\\"u41ee7936$"
+DIFF SUPPORT code="\\\\\"u41ee7936$" value=-1234.5 eigen="\\\"u41ee7936$" calc="-1235\\\"u41ee7936$"
+DIFF SUPPORT code="\\\\\"u41ee7936$" value=45000.75 eigen="\\\"u41ee7936$" calc="45001\\\"u41ee7936$"
+DIFF SUPPORT code="\\\\\"uc3d7aa32$\"" value=1234.5 eigen="\\uc3d7aa32$" calc="1235\\uc3d7aa32$"
+DIFF SUPPORT code="\\\\\"uc3d7aa32$\"" value=-1234.5 eigen="\\uc3d7aa32$" calc="-1235\\uc3d7aa32$"
+DIFF SUPPORT code="\\\\\"uc3d7aa32$\"" value=45000.75 eigen="\\uc3d7aa32$" calc="45001\\uc3d7aa32$"
+DIFF SUPPORT code="\\\\\"u73085651$\"" value=1234.5 eigen="\\u73085651$" calc="1235\\u73085651$"
+DIFF SUPPORT code="\\\\\"u73085651$\"" value=-1234.5 eigen="\\u73085651$" calc="-1235\\u73085651$"
+DIFF SUPPORT code="\\\\\"u73085651$\"" value=45000.75 eigen="\\u73085651$" calc="45001\\u73085651$"
+format_code_support_sample: codes=200 cells=1000 differ=12
+DIFF text-arg code="\\\\\"u8dc72c3a$\"" value=text-arg:literal:"12" eigen="\\u8dc72c3a$" calc="12\\u8dc72c3a$"
+DIFF text-arg code="\\\\\"u8dc72c3a$\"" value=text-arg:cell:"12" eigen="\\u8dc72c3a$" calc="12\\u8dc72c3a$"
+DIFF number-arg code="\\\\\"u8dc72c3a$\"" value=number-arg:literal:1234.5 eigen="\\u8dc72c3a$" calc="1235\\u8dc72c3a$"
+DIFF number-arg code="\\\\\"u8dc72c3a$\"" value=number-arg:literal:-1234.5 eigen="\\u8dc72c3a$" calc="-1235\\u8dc72c3a$"
+DIFF number-arg code="\\\\\"u8dc72c3a$\"" value=number-arg:literal:45000.75 eigen="\\u8dc72c3a$" calc="45001\\u8dc72c3a$"
+DIFF number-arg code="\\\\\"u8dc72c3a$\"" value=number-arg:cell:1234.5 eigen="\\u8dc72c3a$" calc="1235\\u8dc72c3a$"
+DIFF number-arg code="\\\\\"u8dc72c3a$\"" value=number-arg:cell:-1234.5 eigen="\\u8dc72c3a$" calc="-1235\\u8dc72c3a$"
+DIFF number-arg code="\\\\\"u8dc72c3a$\"" value=number-arg:cell:45000.75 eigen="\\u8dc72c3a$" calc="45001\\u8dc72c3a$"
+DIFF text-arg code="\\\\\"u41ee7936$" value=text-arg:literal:"12" eigen="\\\"u41ee7936$" calc="12\\\"u41ee7936$"
+DIFF text-arg code="\\\\\"u41ee7936$" value=text-arg:cell:"12" eigen="\\\"u41ee7936$" calc="12\\\"u41ee7936$"
+DIFF number-arg code="\\\\\"u41ee7936$" value=number-arg:literal:1234.5 eigen="\\\"u41ee7936$" calc="1235\\\"u41ee7936$"
+DIFF number-arg code="\\\\\"u41ee7936$" value=number-arg:literal:-1234.5 eigen="\\\"u41ee7936$" calc="-1235\\\"u41ee7936$"
+DIFF number-arg code="\\\\\"u41ee7936$" value=number-arg:literal:45000.75 eigen="\\\"u41ee7936$" calc="45001\\\"u41ee7936$"
+DIFF number-arg code="\\\\\"u41ee7936$" value=number-arg:cell:1234.5 eigen="\\\"u41ee7936$" calc="1235\\\"u41ee7936$"
+DIFF number-arg code="\\\\\"u41ee7936$" value=number-arg:cell:-1234.5 eigen="\\\"u41ee7936$" calc="-1235\\\"u41ee7936$"
+DIFF number-arg code="\\\\\"u41ee7936$" value=number-arg:cell:45000.75 eigen="\\\"u41ee7936$" calc="45001\\\"u41ee7936$"
+DIFF text-arg code="\\\\\"uc3d7aa32$\"" value=text-arg:literal:"12" eigen="\\uc3d7aa32$" calc="12\\uc3d7aa32$"
+DIFF text-arg code="\\\\\"uc3d7aa32$\"" value=text-arg:cell:"12" eigen="\\uc3d7aa32$" calc="12\\uc3d7aa32$"
+DIFF number-arg code="\\\\\"uc3d7aa32$\"" value=number-arg:literal:1234.5 eigen="\\uc3d7aa32$" calc="1235\\uc3d7aa32$"
+DIFF number-arg code="\\\\\"uc3d7aa32$\"" value=number-arg:literal:-1234.5 eigen="\\uc3d7aa32$" calc="-1235\\uc3d7aa32$"
+DIFF number-arg code="\\\\\"uc3d7aa32$\"" value=number-arg:literal:45000.75 eigen="\\uc3d7aa32$" calc="45001\\uc3d7aa32$"
+DIFF number-arg code="\\\\\"uc3d7aa32$\"" value=number-arg:cell:1234.5 eigen="\\uc3d7aa32$" calc="1235\\uc3d7aa32$"
+DIFF number-arg code="\\\\\"uc3d7aa32$\"" value=number-arg:cell:-1234.5 eigen="\\uc3d7aa32$" calc="-1235\\uc3d7aa32$"
+DIFF number-arg code="\\\\\"uc3d7aa32$\"" value=number-arg:cell:45000.75 eigen="\\uc3d7aa32$" calc="45001\\uc3d7aa32$"
+DIFF text-arg code="\\\\\"u73085651$\"" value=text-arg:literal:"12" eigen="\\u73085651$" calc="12\\u73085651$"
+DIFF text-arg code="\\\\\"u73085651$\"" value=text-arg:cell:"12" eigen="\\u73085651$" calc="12\\u73085651$"
+DIFF number-arg code="\\\\\"u73085651$\"" value=number-arg:literal:1234.5 eigen="\\u73085651$" calc="1235\\u73085651$"
+DIFF number-arg code="\\\\\"u73085651$\"" value=number-arg:literal:-1234.5 eigen="\\u73085651$" calc="-1235\\u73085651$"
+DIFF number-arg code="\\\\\"u73085651$\"" value=number-arg:literal:45000.75 eigen="\\u73085651$" calc="45001\\u73085651$"
+DIFF number-arg code="\\\\\"u73085651$\"" value=number-arg:cell:1234.5 eigen="\\u73085651$" calc="1235\\u73085651$"
+DIFF number-arg code="\\\\\"u73085651$\"" value=number-arg:cell:-1234.5 eigen="\\u73085651$" calc="-1235\\u73085651$"
+DIFF number-arg code="\\\\\"u73085651$\"" value=number-arg:cell:45000.75 eigen="\\u73085651$" calc="45001\\u73085651$"
+text-arg examined=1200 differ=8
+number-arg examined=1600 differ=24
+format_code_support_sample: seconds=70.487
+examined=200 differ=44 seconds=70.487

@@ -1,0 +1,13 @@
+old rows 40bc0c20: rows=2180 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows 5365f52f: rows=2940 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows e41868f: rows=4004 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows c25507ec: rows=4419 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows ca1ddb0: rows=4459 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows ba065b2: rows=32557 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows c840034: rows=34041 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows cf30120: rows=34212 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows 034088f: rows=34560 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old Calc normalized: entries=1047 changed=0
+old Calc body_answers: entries=625 changed=0
+critic report/evidence files=47 changed=0
+current TSV rows=35776 sha256=688c118397e03f9ad8953e417789487cdbbc5c38028a38d04260591cbffb3fb8

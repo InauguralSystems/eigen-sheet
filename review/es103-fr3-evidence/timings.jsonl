@@ -1,0 +1,86 @@
+{"name": "metadata", "command": ["/usr/bin/python3", "tests/format_code_bindings.py", "--extend"], "rc": 0, "seconds": 13.431}
+{"name": "fourth-replay", "command": ["/usr/bin/python3", "/tmp/es103-fr3/fourth_replay.py"], "rc": 0, "seconds": 18.395}
+{"name": "record-new-fourth", "command": ["/usr/bin/python3", "/tmp/es103-fr3/record_missing.py"], "rc": 1, "seconds": 2.284}
+{"name": "record-new-fourth", "command": ["/usr/bin/python3", "/tmp/es103-fr3/record_missing.py"], "rc": 0, "seconds": 27.076}
+{"name": "metadata-fourth", "command": ["/usr/bin/python3", "tests/format_code_bindings.py", "--extend"], "rc": 0, "seconds": 5.212}
+{"name": "body-metadata", "command": ["/usr/bin/python3", "tests/format_code_bindings.py", "--extend-bodies"], "rc": 0, "seconds": 5.707}
+{"name": "classes", "command": ["/usr/bin/python3", "tests/format_code_classes.py"], "rc": 1, "seconds": 5.747}
+{"name": "record-new-fourth", "command": ["/usr/bin/python3", "/tmp/es103-fr3/record_missing.py"], "rc": 0, "seconds": 1.025}
+{"name": "metadata-fourth", "command": ["/usr/bin/python3", "tests/format_code_bindings.py", "--extend"], "rc": 0, "seconds": 0.624}
+{"name": "body-metadata", "command": ["/usr/bin/python3", "tests/format_code_bindings.py", "--extend-bodies"], "rc": 0, "seconds": 0.673}
+{"name": "classes", "command": ["/usr/bin/python3", "tests/format_code_classes.py"], "rc": 0, "seconds": 4.297}
+{"name": "sections", "command": ["/usr/bin/python3", "tests/format_code_sections.py"], "rc": 0, "seconds": 1.325}
+{"name": "status", "command": ["/usr/bin/python3", "tests/format_code_status.py"], "rc": 0, "seconds": 1.024}
+{"name": "bar-only", "command": ["/usr/bin/python3", "tests/diff_vs_format.py", "--bar-only"], "rc": 0, "seconds": 56.737}
+{"name": "smoke", "command": ["bash", "tests/test_smoke.sh"], "rc": 0, "seconds": 2.588}
+{"name": "behaviour", "command": ["/usr/bin/python3", "tests/behaviour_table.py", "--check"], "rc": 0, "seconds": 16.667}
+{"name": "support-candidate", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "candidate", "--save", "/tmp/es103-fr3/candidate.jsonl"], "rc": 0, "seconds": 299.731}
+{"name": "support-alphabet", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "alphabet", "--save", "/tmp/es103-fr3/alphabet.jsonl"], "rc": 0, "seconds": 288.696}
+{"name": "support-structural-final", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "structural", "--save", "/tmp/es103-fr3/structural-final.jsonl"], "rc": 1, "seconds": 243.92}
+{"name": "fourth-validation", "command": ["/usr/bin/python3", "/tmp/es103-fr3/fourth_validation.py"], "rc": 0, "seconds": 13.861}
+{"name": "fourth-validation-expanded-before", "command": ["/usr/bin/python3", "/tmp/es103-fr3/fourth_validation.py"], "rc": 1, "seconds": 11.283}
+{"name": "fourth-validation-expanded-after", "command": ["/usr/bin/python3", "/tmp/es103-fr3/fourth_validation.py"], "rc": 0, "seconds": 20.364}
+{"name": "record-new-fourth", "command": ["/usr/bin/python3", "/tmp/es103-fr3/record_missing.py"], "rc": 0, "seconds": 9.978}
+{"name": "metadata-fourth", "command": ["/usr/bin/python3", "tests/format_code_bindings.py", "--extend"], "rc": 0, "seconds": 5.967}
+{"name": "body-metadata", "command": ["/usr/bin/python3", "tests/format_code_bindings.py", "--extend-bodies"], "rc": 0, "seconds": 0.673}
+{"name": "classes", "command": ["/usr/bin/python3", "tests/format_code_classes.py"], "rc": 0, "seconds": 4.506}
+{"name": "sections", "command": ["/usr/bin/python3", "tests/format_code_sections.py"], "rc": 0, "seconds": 1.38}
+{"name": "status", "command": ["/usr/bin/python3", "tests/format_code_status.py"], "rc": 0, "seconds": 0.368}
+{"name": "bar-only", "command": ["/usr/bin/python3", "tests/diff_vs_format.py", "--bar-only"], "rc": 0, "seconds": 65.918}
+{"name": "smoke", "command": ["bash", "tests/test_smoke.sh"], "rc": 0, "seconds": 0.525}
+{"name": "behaviour", "command": ["/usr/bin/python3", "tests/behaviour_table.py", "--check"], "rc": 0, "seconds": 16.841}
+{"name": "support-candidate", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "candidate", "--save", "/tmp/es103-fr3/candidate.jsonl"], "rc": 0, "seconds": 274.536}
+{"name": "support-alphabet", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "alphabet", "--save", "/tmp/es103-fr3/alphabet.jsonl"], "rc": 0, "seconds": 262.783}
+{"name": "support-structural-final", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "structural", "--save", "/tmp/es103-fr3/structural-final.jsonl"], "rc": 0, "seconds": 281.754}
+{"name": "critic-exact", "command": ["/usr/bin/python3", "/tmp/es103-fr3/critic_replay.py"], "rc": 0, "seconds": 232.469}
+{"name": "heldout-structural", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "structural", "--seed", "10320261216", "--hide-tsv", "--save", "/tmp/es103-fr3/heldout.jsonl"], "rc": 0, "seconds": 208.023}
+{"name": "plants", "command": ["/usr/bin/python3", "tests/format_code_plants.py"], "rc": 0, "seconds": 591.864}
+{"name": "sweep", "command": ["/usr/bin/python3", "tests/format_code_sweep.py"], "rc": 0, "seconds": 12.919}
+{"name": "one-sided", "command": ["/usr/bin/python3", "tests/format_code_one_sided.py"], "rc": 0, "seconds": 928.719}
+{"name": "currency-quote-probe", "command": ["/usr/bin/python3", "/tmp/es103-fr3/currency_quote_probe.py"], "rc": 1, "seconds": 7.62}
+{"name": "currency-quote-restored", "command": ["/usr/bin/python3", "/tmp/es103-fr3/currency_quote_probe.py"], "rc": 0, "seconds": 13.92}
+{"name": "currency-quote-expanded", "command": ["/usr/bin/python3", "/tmp/es103-fr3/currency_quote_probe.py"], "rc": 0, "seconds": 20.207}
+{"name": "currency-wide", "command": ["/usr/bin/python3", "/tmp/es103-fr3/currency_wide.py"], "rc": 0, "seconds": 15.275}
+{"name": "record-new-fourth", "command": ["/usr/bin/python3", "/tmp/es103-fr3/record_missing.py"], "rc": 0, "seconds": 24.018}
+{"name": "metadata-fourth", "command": ["/usr/bin/python3", "tests/format_code_bindings.py", "--extend"], "rc": 0, "seconds": 13.32}
+{"name": "body-metadata", "command": ["/usr/bin/python3", "tests/format_code_bindings.py", "--extend-bodies"], "rc": 0, "seconds": 6.776}
+{"name": "classes", "command": ["/usr/bin/python3", "tests/format_code_classes.py"], "rc": 0, "seconds": 4.654}
+{"name": "sections", "command": ["/usr/bin/python3", "tests/format_code_sections.py"], "rc": 0, "seconds": 1.375}
+{"name": "status", "command": ["/usr/bin/python3", "tests/format_code_status.py"], "rc": 0, "seconds": 0.37}
+{"name": "bar-only", "command": ["/usr/bin/python3", "tests/diff_vs_format.py", "--bar-only"], "rc": 0, "seconds": 75.628}
+{"name": "smoke", "command": ["bash", "tests/test_smoke.sh"], "rc": 0, "seconds": 0.522}
+{"name": "behaviour", "command": ["/usr/bin/python3", "tests/behaviour_table.py", "--check"], "rc": 0, "seconds": 16.875}
+{"name": "support-candidate", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "candidate", "--save", "/tmp/es103-fr3/candidate.jsonl"], "rc": 0, "seconds": 196.232}
+{"name": "support-alphabet", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "alphabet", "--save", "/tmp/es103-fr3/alphabet.jsonl"], "rc": 0, "seconds": 201.007}
+{"name": "support-structural-final", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "structural", "--save", "/tmp/es103-fr3/structural-final.jsonl"], "rc": 0, "seconds": 219.974}
+{"name": "critic-exact", "command": ["/usr/bin/python3", "/tmp/es103-fr3/critic_replay.py"], "rc": 0, "seconds": 183.694}
+{"name": "heldout-structural", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "structural", "--seed", "10320261216", "--hide-tsv", "--save", "/tmp/es103-fr3/heldout.jsonl"], "rc": 0, "seconds": 261.173}
+{"name": "plants", "command": ["/usr/bin/python3", "tests/format_code_plants.py"], "rc": 0, "seconds": 703.344}
+{"name": "sweep", "command": ["/usr/bin/python3", "tests/format_code_sweep.py"], "rc": 0, "seconds": 13.928}
+{"name": "one-sided", "command": ["/usr/bin/python3", "tests/format_code_one_sided.py"], "rc": 0, "seconds": 732.592}
+{"name": "critic-one-sided", "command": ["/usr/bin/python3", "tests/format_code_one_sided.py", "--seed", "61290377"], "rc": 0, "seconds": 939.465}
+{"name": "diff", "command": ["/usr/bin/python3", "tests/diff_vs_format.py"], "rc": 0, "seconds": 306.35}
+{"name": "calc-check", "command": ["/usr/bin/python3", "tests/format_code_calc.py", "--check"], "rc": 0, "seconds": 541.248}
+{"name": "critic-fresh", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "alphabet", "--seed", "73310977", "--count", "750", "--save", "/tmp/es103-fr3/critic-fresh.jsonl"], "rc": 0, "seconds": 204.919}
+{"name": "issue_100_pdf_export", "rc": 1, "seconds": 0.168, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_100_pdf_export.py"]}
+{"name": "issue_100_pdf_library", "rc": 0, "seconds": 0.167, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_100_pdf_library.py"]}
+{"name": "issue_101_nonfinite_recalc", "rc": 0, "seconds": 6.666, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_101_nonfinite_recalc.py"]}
+{"name": "issue_103_negative_zero", "rc": 0, "seconds": 0.267, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_103_negative_zero.py"]}
+{"name": "issue_70_blank_lookups", "rc": 0, "seconds": 0.567, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_70_blank_lookups.py"]}
+{"name": "issue_71_irr_no_root", "rc": 0, "seconds": 0.317, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_71_irr_no_root.py"]}
+{"name": "issue_72_readme_standalone", "rc": 1, "seconds": 1.123, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_72_readme_standalone.py"]}
+{"name": "issue_74_aggregate_args", "rc": 1, "seconds": 1.579, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_74_aggregate_args.py"]}
+{"name": "issue_75_bad_input_test", "rc": 0, "seconds": 1.277, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_75_bad_input_test.py"]}
+{"name": "issue_76_malformed_formulas", "rc": 0, "seconds": 0.369, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_76_malformed_formulas.py"]}
+{"name": "issue_78_error_paths_test", "rc": 0, "seconds": 0.369, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_78_error_paths_test.py"]}
+{"name": "issue_88_truncated_xlsx_xml", "rc": 0, "seconds": 1.823, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_88_truncated_xlsx_xml.py"]}
+{"name": "issue_89_scientific_notation", "rc": 1, "seconds": 0.519, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_89_scientific_notation.py"]}
+{"name": "issue_90_exact_blank_lookups", "rc": 0, "seconds": 0.573, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_90_exact_blank_lookups.py"]}
+{"name": "issue_98_malformed_args_recalc", "rc": 0, "seconds": 0.872, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_98_malformed_args_recalc.py"]}
+{"name": "baseline-issue_100_pdf_export", "rc": 1, "seconds": 0.168, "command": ["/usr/bin/python3", "/tmp/es103-fr3/baseline-ba065b2/tests/issue_100_pdf_export.py"]}
+{"name": "baseline-issue_72_readme_standalone", "rc": 1, "seconds": 0.681, "command": ["/usr/bin/python3", "/tmp/es103-fr3/baseline-ba065b2/tests/issue_72_readme_standalone.py"]}
+{"name": "baseline-issue_74_aggregate_args", "rc": 1, "seconds": 1.579, "command": ["/usr/bin/python3", "/tmp/es103-fr3/baseline-ba065b2/tests/issue_74_aggregate_args.py"]}
+{"name": "baseline-issue_89_scientific_notation", "rc": 1, "seconds": 0.468, "command": ["/usr/bin/python3", "/tmp/es103-fr3/baseline-ba065b2/tests/issue_89_scientific_notation.py"]}
+{"name": "issues", "command": ["/usr/bin/python3", "/tmp/es103-fr3/issues.py"], "rc": 0, "seconds": 22.979}
+{"name": "immutability", "command": ["/usr/bin/python3", "/tmp/es103-fr3/immutability.py"], "rc": 0, "seconds": 1.906}
+{"name": "claims", "command": ["/usr/bin/python3", "/tmp/es103-fr3/claims.py"], "rc": 0, "seconds": 0.422}

@@ -1,0 +1,16 @@
+support-generator=alphabet seed=73310977 proposals=38362 drawn-atoms=691 forced-held-out=0
+proposal-families={"comma-before-E": 0, "dollar-no-placeholder": 1259, "escaped-NBSP": 39, "escaped-quote-then-semicolon": 4, "quoted-auto-dollar": 0}
+selected-families={"comma-before-E": 0, "dollar-no-placeholder": 0, "escaped-NBSP": 3, "escaped-quote-then-semicolon": 0, "quoted-auto-dollar": 0}
+format_code_support_sample: seed=73310977 codes=750 sha256=bbcaed5e5b2b2ede4460e903559107d38a5b5f937224ede4c448e47471aeba99 hide-tsv=False
+format_code_calc: documents=100/750
+format_code_calc: documents=200/750
+format_code_calc: documents=300/750
+format_code_calc: documents=400/750
+format_code_calc: documents=500/750
+format_code_calc: documents=600/750
+format_code_calc: documents=700/750
+format_code_support_sample: codes=750 cells=3750 differ=0
+text-arg examined=4500 differ=0
+number-arg examined=6000 differ=0
+format_code_support_sample: seconds=204.592
+examined=750 differ=0 seconds=204.592

@@ -1,0 +1,5 @@
+claims: three seeds/sizes, 4b scope, refusal/status wording, known-difference link PASS
+claims: forbidden population claims=0 README currency mentions=0
+shared parse: parse-call-sites=1 lex-call-sites=1 split-call-sites=1 independent-split-imports=0
+known differences: total=425 quote-overflow=5 critic-dollar=32 all-refused=True
+criterion 8 audit: PASS
