@@ -1,0 +1,32 @@
+{"code": "\"#FMT\"", "value": "1234.5", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+{"code": "\"#FMT\"", "value": "-1234.5", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+{"code": "\"#FMT\"", "value": "0", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+{"code": "\"#FMT\"", "value": "45000.75", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+{"code": "\"#FMT\"", "value": "\"each\"", "verdict": "SUPPORT", "calc": "each", "eigen": "each"}
+{"code": "\"#F\"\"MT\"", "value": "1234.5", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+{"code": "\"#F\"\"MT\"", "value": "-1234.5", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+{"code": "\"#F\"\"MT\"", "value": "0", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+{"code": "\"#F\"\"MT\"", "value": "45000.75", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+{"code": "\"#F\"\"MT\"", "value": "\"each\"", "verdict": "SUPPORT", "calc": "each", "eigen": "each"}
+{"code": "\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"", "value": "1234.5", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+{"code": "\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"", "value": "-1234.5", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+{"code": "\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"", "value": "0", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+{"code": "\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"", "value": "45000.75", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+{"code": "\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"", "value": "\"each\"", "verdict": "SUPPORT", "calc": "#FMT", "eigen": "#FMT"}
+Calc literal equality: examined=15 differ=0
+VIOLATION code="\"#FMT\"" value=1234.5 verdict=SUPPORT shown="#FMT"
+VIOLATION code="\"#FMT\"" value=-1234.5 verdict=SUPPORT shown="#FMT"
+VIOLATION code="\"#FMT\"" value=0 verdict=SUPPORT shown="#FMT"
+VIOLATION code="\"#FMT\"" value=45000.75 verdict=SUPPORT shown="#FMT"
+VIOLATION code="\"#F\"\"MT\"" value=1234.5 verdict=SUPPORT shown="#FMT"
+VIOLATION code="\"#F\"\"MT\"" value=-1234.5 verdict=SUPPORT shown="#FMT"
+VIOLATION code="\"#F\"\"MT\"" value=0 verdict=SUPPORT shown="#FMT"
+VIOLATION code="\"#F\"\"MT\"" value=45000.75 verdict=SUPPORT shown="#FMT"
+VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value=1234.5 verdict=SUPPORT shown="#FMT"
+VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value=-1234.5 verdict=SUPPORT shown="#FMT"
+VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value=0 verdict=SUPPORT shown="#FMT"
+VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value=45000.75 verdict=SUPPORT shown="#FMT"
+VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value="each" verdict=SUPPORT shown="#FMT"
+format_code_one_sided: cells=15 checked=15
+examined=3 violations=13
+literal collision: codes=3 one-sided-violations=13

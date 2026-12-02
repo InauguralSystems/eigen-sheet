@@ -1,0 +1,206 @@
+{
+  "baseline": [
+    {
+      "name": "classes",
+      "rc": 0,
+      "seconds": 3.328
+    },
+    {
+      "name": "sections",
+      "rc": 0,
+      "seconds": 1.093
+    },
+    {
+      "name": "smoke",
+      "rc": 0,
+      "seconds": 0.484
+    },
+    {
+      "name": "behaviour",
+      "rc": 0,
+      "seconds": 15.894
+    },
+    {
+      "name": "diff",
+      "rc": 1,
+      "seconds": 169.176
+    },
+    {
+      "name": "calc",
+      "rc": 0,
+      "seconds": 191.904
+    },
+    {
+      "name": "issue_100_pdf_export",
+      "rc": 1,
+      "seconds": 0.124
+    },
+    {
+      "name": "issue_100_pdf_library",
+      "rc": 0,
+      "seconds": 0.138
+    },
+    {
+      "name": "issue_101_nonfinite_recalc",
+      "rc": 0,
+      "seconds": 6.417
+    },
+    {
+      "name": "issue_103_negative_zero",
+      "rc": 0,
+      "seconds": 0.2
+    },
+    {
+      "name": "issue_70_blank_lookups",
+      "rc": 0,
+      "seconds": 0.484
+    },
+    {
+      "name": "issue_71_irr_no_root",
+      "rc": 0,
+      "seconds": 0.261
+    },
+    {
+      "name": "issue_72_readme_standalone",
+      "rc": 1,
+      "seconds": 0.372
+    },
+    {
+      "name": "issue_74_aggregate_args",
+      "rc": 1,
+      "seconds": 1.343
+    },
+    {
+      "name": "issue_75_bad_input_test",
+      "rc": 0,
+      "seconds": 1.04
+    },
+    {
+      "name": "issue_76_malformed_formulas",
+      "rc": 0,
+      "seconds": 0.197
+    },
+    {
+      "name": "issue_78_error_paths_test",
+      "rc": 0,
+      "seconds": 0.198
+    },
+    {
+      "name": "issue_88_truncated_xlsx_xml",
+      "rc": 0,
+      "seconds": 1.306
+    },
+    {
+      "name": "issue_89_scientific_notation",
+      "rc": 1,
+      "seconds": 0.467
+    },
+    {
+      "name": "issue_90_exact_blank_lookups",
+      "rc": 0,
+      "seconds": 0.479
+    },
+    {
+      "name": "issue_98_malformed_args_recalc",
+      "rc": 0,
+      "seconds": 0.759
+    }
+  ],
+  "formatter_round": [
+    {
+      "name": "amend-record",
+      "rc": 0,
+      "seconds": 17.724
+    },
+    {
+      "name": "amend-metadata",
+      "rc": 0,
+      "seconds": 16.488
+    },
+    {
+      "name": "amend-bodies",
+      "rc": 0,
+      "seconds": 15.158
+    },
+    {
+      "name": "amend-classes",
+      "rc": 1,
+      "seconds": 3.135
+    },
+    {
+      "name": "amend-classes-restored",
+      "rc": 0,
+      "seconds": 3.147
+    },
+    {
+      "name": "amend-sections",
+      "rc": 0,
+      "seconds": 1.002
+    },
+    {
+      "name": "amend-rewrite-classes",
+      "rc": 0,
+      "seconds": 3.154
+    },
+    {
+      "name": "grammar-classes",
+      "rc": 0,
+      "seconds": 3.453
+    },
+    {
+      "name": "grammar-bar",
+      "rc": 1,
+      "seconds": 0.633
+    },
+    {
+      "name": "grammar-bar-retry1",
+      "rc": 1,
+      "seconds": 6.081
+    },
+    {
+      "name": "grammar-bar-repair2",
+      "rc": 0,
+      "seconds": 3.364
+    },
+    {
+      "name": "one-sided-initial",
+      "rc": 0,
+      "seconds": 82.704
+    },
+    {
+      "name": "support-initial",
+      "rc": 1,
+      "seconds": 168.887
+    },
+    {
+      "name": "sampled-record",
+      "rc": 0,
+      "seconds": 2.899
+    },
+    {
+      "name": "sampled-metadata",
+      "rc": 0,
+      "seconds": 3.382
+    },
+    {
+      "name": "sampled-bodies",
+      "rc": 0,
+      "seconds": 3.442
+    },
+    {
+      "name": "sampled-bar",
+      "rc": 0,
+      "seconds": 3.508
+    },
+    {
+      "name": "one-sided-final",
+      "rc": 0,
+      "seconds": 82.49
+    },
+    {
+      "name": "literal-collision",
+      "rc": 1,
+      "seconds": 3.857
+    }
+  ]
+}
