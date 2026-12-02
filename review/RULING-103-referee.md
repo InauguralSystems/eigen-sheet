@@ -66,3 +66,41 @@ Three failed reviews of that kind stop the round. The fallback then is a lookup:
 **Also a stop:** three sessions merge nothing from this PR.
 
 This ruling supersedes the 12-09 fallback once the build starts. If no build has started by 12-09, the fallback in comment 7344666462 applies.
+
+## AMENDMENT (2026-12-02, after the builder's stop `f7e8047`): this replaces criteria 3, 5 and 6
+
+The stop came from a referee wording error, so it is NOT a failed review. Nothing in the bar is narrowed or relaxed.
+
+**README sentence.** Replace "every other code shows #FMT" with:
+
+> Every code that `verdict()` does not mark SUPPORT is refused: `format_status` reports it as refused, and the formatted cell and TEXT() show `#FMT`. `#FMT` can also be the correct display of a SUPPORT code, for example the literal `"#FMT"`. `format_status`, not the displayed text, says whether a code was refused.
+
+**3. One-sided sweep, no Calc needed.**
+- `sheet.eigs` exposes `format_status of code`, which returns `"refused"` or `"accepted"`.
+- It is computed by the same parse that `set_format` and `TEXT` use: the formatter's single entry point returns the status together with the display. It never re-scans the code on its own. A reviewer checks this by reading the code: every display path takes the status from that one entry point.
+- The sweep uses a seed fixed in the file and draws at least 20,000 codes, over the original criterion 3 alphabet. A test asserts every atom.
+- For every code, it checks:
+  - (a) `format_status(code) == "refused"` exactly when `verdict(code) != SUPPORT`;
+  - (b) when the code is refused, the cell and TEXT() show exactly `#FMT` on every sweep value.
+- It prints `examined=N status-violations=0 refused-display-violations=0`.
+- Display text is not compared for accepted codes; criterion 4 covers those.
+- The literal witnesses `"#FMT"`, `"#FMT"""`, `"#F""MT"` and `"#FMT";"#FMT";"#FMT";"#FMT"` become permanent TSV rows under `literal`, measured in Calc. Their status must be `accepted`, and their display must equal Calc's.
+
+**5. Held-out recall.** With the TSV rows of the past findings hidden:
+- 3(a) and 3(b) hold on each of them and on the literal witnesses;
+- criterion 4's display equality with live Calc holds on each of them that is `accepted`.
+
+The past findings are: `0 0`, blank-only sections, terminal `\;` `_;` `*;`, TAB in brackets, the five colour spellings, and `0;-0;0;;`.
+
+**6. Plants.** Each goes red, then restored:
+- status accepts `[COLOR65]0`;
+- status refuses `[COLOR05]0`;
+- status accepts `[COLOR05]0`;
+- `verdict()` admits TAB inside brackets;
+- X2, X3 and X4, plus bounds 1..65 and 1..99;
+- divergence 1: status says `accepted` while the display shows `#FMT` for a SUPPORT code whose Calc text is not `#FMT`;
+- divergence 2: status says `refused` while the cell shows text other than `#FMT`;
+- a sweep that infers refusal from the display text instead of reading `format_status`. This must go red on the literal witnesses;
+- the empty-fourth-separator port regression the builder found.
+
+Criteria 1, 2, 4, 7 and 8 stand. Criterion 7's critic rerun covers 3(a) and 3(b).
