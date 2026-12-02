@@ -300,6 +300,11 @@ class SectionScan:
                     # Pure locale is consumed. Installed locale tables, and
                     # ImpObtainCalendarAndNumerals :423-715, are dependencies.
                     raw = int(symbol[2:] or "0", 16)
+                    # LocaleType :1584 and caller :1011-1015. Same source pin,
+                    # include/i18nlangtag/lang.h:101: LANGUAGE_DONTKNOW=0x03ff.
+                    if raw & 0xffff == 0x03ff:
+                        error = "locale identifier"
+                        break
                     if raw > 0xffff:
                         dependencies.append("extended LCID calendar/numerals: " + symbol)
                     elif index == 0 and raw in (0, 0x409):
@@ -336,8 +341,7 @@ class SectionScan:
                 if index < 3 and self.code.endswith(";"):
                     sections.append(dict(index=index + 1, prefixes=[], leftover=""))
                 break
-        # Extra sections are a downstream ScanFormat error in Calc, not
-        # another ImpNextSymbol call. Report them without inventing a fifth.
+        # Report any remaining input without inventing a fifth loop iteration.
         return dict(code=self.code, sections=sections, drops=self.drops,
                     rewrites=self.rewrites,
                     calls=self.calls, mutated="".join(self.buf),
@@ -369,9 +373,10 @@ def self_test():
             print("FAIL handoff %r: %r expected %r" % (code, got, expected))
             failures += 1
     # This is deterministic prefix syntax, before installed-locale services.
-    if scan("[$-000000409]0")["error"] != "locale identifier":
-        print("FAIL locale prefix: nine hex digits must cancel before handoff")
-        failures += 1
+    for code in ("[$-000000409]0", "[$-3ff]0", "0;[$-3FF]0", "[$-103ff]0"):
+        if scan(code)["error"] != "locale identifier":
+            print("FAIL locale prefix %r: must cancel before handoff" % code)
+            failures += 1
     caller_cases = {
         "[<] 0": ("[<0]0", 4),
         "[$-409] 0": ("0", 0),
