@@ -1,0 +1,8 @@
+seed=4242424 codes=25000 sha=0f32198f678e5ec0 held-out=44
+verdicts Counter({'REFUSE': 19436, 'SUPPORT': 5564})
+format_code_one_sided: cells=250000 checked=250000
+format_code_one_sided: seconds=354.551
+examined=25000 status-violations=0 refused-display-violations=0
+RESULT 0
+wall=357.06
+rc=0

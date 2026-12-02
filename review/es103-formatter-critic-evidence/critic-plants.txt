@@ -1,0 +1,139 @@
+=== python3
+STATUS-VIOLATION code="[COLOR05]0" value=45000.75 position=cell-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="[COLOR05]0" value=45000.75 position=cell-format status=accepted shown="45001"
+STATUS-VIOLATION code="[COLOR05]0" value=45000.75 position=text-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="[COLOR05]0" value=45000.75 position=text-format status=accepted shown="45001"
+STATUS-VIOLATION code="[COLOR05]0" value="each" position=cell-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="[COLOR05]0" value="each" position=cell-format status=accepted shown="each"
+STATUS-VIOLATION code="[COLOR05]0" value="each" position=text-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="[COLOR05]0" value="each" position=text-format status=accepted shown="#VALUE!"
+format_code_one_sided: cells=500 checked=500
+format_code_one_sided: seconds=0.558
+examined=50 status-violations=10 refused-display-violations=10
+PLANT P1-colour-leading-zero-accepted rc=20
+=== python3
+STATUS-VIOLATION code="[COLOR65]0" value=45000.75 position=cell-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="[COLOR65]0" value=45000.75 position=cell-format status=accepted shown="45001"
+STATUS-VIOLATION code="[COLOR65]0" value=45000.75 position=text-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="[COLOR65]0" value=45000.75 position=text-format status=accepted shown="45001"
+STATUS-VIOLATION code="[COLOR65]0" value="each" position=cell-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="[COLOR65]0" value="each" position=cell-format status=accepted shown="each"
+STATUS-VIOLATION code="[COLOR65]0" value="each" position=text-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="[COLOR65]0" value="each" position=text-format status=accepted shown="#VALUE!"
+format_code_one_sided: cells=500 checked=500
+format_code_one_sided: seconds=0.555
+examined=50 status-violations=10 refused-display-violations=10
+PLANT P2-colour-bound-65 rc=20
+=== python3
+STATUS-VIOLATION code="[COLOR5]0" value=-1234.5 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR5]0" value=-1234.5 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR5]0" value=0 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR5]0" value=0 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR5]0" value=45000.75 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR5]0" value=45000.75 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR5]0" value="each" position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR5]0" value="each" position=text-format verdict=SUPPORT status="refused"
+format_code_one_sided: cells=500 checked=500
+format_code_one_sided: seconds=0.544
+examined=50 status-violations=20 refused-display-violations=0
+PLANT P3-status-refuses-COLOR1to5 rc=20
+=== python3
+STATUS-VIOLATION code="[COLOR\t5]0" value=-1234.5 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR\t5]0" value=-1234.5 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR\t5]0" value=0 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR\t5]0" value=0 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR\t5]0" value=45000.75 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR\t5]0" value=45000.75 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR\t5]0" value="each" position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="[COLOR\t5]0" value="each" position=text-format verdict=SUPPORT status="refused"
+format_code_one_sided: cells=500 checked=500
+format_code_one_sided: seconds=0.597
+examined=50 status-violations=10 refused-display-violations=0
+PLANT P4-verdict-TAB rc=10
+=== python3
+DIFF bar:locale-only | "0.0E+0" | -1234.5 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="-1.2E+3"
+DIFF bar:locale-only | "0.0E+0" | 0 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="0.0E+0"
+DIFF bar:locale-only | "0.0E+0" | 45000.75 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="4.5E+4"
+DIFF bar:section-edge | "[ RED]0" | 1234.5 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="1235"
+DIFF bar:section-edge | "[ RED]0" | -1234.5 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="-1235"
+DIFF bar:section-edge | "[ RED]0" | 0 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="0"
+DIFF bar:section-edge | "[ RED]0" | 45000.75 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="45001"
+DIFF bar:section-edge | "[ RED]0" | "each" | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="each"
+bar-only SUPPORT examined=2288 differ=2271
+bar-only REFUSE examined=4262 differ=0
+bar-only: examined=6550 status-violations=0 differ=2271
+PLANT P5a-divergence1-accepted-shows-FMT-bar rc=1
+=== python3
+format_code_one_sided: cells=500 checked=500
+format_code_one_sided: seconds=0.566
+examined=50 status-violations=0 refused-display-violations=0
+PLANT P5b-divergence1-control-sweep-stays-green rc=0
+=== python3
+REFUSED-DISPLAY-VIOLATION code="[COLOR\t5]0" value="each" position=text-format status=refused shown="#VALUE!"
+REFUSED-DISPLAY-VIOLATION code="[COLOR 5]0" value="each" position=text-format status=refused shown="#VALUE!"
+REFUSED-DISPLAY-VIOLATION code="[COLOR05]0" value="each" position=text-format status=refused shown="#VALUE!"
+REFUSED-DISPLAY-VIOLATION code="[COLOR0]0" value="each" position=text-format status=refused shown="#VALUE!"
+REFUSED-DISPLAY-VIOLATION code="[COLOR5 ]0" value="each" position=text-format status=refused shown="#VALUE!"
+REFUSED-DISPLAY-VIOLATION code="[COLOR65]0" value="each" position=text-format status=refused shown="#VALUE!"
+REFUSED-DISPLAY-VIOLATION code="[RED\t]0" value="each" position=text-format status=refused shown="#VALUE!"
+REFUSED-DISPLAY-VIOLATION code="[color 5]0" value="each" position=text-format status=refused shown="#VALUE!"
+format_code_one_sided: cells=500 checked=500
+format_code_one_sided: seconds=0.557
+examined=50 status-violations=0 refused-display-violations=20
+PLANT P6a-divergence2-TEXT-coerce-first rc=20
+=== python3
+REFUSED-DISPLAY-VIOLATION code="[color 5]0" value=-1234.5 position=cell-format status=refused shown="#FMT "
+REFUSED-DISPLAY-VIOLATION code="[color 5]0" value=-1234.5 position=text-format status=refused shown="#FMT "
+REFUSED-DISPLAY-VIOLATION code="[color 5]0" value=0 position=cell-format status=refused shown="#FMT "
+REFUSED-DISPLAY-VIOLATION code="[color 5]0" value=0 position=text-format status=refused shown="#FMT "
+REFUSED-DISPLAY-VIOLATION code="[color 5]0" value=45000.75 position=cell-format status=refused shown="#FMT "
+REFUSED-DISPLAY-VIOLATION code="[color 5]0" value=45000.75 position=text-format status=refused shown="#FMT "
+REFUSED-DISPLAY-VIOLATION code="[color 5]0" value="each" position=cell-format status=refused shown="#FMT "
+REFUSED-DISPLAY-VIOLATION code="[color 5]0" value="each" position=text-format status=refused shown="#FMT "
+format_code_one_sided: cells=500 checked=500
+format_code_one_sided: seconds=0.560
+examined=50 status-violations=0 refused-display-violations=200
+PLANT P6b-divergence2-refused-display-not-FMT rc=200
+=== python3
+STATUS-VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value=1234.5 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value=-1234.5 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value=-1234.5 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value=0 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value=0 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value=45000.75 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value=45000.75 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\"#FMT\";\"#FMT\";\"#FMT\";\"#FMT\"" value="each" position=cell-format verdict=SUPPORT status="refused"
+format_code_one_sided: cells=500 checked=500
+format_code_one_sided: seconds=0.559
+examined=50 status-violations=33 refused-display-violations=0
+PLANT P7-sweep-infers-from-display rc=33
+=== python3
+Traceback (most recent call last):
+  File "/tmp/es103-fc/critic/plant.py", line 18, in <module>
+    rc = s.check(codes, os.path.join(TREE, "sheet.eigs"))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/es103-fc/tree/tests/format_code_one_sided.py", line 162, in check
+    print("format_code_one_sided: seconds=%.3f" % (time.monotonic() - started))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (267, 500, 500)
+=== python3
+STATUS-VIOLATION code="0;-0;0;;" value=45000.75 position=cell-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="0;-0;0;;" value=45000.75 position=cell-format status=accepted shown="45001"
+STATUS-VIOLATION code="0;-0;0;;" value=45000.75 position=text-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="0;-0;0;;" value=45000.75 position=text-format status=accepted shown="45001"
+STATUS-VIOLATION code="0;-0;0;;" value="each" position=cell-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="0;-0;0;;" value="each" position=cell-format status=accepted shown="each"
+STATUS-VIOLATION code="0;-0;0;;" value="each" position=text-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="0;-0;0;;" value="each" position=text-format status=accepted shown="#VALUE!"
+format_code_one_sided: cells=500 checked=500
+format_code_one_sided: seconds=0.581
+examined=50 status-violations=30 refused-display-violations=30
+PLANT P9-five-sections rc=60
+=== restored control
+format_code_one_sided: seconds=0.142
+examined=9 status-violations=0 refused-display-violations=0
+RESULT 0
+TREE-SHEET-RESTORED
+RESTORED tests/format_code_verdict.py
+RESTORED tests/format_code_one_sided.py
+done
