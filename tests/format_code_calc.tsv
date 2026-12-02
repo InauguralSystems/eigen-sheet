@@ -2759,3 +2759,83 @@ section-edge	[HHH]0	-1234.5	"1235"
 section-edge	[HHH]0	0	"000"
 section-edge	[HHH]0	45000.75	"1818"
 section-edge	[HHH]0	"each"	"each"
+section-edge	[RED][BLUE]0	1234.5	REJECTED
+section-edge	[RED][BLUE]0	-1234.5	REJECTED
+section-edge	[RED][BLUE]0	0	REJECTED
+section-edge	[RED][BLUE]0	45000.75	REJECTED
+section-edge	[RED][BLUE]0	"each"	REJECTED
+section-edge	0;[>0]0	1234.5	REJECTED
+section-edge	0;[>0]0	-1234.5	REJECTED
+section-edge	0;[>0]0	0	REJECTED
+section-edge	0;[>0]0	45000.75	REJECTED
+section-edge	0;[>0]0	"each"	REJECTED
+section-edge	[>0][<0]0	1234.5	REJECTED
+section-edge	[>0][<0]0	-1234.5	REJECTED
+section-edge	[>0][<0]0	0	REJECTED
+section-edge	[>0][<0]0	45000.75	REJECTED
+section-edge	[>0][<0]0	"each"	REJECTED
+section-edge	0;0;[>0]0	1234.5	REJECTED
+section-edge	0;0;[>0]0	-1234.5	REJECTED
+section-edge	0;0;[>0]0	0	REJECTED
+section-edge	0;0;[>0]0	45000.75	REJECTED
+section-edge	0;0;[>0]0	"each"	REJECTED
+section-edge	[NatNum1][NatNum2]0	1234.5	REJECTED
+section-edge	[NatNum1][NatNum2]0	-1234.5	REJECTED
+section-edge	[NatNum1][NatNum2]0	0	REJECTED
+section-edge	[NatNum1][NatNum2]0	45000.75	REJECTED
+section-edge	[NatNum1][NatNum2]0	"each"	REJECTED
+section-edge	[DBNum1][DBNum2]0	1234.5	REJECTED
+section-edge	[DBNum1][DBNum2]0	-1234.5	REJECTED
+section-edge	[DBNum1][DBNum2]0	0	REJECTED
+section-edge	[DBNum1][DBNum2]0	45000.75	REJECTED
+section-edge	[DBNum1][DBNum2]0	"each"	REJECTED
+section-edge	[NatNum1 p]0	1234.5	REJECTED
+section-edge	[NatNum1 p]0	-1234.5	REJECTED
+section-edge	[NatNum1 p]0	0	REJECTED
+section-edge	[NatNum1 p]0	45000.75	REJECTED
+section-edge	[NatNum1 p]0	"each"	REJECTED
+section-edge	[NatNum12 CURRENCY]0	1234.5	"one thousand two hundred thirty-five U.S. dollars"
+section-edge	[NatNum12 CURRENCY]0	-1234.5	"negative one thousand two hundred thirty-five U.S. dollars"
+section-edge	[NatNum12 CURRENCY]0	0	"zero U.S. dollars"
+section-edge	[NatNum12 CURRENCY]0	45000.75	"forty-five thousand and one U.S. dollars"
+section-edge	[NatNum12 CURRENCY]0	"each"	"each"
+section-edge	[NatNum12 ordinal]0	1234.5	"one thousand two hundred thirty-fifth"
+section-edge	[NatNum12 ordinal]0	-1234.5	"negative one thousand two hundred thirty-fifth"
+section-edge	[NatNum12 ordinal]0	0	"zeroth"
+section-edge	[NatNum12 ordinal]0	45000.75	"forty-five thousand and first"
+section-edge	[NatNum12 ordinal]0	"each"	"each"
+section-edge	[$-409][$-409]0	1234.5	REJECTED
+section-edge	[$-409][$-409]0	-1234.5	REJECTED
+section-edge	[$-409][$-409]0	0	REJECTED
+section-edge	[$-409][$-409]0	45000.75	REJECTED
+section-edge	[$-409][$-409]0	"each"	REJECTED
+section-edge	[$-	1234.5	REJECTED
+section-edge	[$-	-1234.5	REJECTED
+section-edge	[$-	0	REJECTED
+section-edge	[$-	45000.75	REJECTED
+section-edge	[$-	"each"	REJECTED
+section-edge	[$-3ff]0	1234.5	REJECTED
+section-edge	[$-3ff]0	-1234.5	REJECTED
+section-edge	[$-3ff]0	0	REJECTED
+section-edge	[$-3ff]0	45000.75	REJECTED
+section-edge	[$-3ff]0	"each"	REJECTED
+section-edge	[$-000000409]0	1234.5	REJECTED
+section-edge	[$-000000409]0	-1234.5	REJECTED
+section-edge	[$-000000409]0	0	REJECTED
+section-edge	[$-000000409]0	45000.75	REJECTED
+section-edge	[$-000000409]0	"each"	REJECTED
+section-edge	[$-00000409]0	1234.5	"1235"
+section-edge	[$-00000409]0	-1234.5	"-1235"
+section-edge	[$-00000409]0	0	"0"
+section-edge	[$-00000409]0	45000.75	"45001"
+section-edge	[$-00000409]0	"each"	"each"
+section-edge	[>0	1234.5	REJECTED
+section-edge	[>0	-1234.5	REJECTED
+section-edge	[>0	0	REJECTED
+section-edge	[>0	45000.75	REJECTED
+section-edge	[>0	"each"	REJECTED
+section-edge	0;-0;0;[RED]0	1234.5	"1235"
+section-edge	0;-0;0;[RED]0	-1234.5	"-1235"
+section-edge	0;-0;0;[RED]0	0	"0"
+section-edge	0;-0;0;[RED]0	45000.75	"45001"
+section-edge	0;-0;0;[RED]0	"each"	"0"

@@ -23,7 +23,7 @@ tests/format_code_calc.tsv must hold exactly the row's codes x values.
 
 Prints one `examined=N derived=N` line per set and exits 1 on any failure.
 """
-import ast, hashlib, os, re, sys
+import ast, hashlib, html, os, re, sys
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -238,6 +238,100 @@ def section_port_sites():
     return sites
 
 
+def source_decisions(text, caller=False):
+    """Conditions themselves, not their labels; caller includes both guards.
+
+    The census covers the ENTIRE C++ caller, including decisions depending
+    on ScanFormat/conversion/locale services. Those have explicit dependency
+    rows, never disappear from the denominator.
+    """
+    code = strip_comments(text)
+    if caller:
+        start = re.search(r"for\s*\(\s*nIndex\s*=\s*0\s*;", code).start()
+    else:
+        start = code.index("short SvNumberformat::ImpNextSymbol(")
+    bs = code.index("{", start)
+    end = closing(code, bs, "{", "}")
+    body = code[start:end]
+    decisions = {}
+    for match in re.finditer(r"\b(if|while|for)\s*\(", body):
+        if not caller and match[1] != "if":
+            continue
+        stop = closing(body, match.end() - 1, "(", ")")
+        condition = body[match.end():stop]
+        if match[1] == "for":
+            condition = condition.split(";")[1]
+        line = code.count("\n", 0, start + match.start()) + 1
+        decisions[line] = condition.strip()
+    return decisions
+
+
+def caller_source_sites(text):
+    decisions = source_decisions(text, caller=True)
+    sites = {"caller@%d:%s" % (line, arm) for line in decisions for arm in ("then", "else")}
+    code = strip_comments(text)
+    start = re.search(r"for\s*\(\s*nIndex\s*=\s*0\s*;", code).start()
+    bs = code.index("{", start)
+    end = closing(code, bs, "{", "}")
+    for m in re.finditer(r"(?:case\s+BRACKET_SYMBOLTYPE_\w+\s*:\s*)+", code[start:end]):
+        sites.add("caller-case@%d" % (code.count("\n", 0, start + m.start()) + 1))
+    return sites
+
+
+def port_decisions(caller=False):
+    tree = ast.parse(open(fcs.__file__, encoding="utf-8").read())
+    method = "caller_branch" if caller else "branch"
+    result = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == method:
+            line = ast.literal_eval(node.args[0])
+            if line in result:
+                fail("port repeats decision %s@%d" % (method, line))
+            result[line] = node.args[1]
+    return result
+
+
+def cpp_tokens(expression):
+    # Whitespace INSIDE literals is significant; strip only token separators.
+    return re.findall(r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\w+|[^\s]''', expression)
+
+
+def check_condition_contracts(text, zformat, caller=False):
+    name = "caller-scan" if caller else "section-scan"
+    source = source_decisions(zformat, caller)
+    port = port_decisions(caller)
+    prefix = "caller@" if caller else "if@"
+    checked = set()
+    for cells in fcc.table(text, name):
+        site = fcc.spans(cells[0])[0]
+        if not site.startswith(prefix):
+            continue
+        line = int(site.split("@")[1].split(":")[0])
+        if line not in source:
+            fail("%s condition has no source: %s" % (name, site))
+            continue
+        recorded = html.unescape(fcc.spans(cells[3])[0])
+        if cpp_tokens(recorded) != cpp_tokens(source[line]):
+            fail("%s C++ condition differs at %s" % (name, site))
+        expected = fcc.spans(cells[4])
+        if expected:
+            actual = port.get(line)
+            wanted = ast.parse(html.unescape(expected[0]), mode="eval").body
+            if actual is None or ast.dump(actual) != ast.dump(wanted):
+                fail("%s port condition differs at %s: %s expected %s" %
+                     (name, site, ast.unparse(actual) if actual else "MISSING", expected[0]))
+        elif not caller or not cells[5].startswith("DEPENDENCY:"):
+            fail("%s unaccounted condition %s" % (name, site))
+        checked.add(line)
+    if checked != set(source):
+        fail("%s condition population missing=%s extra=%s" % (name, sorted(set(source)-checked), sorted(checked-set(source))))
+    expected_port = {int(fcc.spans(c[0])[0].split("@")[1].split(":")[0])
+                     for c in fcc.table(text, name) if fcc.spans(c[4]) and fcc.spans(c[0])[0].startswith(prefix)}
+    if set(port) != expected_port:
+        fail("%s executable condition population differs" % name)
+    report(name + " conditions matched", len(checked & set(source)), len(source))
+
+
 def report(name, examined, derived):
     ok = examined == derived > 0
     print("%s: examined=%d derived=%d%s" % (name, examined, derived, "" if ok else "  <-- MISMATCH"))
@@ -365,6 +459,43 @@ def main():
     for site in sorted(sites - visited):
         fail("ImpNextSymbol no BAR code reaches %s" % site)
     report("ImpNextSymbol reached by BAR codes", len(sites & visited), len(sites))
+    check_condition_contracts(text, zformat)
+
+    # The calling loop has its OWN source-derived population, including
+    # explicit dependencies. Count every source arm once, then require every
+    # independently executable lexical arm to have a BAR witness.
+    caller_sites = caller_source_sites(zformat)
+    caller_table = {fcc.spans(c[0])[0]: c for c in fcc.table(text, "caller-scan")}
+    if set(caller_table) != caller_sites:
+        fail("caller table population missing=%s extra=%s" %
+             (sorted(caller_sites-set(caller_table)), sorted(set(caller_table)-caller_sites)))
+    report("caller loop table", len(caller_sites & set(caller_table)), len(caller_sites))
+    tree = ast.parse(open(fcs.__file__, encoding="utf-8").read())
+    port_sites = {"caller@%d:%s" % (line, arm) for line in port_decisions(True)
+                  for arm in ("then", "else")}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "caller_case":
+            port_sites.add("caller-case@%d" % ast.literal_eval(node.args[0]))
+    required_port = {site for site, cells in caller_table.items() if fcc.spans(cells[4]) or "case" in site}
+    if port_sites != required_port:
+        fail("caller port population missing=%s extra=%s" % (sorted(required_port-port_sites), sorted(port_sites-required_port)))
+    report("caller loop executable arms", len(port_sites & required_port), len(required_port))
+    reached = {site for site, cells in caller_table.items() if cells[5] == "PORT"}
+    deferred = {site for site, cells in caller_table.items() if cells[5].startswith("DEPENDENCY:")}
+    impossible = {site for site, cells in caller_table.items() if cells[5].startswith("UNREACHABLE:")}
+    if reached | deferred | impossible != caller_sites:
+        fail("caller loop has unclassified source arms")
+    for site in sorted(reached - visited):
+        fail("caller loop no BAR code reaches " + site)
+    report("caller loop reached by BAR codes", len(reached & visited), len(reached))
+    report("caller loop accounted arms", len((reached & visited) | deferred | impossible), len(caller_sites))
+    print("caller loop scope: port=%d dependencies=%d unreachable=%d" %
+          (len(reached), len(deferred), len(impossible)))
+    for site, cells in caller_table.items():
+        owners = fcc.spans(cells[2])
+        if not owners or set(owners)-set(keys):
+            fail("caller scan %s names unknown rows %s" % (site, owners))
+    check_condition_contracts(text, zformat, caller=True)
     if fcs.self_test():
         fail("section port self-test against Calc TSV")
 

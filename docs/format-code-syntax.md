@@ -122,7 +122,7 @@ NF_SYMBOLTYPE_FRAC_FDIV
 | `general` | General and Boolean | `NF_KEY_GENERAL`, `NF_KEY_BOOLEAN`, `NF_KEY_TRUE`, `NF_KEY_FALSE` | `GENERAL` is the standard number output; `BOOLEAN` shows nonzero as TRUE and zero as FALSE. `TRUE` and `FALSE` are words of the output, after `NF_KEY_LASTKEYWORD`, and are run as codes to record what Calc does with them. | `GENERAL`; `BOOLEAN`; `GENERAL" each e"`; `General`; `0;GENERAL`; `TRUE`; `FALSE` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `general` |
 | `numeral` | Numeral modifiers | `BRACKET_SYMBOLTYPE_NATNUM12` | Spelled-out numbers. The bracket parser in `zformat.cxx` takes `NatNum0`..`NatNum19` and `DBNum1`..`DBNum9`; in en-US only `NatNum12` changes an answer (the others are the `locale-only` row's, each checked against its control); one past each range (`NatNum20`, `DBNum10`) is run. | `[NatNum12 cardinal]0" each"`; `[NatNum12 cardinal]0`; `[NatNum12]0`; `[NatNum20]0`; `[DBNum10]0` | `num` | **REFUSE** | `tests/format_code_calc.tsv`, key `numeral` |
 | `locale-only` | Modifiers with no effect in en-US | bracket `[~buddhist]`, `[~hijri]`; `BRACKET_SYMBOLTYPE_LOCALE`, `BRACKET_SYMBOLTYPE_NATNUM0`, `BRACKET_SYMBOLTYPE_NATNUM1`, `BRACKET_SYMBOLTYPE_NATNUM2`, `BRACKET_SYMBOLTYPE_NATNUM3`, `BRACKET_SYMBOLTYPE_NATNUM4`, `BRACKET_SYMBOLTYPE_NATNUM5`, `BRACKET_SYMBOLTYPE_NATNUM6`, `BRACKET_SYMBOLTYPE_NATNUM7`, `BRACKET_SYMBOLTYPE_NATNUM8`, `BRACKET_SYMBOLTYPE_NATNUM9`, `BRACKET_SYMBOLTYPE_NATNUM10`, `BRACKET_SYMBOLTYPE_NATNUM11`, `BRACKET_SYMBOLTYPE_NATNUM13`, `BRACKET_SYMBOLTYPE_NATNUM14`, `BRACKET_SYMBOLTYPE_NATNUM15`, `BRACKET_SYMBOLTYPE_NATNUM16`, `BRACKET_SYMBOLTYPE_NATNUM17`, `BRACKET_SYMBOLTYPE_NATNUM18`, `BRACKET_SYMBOLTYPE_NATNUM19`, `BRACKET_SYMBOLTYPE_DBNUM1`, `BRACKET_SYMBOLTYPE_DBNUM2`, `BRACKET_SYMBOLTYPE_DBNUM3`, `BRACKET_SYMBOLTYPE_DBNUM4`, `BRACKET_SYMBOLTYPE_DBNUM5`, `BRACKET_SYMBOLTYPE_DBNUM6`, `BRACKET_SYMBOLTYPE_DBNUM7`, `BRACKET_SYMBOLTYPE_DBNUM8`, `BRACKET_SYMBOLTYPE_DBNUM9` | A calendar, language or numeral modifier whose en-US answer equals the same code without it. The codes are pairs, `code` vs `control`; the check requires every answer of the code to equal the control's. | `[~buddhist]YYYY-MM-DD` vs `YYYY-MM-DD`; `[~buddhist]YYYY` vs `YYYY`; `[~hijri]D MMMM YYYY` vs `D MMMM YYYY`; `[~hijri]YYYY` vs `YYYY`; `[$-409]0" each"` vs `0" each"`; `[$-41E]0` vs `0`; `[$-41e]0` vs `0`; `[$-41E]0.00E+0` vs `0.00E+0`; `[$-41e]0.00E+0` vs `0.00E+0`; `[NatNum0]0` vs `0`; `[NatNum1]0` vs `0`; `[NatNum2]0` vs `0`; `[NatNum3]0` vs `0`; `[NatNum4]0` vs `0`; `[NatNum5]0` vs `0`; `[NatNum6]0` vs `0`; `[NatNum7]0` vs `0`; `[NatNum8]0` vs `0`; `[NatNum9]0` vs `0`; `[NatNum10]0` vs `0`; `[NatNum11]0` vs `0`; `[NatNum13]0` vs `0`; `[NatNum14]0` vs `0`; `[NatNum15]0` vs `0`; `[NatNum16]0` vs `0`; `[NatNum17]0` vs `0`; `[NatNum18]0` vs `0`; `[NatNum19]0` vs `0`; `[DBNum1]0` vs `0`; `[DBNum2]0` vs `0`; `[DBNum3]0` vs `0`; `[DBNum4]0` vs `0`; `[DBNum5]0` vs `0`; `[DBNum6]0` vs `0`; `[DBNum7]0` vs `0`; `[DBNum8]0` vs `0`; `[DBNum9]0` vs `0`; `[DBNum1]0.0E+0` vs `0.0E+0` | `num` | **OUT OF SCOPE** | What these modifiers do is a property of a locale or calendar other than en-US, which this bar fixes; in en-US each code's answer in `tests/format_code_calc.tsv` (key `locale-only`) equals its control's, so there is no en-US behaviour to hold a builder to. Pinning them needs a second locale, which is not decided here. |
-| `section-edge` | Section scanner endpoints and fallbacks | `ImpNextSymbol` unfinished states and error arms | EOF in any lexical state, an unmatched closing bracket, doubled comparison, and mixed/repeated bracketed time letters. Calc may accept a lexical fallback; every displayed answer is recorded. | crossed (14 codes), e.g. `]0`; `[==0]0`; `[HM]0`; `[RED` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `section-edge` |
+| `section-edge` | Section scanner endpoints and fallbacks | `ImpNextSymbol` unfinished states and error arms | EOF in any lexical state, an unmatched closing bracket, doubled comparison, mixed/repeated bracketed time letters, duplicate prefixes, conditions in forbidden positions, numeral parameters and locale endpoints. Calc may accept a lexical fallback; every displayed answer is recorded. | crossed (30 codes), e.g. `]0`; `[==0]0`; `[HM]0`; `[RED` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `section-edge` |
 <!-- classes-end -->
 
 ## Character table
@@ -191,83 +191,230 @@ offsets of deletions, consumed prefix brackets, scanner calls and the string
 left for each per-section scan. It never reads the formatter.
 
 <!-- section-scan-begin -->
-| Site | State / transition in zformat.cxx | Rows |
-|---|---|---|
-| `case@1676` | dispatch SsStart | `sections`, `literal` |
-| `case@1711` | dispatch SsGetBracketed | `colour`, `condition`, `currency`, `calendar`, `elapsed`, `numeral`, `locale-only` |
-| `case@1714` | SsGetBracketed: < > = → SsGetCon; strip [ | `condition` |
-| `case@1723` | SsGetBracketed: < → LT | `condition` |
-| `case@1726` | SsGetBracketed: > → GT | `condition` |
-| `case@1729` | SsGetBracketed: = → EQ | `condition` |
-| `case@1734` | SsGetBracketed: U+0020 → delete, stay | `colour`, `condition` |
-| `case@1739` | SsGetBracketed: $ → locale/currency decision | `currency`, `locale-only` |
-| `case@1754` | SsGetBracketed: ~ → FORMAT, SsGetString | `calendar` |
-| `case@1760` | SsGetBracketed: default → numeral/time/colour decision | `numeral`, `locale-only`, `elapsed`, `colour`, `bracket-error` |
-| `case@1809` | dispatch SsGetString | `literal`, `sections` |
-| `case@1824` | dispatch SsGetQuoted | `literal` |
-| `case@1835` | dispatch SsGetTime | `elapsed`, `bracket-error` |
-| `case@1870` | dispatch SsGetCon | `condition`, `bracket-error` |
-| `case@1873` | SsGetCon: < → ERROR, SsStop | `bracket-error` |
-| `case@1877` | SsGetCon: > → NE/error decision | `condition`, `bracket-error` |
-| `case@1891` | SsGetCon: = → LE/GE/error decision | `condition`, `bracket-error` |
-| `case@1910` | SsGetCon: U+0020 → delete, stay | `condition` |
-| `case@1915` | SsGetCon: default → SsStop; re-read number | `condition` |
-| `case@1921` | dispatch SsGetPrefix | `colour`, `numeral`, `locale-only`, `bracket-error` |
-| `if@1677:else` | SsStart: test bracket next | `literal` |
-| `if@1677:then` | SsStart: quote → SsGetQuoted; append | `literal` |
-| `if@1682:else` | SsStart: test separator next | `sections` |
-| `if@1682:then` | SsStart: [ → SsGetBracketed; append | `sections` |
-| `if@1687:else` | SsStart: test unmatched ] next | `sections` |
-| `if@1687:then` | SsStart: ; → SsGetString; re-read separator | `sections` |
-| `if@1693:else` | SsStart: test blank next | `bracket-error` |
-| `if@1693:then` | SsStart: ] → SsStop, ERROR | `bracket-error` |
-| `if@1698:else` | SsStart: append ordinary character → SsGetString | `sections` |
-| `if@1698:then` | SsStart: U+0020 → delete, stay SsStart | `sections` |
-| `if@1740:else` | SsGetBracketed: currency $ → FORMAT, SsGetString | `currency`, `locale-only` |
-| `if@1740:then` | SsGetBracketed: $ followed by - → LOCALE, SsGetPrefix | `currency`, `locale-only` |
-| `if@1767:else` | SsGetBracketed: test DBNum next | `numeral`, `locale-only` |
-| `if@1767:then` | SsGetBracketed: NatNum0..19 → SsGetPrefix | `numeral`, `locale-only` |
-| `if@1777:else` | SsGetBracketed: test H/M/S next | `locale-only` |
-| `if@1777:then` | SsGetBracketed: DBNum1..9 → SsGetPrefix | `locale-only` |
-| `if@1790:else` | SsGetBracketed: other → COLOR, SsGetPrefix | `elapsed`, `colour`, `bracket-error` |
-| `if@1790:then` | SsGetBracketed: H/M/S → SsGetTime | `elapsed`, `colour`, `bracket-error` |
-| `if@1810:else` | SsGetString: test separator next | `literal` |
-| `if@1810:then` | SsGetString: quote → SsGetQuoted; append | `literal` |
-| `if@1815:else` | SsGetString: append, stay (including blanks and combined ;) | `sections`, `literal`, `blank`, `fill` |
-| `if@1815:then` | SsGetString: uncombined ; → SsStop; omit separator | `sections`, `literal`, `blank`, `fill` |
-| `if@1825:else` | SsGetQuoted: append, stay (including ; and blanks) | `literal` |
-| `if@1825:then` | SsGetQuoted: quote → SsGetString; append | `literal` |
-| `if@1836:else` | SsGetTime: test H/M/S next | `elapsed` |
-| `if@1836:then` | SsGetTime: ] → FORMAT, SsGetString; append | `elapsed` |
-| `if@1845:else` | SsGetTime: other → COLOR, SsGetPrefix; strip [ | `elapsed`, `bracket-error` |
-| `if@1845:then` | SsGetTime: H/M/S → test exact repetition | `elapsed`, `bracket-error` |
-| `if@1849:else` | SsGetTime: different case/letter or third repeat → SsGetPrefix; strip [; keep FORMAT | `elapsed`, `bracket-error` |
-| `if@1849:then` | SsGetTime: exact repeat → stay, reset letter to blank | `elapsed`, `bracket-error` |
-| `if@1878:else` | SsGetCon: > otherwise → ERROR, SsStop | `condition`, `bracket-error` |
-| `if@1878:then` | SsGetCon: > after < → NE, SsStop; append | `condition`, `bracket-error` |
-| `if@1892:else` | SsGetCon: test > next | `condition`, `bracket-error` |
-| `if@1892:then` | SsGetCon: = after < → LE; reset letter; stay | `condition`, `bracket-error` |
-| `if@1898:else` | SsGetCon: = otherwise → ERROR, SsStop | `condition`, `bracket-error` |
-| `if@1898:then` | SsGetCon: = after > → GE; reset letter; stay | `condition`, `bracket-error` |
-| `if@1922:else` | SsGetPrefix: append, stay (including blanks) | `colour`, `numeral`, `locale-only`, `bracket-error` |
-| `if@1922:then` | SsGetPrefix: ] → SsStop; omit ] from symbol | `colour`, `numeral`, `locale-only`, `bracket-error` |
-| `state:SsGetBracketed` | SsGetBracketed state | `condition`, `colour`, `currency`, `calendar`, `elapsed`, `numeral`, `locale-only` |
-| `state:SsGetCon` | SsGetCon state | `condition` |
-| `state:SsGetPrefix` | SsGetPrefix state | `colour`, `numeral`, `locale-only` |
-| `state:SsGetQuoted` | SsGetQuoted state | `literal` |
-| `state:SsGetString` | SsGetString state | `literal`, `sections` |
-| `state:SsGetTime` | SsGetTime state | `elapsed` |
-| `state:SsStart` | SsStart state | `sections` |
-| `state:SsStop` | SsStop state | `sections` |
-| `exit:SsStop` | EOF in SsStop (or stop guard for SsStop), source 1670 | `section-edge`, `sections` |
-| `exit:SsStart` | EOF in SsStart (or stop guard for SsStop), source 1670 | `section-edge`, `sections` |
-| `exit:SsGetCon` | EOF in SsGetCon (or stop guard for SsStop), source 1670 | `section-edge`, `sections` |
-| `exit:SsGetString` | EOF in SsGetString (or stop guard for SsStop), source 1670 | `section-edge`, `sections` |
-| `exit:SsGetPrefix` | EOF in SsGetPrefix (or stop guard for SsStop), source 1670 | `section-edge`, `sections` |
-| `exit:SsGetTime` | EOF in SsGetTime (or stop guard for SsStop), source 1670 | `section-edge`, `sections` |
-| `exit:SsGetBracketed` | EOF in SsGetBracketed (or stop guard for SsStop), source 1670 | `section-edge`, `sections` |
-| `exit:SsGetQuoted` | EOF in SsGetQuoted (or stop guard for SsStop), source 1670 | `section-edge`, `sections` |
+| Site | State / transition in zformat.cxx | Rows | C++ condition | Python condition | Coverage |
+|---|---|---|---|---|---|
+| `case@1676` | dispatch SsStart | `sections`, `literal` | — | — | PORT |
+| `case@1711` | dispatch SsGetBracketed | `colour`, `condition`, `currency`, `calendar`, `elapsed`, `numeral`, `locale-only` | — | — | PORT |
+| `case@1714` | SsGetBracketed: < > = → SsGetCon; strip [ | `condition` | — | — | PORT |
+| `case@1723` | SsGetBracketed: < → LT | `condition` | — | — | PORT |
+| `case@1726` | SsGetBracketed: > → GT | `condition` | — | — | PORT |
+| `case@1729` | SsGetBracketed: = → EQ | `condition` | — | — | PORT |
+| `case@1734` | SsGetBracketed: U+0020 → delete, stay | `colour`, `condition` | — | — | PORT |
+| `case@1739` | SsGetBracketed: $ → locale/currency decision | `currency`, `locale-only` | — | — | PORT |
+| `case@1754` | SsGetBracketed: ~ → FORMAT, SsGetString | `calendar` | — | — | PORT |
+| `case@1760` | SsGetBracketed: default → numeral/time/colour decision | `numeral`, `locale-only`, `elapsed`, `colour`, `bracket-error` | — | — | PORT |
+| `case@1809` | dispatch SsGetString | `literal`, `sections` | — | — | PORT |
+| `case@1824` | dispatch SsGetQuoted | `literal` | — | — | PORT |
+| `case@1835` | dispatch SsGetTime | `elapsed`, `bracket-error` | — | — | PORT |
+| `case@1870` | dispatch SsGetCon | `condition`, `bracket-error` | — | — | PORT |
+| `case@1873` | SsGetCon: < → ERROR, SsStop | `bracket-error` | — | — | PORT |
+| `case@1877` | SsGetCon: > → NE/error decision | `condition`, `bracket-error` | — | — | PORT |
+| `case@1891` | SsGetCon: = → LE/GE/error decision | `condition`, `bracket-error` | — | — | PORT |
+| `case@1910` | SsGetCon: U+0020 → delete, stay | `condition` | — | — | PORT |
+| `case@1915` | SsGetCon: default → SsStop; re-read number | `condition` | — | — | PORT |
+| `case@1921` | dispatch SsGetPrefix | `colour`, `numeral`, `locale-only`, `bracket-error` | — | — | PORT |
+| `if@1677:else` | SsStart: test bracket next | `literal` | `cToken == '\"'` | `c == '"'` | PORT |
+| `if@1677:then` | SsStart: quote → SsGetQuoted; append | `literal` | `cToken == '\"'` | `c == '"'` | PORT |
+| `if@1682:else` | SsStart: test separator next | `sections` | `cToken == '['` | `c == '['` | PORT |
+| `if@1682:then` | SsStart: [ → SsGetBracketed; append | `sections` | `cToken == '['` | `c == '['` | PORT |
+| `if@1687:else` | SsStart: test unmatched ] next | `sections` | `cToken == ';'` | `c == ';'` | PORT |
+| `if@1687:then` | SsStart: ; → SsGetString; re-read separator | `sections` | `cToken == ';'` | `c == ';'` | PORT |
+| `if@1693:else` | SsStart: test blank next | `bracket-error` | `cToken == ']'` | `c == ']'` | PORT |
+| `if@1693:then` | SsStart: ] → SsStop, ERROR | `bracket-error` | `cToken == ']'` | `c == ']'` | PORT |
+| `if@1698:else` | SsStart: append ordinary character → SsGetString | `sections` | `cToken == ' '` | `c == ' '` | PORT |
+| `if@1698:then` | SsStart: U+0020 → delete, stay SsStart | `sections` | `cToken == ' '` | `c == ' '` | PORT |
+| `if@1740:else` | SsGetBracketed: currency $ → FORMAT, SsGetString | `currency`, `locale-only` | `nPos < nLen && rString[nPos] == '-'` | `self.pos < len(self.buf) and self.buf[self.pos] == '-'` | PORT |
+| `if@1740:then` | SsGetBracketed: $ followed by - → LOCALE, SsGetPrefix | `currency`, `locale-only` | `nPos < nLen && rString[nPos] == '-'` | `self.pos < len(self.buf) and self.buf[self.pos] == '-'` | PORT |
+| `if@1767:else` | SsGetBracketed: test DBNum next | `numeral`, `locale-only` | `lcl_matchKeywordAndGetNumber( aBufStr, nPos-1, aNatNum, nNatNumNum) && 0 <= nNatNumNum && nNatNumNum <= 19` | `nat is not None and 0 <= nat <= 19` | PORT |
+| `if@1767:then` | SsGetBracketed: NatNum0..19 → SsGetPrefix | `numeral`, `locale-only` | `lcl_matchKeywordAndGetNumber( aBufStr, nPos-1, aNatNum, nNatNumNum) && 0 <= nNatNumNum && nNatNumNum <= 19` | `nat is not None and 0 <= nat <= 19` | PORT |
+| `if@1777:else` | SsGetBracketed: test H/M/S next | `locale-only` | `lcl_matchKeywordAndGetNumber( aBufStr, nPos-1, aDBNum, nDBNum) && 1 <= nDBNum && nDBNum <= 9` | `db is not None and 1 <= db <= 9` | PORT |
+| `if@1777:then` | SsGetBracketed: DBNum1..9 → SsGetPrefix | `locale-only` | `lcl_matchKeywordAndGetNumber( aBufStr, nPos-1, aDBNum, nDBNum) && 1 <= nDBNum && nDBNum <= 9` | `db is not None and 1 <= db <= 9` | PORT |
+| `if@1790:else` | SsGetBracketed: other → COLOR, SsGetPrefix | `elapsed`, `colour`, `bracket-error` | `cUpper == rKeywords[NF_KEY_H][0] &#124;&#124; cUpper == rKeywords[NF_KEY_MI][0] &#124;&#124; cUpper == rKeywords[NF_KEY_S][0]` | `c.upper()[0] in ('H', 'M', 'S')` | PORT |
+| `if@1790:then` | SsGetBracketed: H/M/S → SsGetTime | `elapsed`, `colour`, `bracket-error` | `cUpper == rKeywords[NF_KEY_H][0] &#124;&#124; cUpper == rKeywords[NF_KEY_MI][0] &#124;&#124; cUpper == rKeywords[NF_KEY_S][0]` | `c.upper()[0] in ('H', 'M', 'S')` | PORT |
+| `if@1810:else` | SsGetString: test separator next | `literal` | `cToken == '\"'` | `c == '"'` | PORT |
+| `if@1810:then` | SsGetString: quote → SsGetQuoted; append | `literal` | `cToken == '\"'` | `c == '"'` | PORT |
+| `if@1815:else` | SsGetString: append, stay (including blanks and combined ;) | `sections`, `literal`, `blank`, `fill` | `cToken == ';' && (nPos < 2 &#124;&#124; !IsCombiningSymbol( rString, nPos-2))` | `c == ';' and (self.pos < 2 or not self.combining(self.pos - 2))` | PORT |
+| `if@1815:then` | SsGetString: uncombined ; → SsStop; omit separator | `sections`, `literal`, `blank`, `fill` | `cToken == ';' && (nPos < 2 &#124;&#124; !IsCombiningSymbol( rString, nPos-2))` | `c == ';' and (self.pos < 2 or not self.combining(self.pos - 2))` | PORT |
+| `if@1825:else` | SsGetQuoted: append, stay (including ; and blanks) | `literal` | `cToken == '\"'` | `c == '"'` | PORT |
+| `if@1825:then` | SsGetQuoted: quote → SsGetString; append | `literal` | `cToken == '\"'` | `c == '"'` | PORT |
+| `if@1836:else` | SsGetTime: test H/M/S next | `elapsed` | `cToken == ']'` | `c == ']'` | PORT |
+| `if@1836:then` | SsGetTime: ] → FORMAT, SsGetString; append | `elapsed` | `cToken == ']'` | `c == ']'` | PORT |
+| `if@1845:else` | SsGetTime: other → COLOR, SsGetPrefix; strip [ | `elapsed`, `bracket-error` | `cUpper == rKeywords[NF_KEY_H][0] &#124;&#124; cUpper == rKeywords[NF_KEY_MI][0] &#124;&#124; cUpper == rKeywords[NF_KEY_S][0]` | `c.upper()[0] in ('H', 'M', 'S')` | PORT |
+| `if@1845:then` | SsGetTime: H/M/S → test exact repetition | `elapsed`, `bracket-error` | `cUpper == rKeywords[NF_KEY_H][0] &#124;&#124; cUpper == rKeywords[NF_KEY_MI][0] &#124;&#124; cUpper == rKeywords[NF_KEY_S][0]` | `c.upper()[0] in ('H', 'M', 'S')` | PORT |
+| `if@1849:else` | SsGetTime: different case/letter or third repeat → SsGetPrefix; strip [; keep FORMAT | `elapsed`, `bracket-error` | `cLetter == cToken` | `letter == c` | PORT |
+| `if@1849:then` | SsGetTime: exact repeat → stay, reset letter to blank | `elapsed`, `bracket-error` | `cLetter == cToken` | `letter == c` | PORT |
+| `if@1878:else` | SsGetCon: > otherwise → ERROR, SsStop | `condition`, `bracket-error` | `cLetter == '<'` | `letter == '<'` | PORT |
+| `if@1878:then` | SsGetCon: > after < → NE, SsStop; append | `condition`, `bracket-error` | `cLetter == '<'` | `letter == '<'` | PORT |
+| `if@1892:else` | SsGetCon: test > next | `condition`, `bracket-error` | `cLetter == '<'` | `letter == '<'` | PORT |
+| `if@1892:then` | SsGetCon: = after < → LE; reset letter; stay | `condition`, `bracket-error` | `cLetter == '<'` | `letter == '<'` | PORT |
+| `if@1898:else` | SsGetCon: = otherwise → ERROR, SsStop | `condition`, `bracket-error` | `cLetter == '>'` | `letter == '>'` | PORT |
+| `if@1898:then` | SsGetCon: = after > → GE; reset letter; stay | `condition`, `bracket-error` | `cLetter == '>'` | `letter == '>'` | PORT |
+| `if@1922:else` | SsGetPrefix: append, stay (including blanks) | `colour`, `numeral`, `locale-only`, `bracket-error` | `cToken == ']'` | `c == ']'` | PORT |
+| `if@1922:then` | SsGetPrefix: ] → SsStop; omit ] from symbol | `colour`, `numeral`, `locale-only`, `bracket-error` | `cToken == ']'` | `c == ']'` | PORT |
+| `state:SsGetBracketed` | SsGetBracketed state | `condition`, `colour`, `currency`, `calendar`, `elapsed`, `numeral`, `locale-only` | — | — | PORT |
+| `state:SsGetCon` | SsGetCon state | `condition` | — | — | PORT |
+| `state:SsGetPrefix` | SsGetPrefix state | `colour`, `numeral`, `locale-only` | — | — | PORT |
+| `state:SsGetQuoted` | SsGetQuoted state | `literal` | — | — | PORT |
+| `state:SsGetString` | SsGetString state | `literal`, `sections` | — | — | PORT |
+| `state:SsGetTime` | SsGetTime state | `elapsed` | — | — | PORT |
+| `state:SsStart` | SsStart state | `sections` | — | — | PORT |
+| `state:SsStop` | SsStop state | `sections` | — | — | PORT |
+| `exit:SsStop` | EOF in SsStop (or stop guard for SsStop), source 1670 | `section-edge`, `sections` | — | — | PORT |
+| `exit:SsStart` | EOF in SsStart (or stop guard for SsStop), source 1670 | `section-edge`, `sections` | — | — | PORT |
+| `exit:SsGetCon` | EOF in SsGetCon (or stop guard for SsStop), source 1670 | `section-edge`, `sections` | — | — | PORT |
+| `exit:SsGetString` | EOF in SsGetString (or stop guard for SsStop), source 1670 | `section-edge`, `sections` | — | — | PORT |
+| `exit:SsGetPrefix` | EOF in SsGetPrefix (or stop guard for SsStop), source 1670 | `section-edge`, `sections` | — | — | PORT |
+| `exit:SsGetTime` | EOF in SsGetTime (or stop guard for SsStop), source 1670 | `section-edge`, `sections` | — | — | PORT |
+| `exit:SsGetBracketed` | EOF in SsGetBracketed (or stop guard for SsStop), source 1670 | `section-edge`, `sections` | — | — | PORT |
+| `exit:SsGetQuoted` | EOF in SsGetQuoted (or stop guard for SsStop), source 1670 | `section-edge`, `sections` | — | — | PORT |
 <!-- section-scan-end -->
+
+<!-- caller-scan-begin -->
+| Site | Transition | Rows | C++ condition | Python condition | Coverage |
+|---|---|---|---|---|---|
+| `caller@809:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex < 4 && !bCancel` | `index < 4 and (not cancel)` | PORT |
+| `caller@809:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex < 4 && !bCancel` | `index < 4 and (not cancel)` | PORT |
+| `caller@812:else` | false arm / stop or continue | `sections`, `section-edge` | `rScan.GetConvertMode()` | — | DEPENDENCY: conversion mode and decimal-separator services |
+| `caller@812:then` | true arm / enter or repeat | `sections`, `section-edge` | `rScan.GetConvertMode()` | — | DEPENDENCY: conversion mode and decimal-separator services |
+| `caller@823:else` | false arm / stop or continue | `condition`, `section-edge` | `eSymbolType > 0` | `kind in conditions` | PORT |
+| `caller@823:then` | true arm / enter or repeat | `condition`, `section-edge` | `eSymbolType > 0` | `kind in conditions` | PORT |
+| `caller@825:else` | false arm / stop or continue | `condition`, `section-edge` | `nIndex == 0 && !bCondition` | `index == 0 and (not condition)` | PORT |
+| `caller@825:then` | true arm / enter or repeat | `condition`, `section-edge` | `nIndex == 0 && !bCondition` | `index == 0 and (not condition)` | PORT |
+| `caller@830:else` | false arm / stop or continue | `condition`, `section-edge` | `nIndex == 1 && bCondition` | `index == 1 and condition` | PORT |
+| `caller@830:then` | true arm / enter or repeat | `condition`, `section-edge` | `nIndex == 1 && bCondition` | `index == 1 and condition` | PORT |
+| `caller@839:else` | false arm / stop or continue | `condition`, `section-edge` | `!bCancel` | `not cancel` | PORT |
+| `caller@839:then` | true arm / enter or repeat | `condition`, `section-edge` | `!bCancel` | `not cancel` | PORT |
+| `caller@843:else` | false arm / stop or continue | `condition`, `section-edge` | `nCntChars > 0` | `bool(number)` | PORT |
+| `caller@843:then` | true arm / enter or repeat | `condition`, `section-edge` | `nCntChars > 0` | `bool(number)` | PORT |
+| `caller@847:else` | false arm / stop or continue | `condition`, `section-edge` | `!pISc->IsNumberFormat(sStr, F_Type, fNumber, nullptr, SvNumInputOptions::NONE) &#124;&#124; ( F_Type != SvNumFormatType::NUMBER && F_Type != SvNumFormatType::SCIENTIFIC)` | — | DEPENDENCY: IsNumberFormat numeric input service; simple en-US probe only |
+| `caller@847:then` | true arm / enter or repeat | `condition`, `section-edge` | `!pISc->IsNumberFormat(sStr, F_Type, fNumber, nullptr, SvNumInputOptions::NONE) &#124;&#124; ( F_Type != SvNumFormatType::NUMBER && F_Type != SvNumFormatType::SCIENTIFIC)` | — | DEPENDENCY: IsNumberFormat numeric input service; simple en-US probe only |
+| `caller@857:else` | false arm / stop or continue | `condition`, `section-edge` | `rScan.GetConvertMode() && ((nDecPos = sStr.indexOf( aConvertFromDecSep)) >= 0)` | — | DEPENDENCY: conversion mode and decimal-separator services |
+| `caller@857:then` | true arm / enter or repeat | `condition`, `section-edge` | `rScan.GetConvertMode() && ((nDecPos = sStr.indexOf( aConvertFromDecSep)) >= 0)` | — | DEPENDENCY: conversion mode and decimal-separator services |
+| `caller@859:else` | false arm / stop or continue | `condition`, `section-edge` | `aConvertToDecSep.isEmpty()` | — | DEPENDENCY: conversion mode and decimal-separator services |
+| `caller@859:then` | true arm / enter or repeat | `condition`, `section-edge` | `aConvertToDecSep.isEmpty()` | — | DEPENDENCY: conversion mode and decimal-separator services |
+| `caller@861:else` | false arm / stop or continue | `condition`, `section-edge` | `aConvertToDecSep != aConvertFromDecSep` | — | DEPENDENCY: conversion mode and decimal-separator services |
+| `caller@861:then` | true arm / enter or repeat | `condition`, `section-edge` | `aConvertToDecSep != aConvertFromDecSep` | — | DEPENDENCY: conversion mode and decimal-separator services |
+| `caller@877:else` | false arm / stop or continue | `condition`, `section-edge` | `nIndex == 0` | `index == 0` | PORT |
+| `caller@877:then` | true arm / enter or repeat | `condition`, `section-edge` | `nIndex == 0` | `index == 0` | PORT |
+| `caller@885:else` | false arm / stop or continue | `condition`, `section-edge` | `nPos < sBuff.getLength() && sBuff[nPos] == ']'` | `self.pos < len(self.buf) and self.buf[self.pos] == ']'` | PORT |
+| `caller@885:then` | true arm / enter or repeat | `condition`, `section-edge` | `nPos < sBuff.getLength() && sBuff[nPos] == ']'` | `self.pos < len(self.buf) and self.buf[self.pos] == ']'` | PORT |
+| `caller@897:else` | false arm / stop or continue | `sections`, `section-edge` | `lcl_SvNumberformat_IsBracketedPrefix( eSymbolType )` | `prefix(kind)` | PORT |
+| `caller@897:then` | true arm / enter or repeat | `sections`, `section-edge` | `lcl_SvNumberformat_IsBracketedPrefix( eSymbolType )` | `prefix(kind)` | PORT |
+| `caller-case@902` | prefix dispatch | `colour`, `section-edge` | — | — | PORT |
+| `caller@903:else` | false arm / stop or continue | `colour`, `section-edge` | `NumFor[nIndex].GetColor() != nullptr` | `color` | PORT |
+| `caller@903:then` | true arm / enter or repeat | `colour`, `section-edge` | `NumFor[nIndex].GetColor() != nullptr` | `color` | PORT |
+| `caller@912:else` | false arm / stop or continue | `colour`, `section-edge` | `pColor == nullptr` | `not valid` | PORT |
+| `caller@912:then` | true arm / enter or repeat | `colour`, `section-edge` | `pColor == nullptr` | `not valid` | PORT |
+| `caller-case@919` | prefix dispatch | `numeral`, `locale-only`, `section-edge` | — | — | PORT |
+| `caller@939:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `NumFor[nIndex].GetNatNum().IsSet()` | `numeral` | PORT |
+| `caller@939:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `NumFor[nIndex].GetNatNum().IsSet()` | `numeral` | PORT |
+| `caller@948:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `nSpacePos >= 0` | `' ' in symbol` | PORT |
+| `caller@948:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `nSpacePos >= 0` | `' ' in symbol` | PORT |
+| `caller@954:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `!sParams.isEmpty() && !NatNumTakesParameters(nNum)` | `bool(params) and num != 12` | PORT |
+| `caller@954:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `!sParams.isEmpty() && !NatNumTakesParameters(nNum)` | `bool(params) and num != 12` | PORT |
+| `caller@963:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `nNum == 12` | `num == 12` | PORT |
+| `caller@963:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `nNum == 12` | `num == 12` | PORT |
+| `caller@965:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `sParams.isEmpty()` | `not params` | PORT |
+| `caller@965:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `sParams.isEmpty()` | `not params` | PORT |
+| `caller@967:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `sParams.indexOf("CURRENCY") >= 0` | `'CURRENCY' in params` | PORT |
+| `caller@967:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `sParams.indexOf("CURRENCY") >= 0` | `'CURRENCY' in params` | PORT |
+| `caller-case@975` | prefix dispatch | `numeral`, `locale-only`, `section-edge` | — | — | PORT |
+| `caller@984:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `NumFor[nIndex].GetNatNum().IsSet()` | `numeral` | PORT |
+| `caller@984:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `NumFor[nIndex].GetNatNum().IsSet()` | `numeral` | PORT |
+| `caller-case@997` | prefix dispatch | `numeral`, `locale-only`, `section-edge` | — | — | PORT |
+| `caller@998:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `NumFor[nIndex].GetNatNum().GetLang() != LANGUAGE_DONTKNOW &#124;&#124; sBuff[nPos-1] != ']'` | `locale or not (self.pos and self.buf[self.pos - 1] == ']')` | PORT |
+| `caller@998:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `NumFor[nIndex].GetNatNum().GetLang() != LANGUAGE_DONTKNOW &#124;&#124; sBuff[nPos-1] != ']'` | `locale or not (self.pos and self.buf[self.pos - 1] == ']')` | PORT |
+| `caller@1011:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `aTmpLocale.meLanguage == LANGUAGE_DONTKNOW` | `raw is None or raw & 65535 == 1023` | PORT |
+| `caller@1011:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `aTmpLocale.meLanguage == LANGUAGE_DONTKNOW` | `raw is None or raw & 65535 == 1023` | PORT |
+| `caller@1026:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `nIndex == 0 && (aTmpLocale.meLanguage == LANGUAGE_SYSTEM &#124;&#124; SvNumberFormatter::IsLocaleInstalled( aTmpLocale.meLanguage))` | — | DEPENDENCY: installed-locale selection and locale canonicalization service |
+| `caller@1026:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `nIndex == 0 && (aTmpLocale.meLanguage == LANGUAGE_SYSTEM &#124;&#124; SvNumberFormatter::IsLocaleInstalled( aTmpLocale.meLanguage))` | — | DEPENDENCY: installed-locale selection and locale canonicalization service |
+| `caller@1064:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `aTmpLocale.isPlainLocale()` | — | DEPENDENCY: installed-locale selection and locale canonicalization service |
+| `caller@1064:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `aTmpLocale.isPlainLocale()` | — | DEPENDENCY: installed-locale selection and locale canonicalization service |
+| `caller@1071:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `nIndex == 0` | — | DEPENDENCY: installed-locale selection and locale canonicalization service |
+| `caller@1071:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `nIndex == 0` | — | DEPENDENCY: installed-locale selection and locale canonicalization service |
+| `caller@1080:else` | false arm / stop or continue | `numeral`, `locale-only`, `section-edge` | `sSymbol.getLength() > 6` | `len(symbol) > 6` | PORT |
+| `caller@1080:then` | true arm / enter or repeat | `numeral`, `locale-only`, `section-edge` | `sSymbol.getLength() > 6` | `len(symbol) > 6` | PORT |
+| `caller@1093:else` | false arm / stop or continue | `sections`, `section-edge` | `!bCancel` | `not cancel` | PORT |
+| `caller@1093:then` | true arm / enter or repeat | `sections`, `section-edge` | `!bCancel` | `not cancel` | PORT |
+| `caller@1095:else` | false arm / stop or continue | `sections`, `section-edge` | `sStr == sSymbol` | `canonical == symbol` | PORT |
+| `caller@1095:then` | true arm / enter or repeat | `sections`, `section-edge` | `sStr == sSymbol` | `canonical == symbol` | PORT |
+| `caller@1102:else` | false arm / stop or continue | `sections`, `section-edge` | `!sStr.isEmpty()` | `bool(canonical)` | PORT |
+| `caller@1102:then` | true arm / enter or repeat | `sections`, `section-edge` | `!sStr.isEmpty()` | `bool(canonical)` | PORT |
+| `caller@1116:else` | false arm / stop or continue | `sections`, `section-edge` | `!bCancel && lcl_SvNumberformat_IsBracketedPrefix( eSymbolType )` | `not cancel and prefix(kind)` | PORT |
+| `caller@1116:then` | true arm / enter or repeat | `sections`, `section-edge` | `!bCancel && lcl_SvNumberformat_IsBracketedPrefix( eSymbolType )` | `not cancel and prefix(kind)` | PORT |
+| `caller@1119:else` | false arm / stop or continue | `sections`, `section-edge` | `!bCancel` | `not cancel` | PORT |
+| `caller@1119:then` | true arm / enter or repeat | `sections`, `section-edge` | `!bCancel` | `not cancel` | PORT |
+| `caller@1121:else` | false arm / stop or continue | `sections`, `section-edge` | `eSymbolType == BRACKET_SYMBOLTYPE_FORMAT` | `kind == 'FORMAT'` | PORT |
+| `caller@1121:then` | true arm / enter or repeat | `sections`, `section-edge` | `eSymbolType == BRACKET_SYMBOLTYPE_FORMAT` | `kind == 'FORMAT'` | PORT |
+| `caller@1123:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex == 1 && eOp1 == NUMBERFORMAT_OP_NO` | `index == 1 and op1 is None` | PORT |
+| `caller@1123:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex == 1 && eOp1 == NUMBERFORMAT_OP_NO` | `index == 1 and op1 is None` | PORT |
+| `caller@1127:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex == 2 && eOp2 == NUMBERFORMAT_OP_NO` | `index == 2 and op2 is None` | PORT |
+| `caller@1127:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex == 2 && eOp2 == NUMBERFORMAT_OP_NO` | `index == 2 and op2 is None` | PORT |
+| `caller@1131:else` | false arm / stop or continue | `sections`, `section-edge` | `sStr.isEmpty()` | `not symbol` | PORT |
+| `caller@1131:then` | true arm / enter or repeat | `sections`, `section-edge` | `sStr.isEmpty()` | `not symbol` | PORT |
+| `caller@1138:else` | false arm / stop or continue | `sections`, `section-edge` | `!sInsertCalendar.isEmpty()` | — | DEPENDENCY: LCID calendar insertion service |
+| `caller@1138:then` | true arm / enter or repeat | `sections`, `section-edge` | `!sInsertCalendar.isEmpty()` | — | DEPENDENCY: LCID calendar insertion service |
+| `caller@1144:else` | false arm / stop or continue | `sections`, `section-edge` | `nCnt == 0 && nStrPos == 0` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1144:then` | true arm / enter or repeat | `sections`, `section-edge` | `nCnt == 0 && nStrPos == 0` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1148:else` | false arm / stop or continue | `sections`, `section-edge` | `nStrPos == 0` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1148:then` | true arm / enter or repeat | `sections`, `section-edge` | `nStrPos == 0` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1151:else` | false arm / stop or continue | `sections`, `section-edge` | `pSc->GetNatNumModifier() && !NumFor[nIndex].GetNatNum().IsSet()` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1151:then` | true arm / enter or repeat | `sections`, `section-edge` | `pSc->GetNatNumModifier() && !NumFor[nIndex].GetNatNum().IsSet()` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1169:else` | false arm / stop or continue | `sections`, `section-edge` | `NumFor[nIndex].GetNatNum().GetNatNum() == 1 && ((eLanguage = MsLangId::getRealLanguage( eLan)) == LANGUAGE_THAI) && NumFor[nIndex].GetNatNum().GetLang() == LANGUAGE_DONTKNOW` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1169:then` | true arm / enter or repeat | `sections`, `section-edge` | `NumFor[nIndex].GetNatNum().GetNatNum() == 1 && ((eLanguage = MsLangId::getRealLanguage( eLan)) == LANGUAGE_THAI) && NumFor[nIndex].GetNatNum().GetLang() == LANGUAGE_DONTKNOW` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1179:else` | false arm / stop or continue | `sections`, `section-edge` | `nPos < sBuff.getLength()` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1179:then` | true arm / enter or repeat | `sections`, `section-edge` | `nPos < sBuff.getLength()` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1184:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex > 0` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1184:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex > 0` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1190:else` | false arm / stop or continue | `sections`, `section-edge` | `pSc->GetScannedType() == SvNumFormatType::TEXT` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1190:then` | true arm / enter or repeat | `sections`, `section-edge` | `pSc->GetScannedType() == SvNumFormatType::TEXT` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1193:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex == 1` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1193:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex == 1` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1195:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex == 2` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1195:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex == 2` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1203:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex == 0` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1203:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex == 0` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1205:else` | false arm / stop or continue | `sections`, `section-edge` | `NumFor[nIndex].GetNatNum().GetNatNum() == 12 && lcl_isNatNum12Currency(NumFor[nIndex].GetNatNum().GetParams())` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1205:then` | true arm / enter or repeat | `sections`, `section-edge` | `NumFor[nIndex].GetNatNum().GetNatNum() == 12 && lcl_isNatNum12Currency(NumFor[nIndex].GetNatNum().GetParams())` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1211:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex == 3` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1211:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex == 3` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1215:else` | false arm / stop or continue | `sections`, `section-edge` | `NumFor[nIndex].Info().eScannedType != eType` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1215:then` | true arm / enter or repeat | `sections`, `section-edge` | `NumFor[nIndex].Info().eScannedType != eType` | — | DEPENDENCY: ScanFormat result, canonical buffer, scanned type, text relocation or derived numeral metadata |
+| `caller@1227:else` | false arm / stop or continue | `sections`, `section-edge` | `eSymbolType == BRACKET_SYMBOLTYPE_ERROR` | `kind == 'ERROR'` | UNREACHABLE: prefix do/while exits without cancel only for FORMAT or ERROR |
+| `caller@1227:then` | true arm / enter or repeat | `sections`, `section-edge` | `eSymbolType == BRACKET_SYMBOLTYPE_ERROR` | `kind == 'ERROR'` | PORT |
+| `caller@1232:else` | false arm / stop or continue | `sections`, `section-edge` | `lcl_SvNumberformat_IsBracketedPrefix( eSymbolType )` | `prefix(kind)` | UNREACHABLE: prefix do/while exits without cancel only for FORMAT or ERROR |
+| `caller@1232:then` | true arm / enter or repeat | `sections`, `section-edge` | `lcl_SvNumberformat_IsBracketedPrefix( eSymbolType )` | `prefix(kind)` | UNREACHABLE: prefix do/while exits without cancel only for FORMAT or ERROR |
+| `caller@1238:else` | false arm / stop or continue | `sections`, `section-edge` | `bCancel && !nCheckPos` | — | DEPENDENCY: error cursor or post-handoff numeral language/date metadata |
+| `caller@1238:then` | true arm / enter or repeat | `sections`, `section-edge` | `bCancel && !nCheckPos` | — | DEPENDENCY: error cursor or post-handoff numeral language/date metadata |
+| `caller@1242:else` | false arm / stop or continue | `sections`, `section-edge` | `!bCancel` | — | DEPENDENCY: error cursor or post-handoff numeral language/date metadata |
+| `caller@1242:then` | true arm / enter or repeat | `sections`, `section-edge` | `!bCancel` | — | DEPENDENCY: error cursor or post-handoff numeral language/date metadata |
+| `caller@1244:else` | false arm / stop or continue | `sections`, `section-edge` | `NumFor[nIndex].GetNatNum().IsSet() && NumFor[nIndex].GetNatNum().GetLang() == LANGUAGE_DONTKNOW` | — | DEPENDENCY: error cursor or post-handoff numeral language/date metadata |
+| `caller@1244:then` | true arm / enter or repeat | `sections`, `section-edge` | `NumFor[nIndex].GetNatNum().IsSet() && NumFor[nIndex].GetNatNum().GetLang() == LANGUAGE_DONTKNOW` | — | DEPENDENCY: error cursor or post-handoff numeral language/date metadata |
+| `caller@1250:else` | false arm / stop or continue | `sections`, `section-edge` | `sBuff.getLength() == nPos` | `self.pos == len(self.buf)` | PORT |
+| `caller@1250:then` | true arm / enter or repeat | `sections`, `section-edge` | `sBuff.getLength() == nPos` | `self.pos == len(self.buf)` | PORT |
+| `caller@1252:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex < 3 && rString[rString.getLength()-1] == ';'` | `index < 3 and self.code.endswith(';')` | PORT |
+| `caller@1252:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex < 3 && rString[rString.getLength()-1] == ';'` | `index < 3 and self.code.endswith(';')` | PORT |
+| `caller@1259:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex == 0 && eOp1 == NUMBERFORMAT_OP_NO` | `index == 0 and op1 is None` | PORT |
+| `caller@1259:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex == 0 && eOp1 == NUMBERFORMAT_OP_NO` | `index == 0 and op1 is None` | PORT |
+| `caller@1263:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex == 1 && eOp2 == NUMBERFORMAT_OP_NO` | `index == 1 and op2 is None` | PORT |
+| `caller@1263:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex == 1 && eOp2 == NUMBERFORMAT_OP_NO` | `index == 1 and op2 is None` | PORT |
+| `caller@1268:else` | false arm / stop or continue | `sections`, `section-edge` | `sBuff[nPos-1] != ';'` | `bool(self.buf) and self.buf[self.pos - 1] != ';'` | PORT |
+| `caller@1268:then` | true arm / enter or repeat | `sections`, `section-edge` | `sBuff[nPos-1] != ';'` | `bool(self.buf) and self.buf[self.pos - 1] != ';'` | DEPENDENCY: post-ScanFormat canonical buffer can replace final semicolon |
+| `caller@1271:else` | false arm / stop or continue | `sections`, `section-edge` | `nIndex == 2 && eSymbolType == BRACKET_SYMBOLTYPE_FORMAT && sBuff[nPos-1] == ';'` | `index == 2 and kind == 'FORMAT' and bool(self.pos) and (self.buf[self.pos - 1] == ';')` | PORT |
+| `caller@1271:then` | true arm / enter or repeat | `sections`, `section-edge` | `nIndex == 2 && eSymbolType == BRACKET_SYMBOLTYPE_FORMAT && sBuff[nPos-1] == ';'` | `index == 2 and kind == 'FORMAT' and bool(self.pos) and (self.buf[self.pos - 1] == ';')` | PORT |
+| `caller@1279:else` | false arm / stop or continue | `sections`, `section-edge` | `NumFor[nIndex].GetNatNum().IsSet()` | — | DEPENDENCY: error cursor or post-handoff numeral language/date metadata |
+| `caller@1279:then` | true arm / enter or repeat | `sections`, `section-edge` | `NumFor[nIndex].GetNatNum().IsSet()` | — | DEPENDENCY: error cursor or post-handoff numeral language/date metadata |
+<!-- caller-scan-end -->
+
+The caller census derives **132 arms** from all 64 C++ decisions (including
+the for/do-while guards) and four grouped switch arms at 809-1283. PORT rows
+must occur as executable calls with the documented Python predicates and
+be reached by BAR codes. DEPENDENCY rows remain counted, with the service
+or post-handoff metadata named; UNREACHABLE rows give the loop invariant.
+Conditions on both sides are checked against this explicit translation:
+C++ tokens against the vendored source and Python AST against the actual
+branch argument. The line number alone is never sufficient. These checks
+pin the reviewed predicate translations; they are not a C++ equivalence proof.
 
 The calling loop (`zformat.cxx:809-1142`) starts each section in `SsStart`,
 consumes conditions (823-895, `condition`), colour (902-918, `colour`),

@@ -193,6 +193,11 @@ def _section_edges():
     out = ["", '"', "[", "[RED", "[<", "[H", "]0"]
     out += ["[" + op + "0]0" for op in ("==", "<=", ">=", "<>")]
     out += ["[" + time + "]0" for time in ("HM", "Hh", "HHH")]
+    out += ["[RED][BLUE]0", "0;[>0]0", "[>0][<0]0", "0;0;[>0]0",
+            "[NatNum1][NatNum2]0", "[DBNum1][DBNum2]0", "[NatNum1 p]0",
+            "[NatNum12 CURRENCY]0", "[NatNum12 ordinal]0",
+            "[$-409][$-409]0", "[$-", "[$-3ff]0", "[$-000000409]0",
+            "[$-00000409]0", "[>0", "0;-0;0;[RED]0"]
     return out
 
 
