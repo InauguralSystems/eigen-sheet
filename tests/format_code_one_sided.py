@@ -4,7 +4,8 @@
 The alphabet is derived from the vendored character groups and keyword enum.
 Required adversarial atoms are asserted individually and placed in the sample.
 Every sampled code is sent through format_status and display on all five ruling
-values, including refusals, and through TEXT() on each value. Accepted
+values, including refusals, and through TEXT() on each value. Each/empty/12
+also run through TEXT() as literals and text-valued cell references. Accepted
 display text is left to the Calc differential: a literal can correctly display
 #FMT. The checked-cell count must equal the declared population.
 """
@@ -142,6 +143,11 @@ def check(codes, sheet_src):
     assert all(verdict(code) == "SUPPORT" for code in LITERAL_WITNESSES), "literal witnesses must stay SUPPORT"
     cells = [(v, c, position) for c in codes for v in VALUES
              for position in ("cell-format", "text-format")]
+    # All three texts in formatted text cells, plus TEXT() both literal and
+    # from a text-valued cell (including empty/numeric-looking text).
+    # Keep the original cell/TEXT population unchanged above.
+    cells += [(v, c, position) for c in codes for v in ('"each"', '""', '"12"')
+              for position in ("text-cell-format", "text-format", "text-reference")]
     answers = eigen_observations(cells, sheet_src)
     status_violations = refused_display_violations = 0
     checked = 0
