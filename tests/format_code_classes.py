@@ -264,6 +264,13 @@ def main():
         if keys.count(k) != 1:
             fail("row key %s occurs %d times" % (k, keys.count(k)))
 
+    try:
+        verdicts = fcc.code_verdicts(rows)
+        report("codes with exactly one verdict", len(verdicts),
+               len({c for _k, c, _v in fcc.population(rows)}))
+    except ValueError as error:
+        fail(str(error))
+
     # types and keywords: exactly one owning row each
     types = enum_members(read("nfsymbol.hxx"), "NfSymbolType")
     keywords = enum_members(read("nfkeytab.hxx"), "NfKeywordIndex")

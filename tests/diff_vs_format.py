@@ -375,6 +375,7 @@ def main():
     # the document's derived population must hold the same rows, in order.
     classes = bar.class_rows(open(bar.DOC, encoding="utf-8").read())
     verdict = {r["key"]: r["verdict"] for r in classes}
+    code_verdict = bar.code_verdicts(classes)
     rows = tsv_rows()
     derived = bar.population(classes)
     if [(k, c, v) for k, c, v, _a in rows] != derived or not rows:
@@ -389,16 +390,17 @@ def main():
     cells, expect, where = [], [], []
     skipped = {k: set() for k, vd in verdict.items() if vd == "OUT OF SCOPE"}
     for k, c, v, a in rows:
-        if verdict[k] == "OUT OF SCOPE":
+        vd = code_verdict[c]
+        if vd == "OUT OF SCOPE":
             skipped[k].add(c)
             continue
         positions = ["cell-format"]
-        if verdict[k] == "REFUSE" and not v.startswith('"'):
+        if vd == "REFUSE" and not v.startswith('"'):
             positions.append("text-format")
         for p in positions:
             cells.append((v, c, p))
-            expect.append(a if verdict[k] == "SUPPORT" else REFUSAL)
-            where.append(("bar", verdict[k], k))
+            expect.append(a if vd == "SUPPORT" else REFUSAL)
+            where.append(("bar", vd, k))
 
     named = cross_codes(classes, verdict)
     codes = list(named)

@@ -245,6 +245,28 @@ def population(rows):
     return out
 
 
+def code_verdicts(rows):
+    """One verdict per code, independent of the ledger's measurement key.
+
+    `control CODE` and the right side of `CODE vs CONTROL` are comparison
+    measurements. They use the code's own row when it has one; otherwise
+    the comparison row supplies the verdict. No conflicting claims win.
+    """
+    claims, controls = {}, {}
+    for row in rows:
+        comparison = set(re.findall(r"(?:control|vs) `([^`]*)`", row["codes"]))
+        codes = {c for _k, c, _v in population([row])}
+        for code in codes:
+            target = controls if code in comparison else claims
+            target.setdefault(code, set()).add(row["verdict"])
+    for code, verdicts in controls.items():
+        claims.setdefault(code, verdicts)
+    conflicts = {c: sorted(v) for c, v in claims.items() if len(v) != 1}
+    if conflicts:
+        raise ValueError("codes with conflicting verdicts: %r" % conflicts)
+    return {c: next(iter(v)) for c, v in claims.items()}
+
+
 def calc_answers(cells, group=lambda code: code):
     """Calc's displayed text for each (key, code, value).
 
