@@ -1,0 +1,13 @@
+STATUS-VIOLATION code="[COLOR05]0" value=1234.5 position=cell-format verdict=REFUSE status="accepted"
+STATUS-VIOLATION code="[COLOR05]0" value=1234.5 position=text-format verdict=REFUSE status="accepted"
+STATUS-VIOLATION code="[COLOR05]0" value=-1234.5 position=cell-format verdict=REFUSE status="accepted"
+STATUS-VIOLATION code="[COLOR05]0" value=-1234.5 position=text-format verdict=REFUSE status="accepted"
+STATUS-VIOLATION code="[COLOR05]0" value=0 position=cell-format verdict=REFUSE status="accepted"
+STATUS-VIOLATION code="[COLOR05]0" value=0 position=text-format verdict=REFUSE status="accepted"
+STATUS-VIOLATION code="[COLOR05]0" value=45000.75 position=cell-format verdict=REFUSE status="accepted"
+STATUS-VIOLATION code="[COLOR05]0" value=45000.75 position=text-format verdict=REFUSE status="accepted"
+STATUS-VIOLATION code="[COLOR05]0" value="each" position=cell-format verdict=REFUSE status="accepted"
+STATUS-VIOLATION code="[COLOR05]0" value="each" position=text-format verdict=REFUSE status="accepted"
+format_code_one_sided: cells=10 checked=10
+format_code_one_sided: seconds=0.095
+examined=1 status-violations=10 refused-display-violations=0

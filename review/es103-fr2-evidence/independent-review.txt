@@ -1,0 +1,20 @@
+Independent repair review by /root/repair_review, with no builder history.
+This was static/lightweight review only; no EigenScript, Calc or heavy gates.
+
+First review: no concrete defect found in the dollar guard, scaling-comma
+guard or full-alphabet generator. Dollar contexts x section positions:
+examined=288 violations=0. Scaling-comma/exponent combinations:
+examined=1080 violations=0. The alphabet generator under its own seed
+1215202602 produced 500 unique SUPPORT codes after 48,530 proposals and drew
+all 691 atoms. git diff --check was clean.
+
+Follow-up review of the UTF-8 escape repair: no concrete defect found.
+Boundary probes covered 126 combinations across 2-, 3-, and 4-byte characters
+and following separators, quotes, backslashes, placeholders and Unicode:
+violations=0. For valid UTF-8, the loop consumes exactly one escaped character
+and stops before the next character. It admits escaped Unicode beyond the
+eight measured NBSP/U+200B cases, consistent with the existing Python grammar.
+Malformed byte sequences are not validated.
+
+TEXT("each","0") stayed out of scope. This is not a full blind acceptance
+verdict; the builder's numerical checks are recorded separately.

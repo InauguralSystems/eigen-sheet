@@ -1,0 +1,17 @@
+PASS: =MATCH(0,A1:A3,0) -> #N/A
+PASS: =VLOOKUP(0,A1:B3,2,0) -> #N/A
+PASS: =HLOOKUP(0,D1:F2,2,0) -> #N/A
+PASS: =XLOOKUP(0,A1:A3,B1:B3) -> #N/A
+PASS: =MATCH(0,A1:A4,0) -> 4
+PASS: =VLOOKUP(0,A1:B4,2,0) -> 44
+PASS: =HLOOKUP(0,D1:G2,2,0) -> 44
+PASS: =XLOOKUP(0,A1:A4,B1:B4) -> 44
+PASS: =MATCH("",J1:J3,0) -> 2
+PASS: =VLOOKUP("",J1:K3,2,0) -> 22
+PASS: =HLOOKUP("",M1:O2,2,0) -> 22
+PASS: =XLOOKUP("",J1:J3,K1:K3) -> 22
+PASS: =MATCH(0,A1:A3,) stopped with #ERROR
+PASS: =VLOOKUP(0,A1:B3,2,) stopped with #CYCLE
+PASS: =HLOOKUP(0,D1:F2,2,) stopped with #ERROR
+PASS: =XLOOKUP(0,A1:A3,B1:B3,) stopped with #CYCLE
+PASS: all issue #90 regressions

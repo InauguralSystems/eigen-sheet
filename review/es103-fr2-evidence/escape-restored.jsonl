@@ -1,0 +1,40 @@
+{"code": "+;\\​;", "value": "1234.5", "calc": "+", "eigen": "+"}
+{"code": "+;\\​;", "value": "-1234.5", "calc": "​", "eigen": "​"}
+{"code": "+;\\​;", "value": "0", "calc": "", "eigen": ""}
+{"code": "+;\\​;", "value": "45000.75", "calc": "+", "eigen": "+"}
+{"code": "+;\\​;", "value": "\"each\"", "calc": "each", "eigen": "each"}
+{"code": "-\\​", "value": "1234.5", "calc": "-​", "eigen": "-​"}
+{"code": "-\\​", "value": "-1234.5", "calc": "-​", "eigen": "-​"}
+{"code": "-\\​", "value": "0", "calc": "-​", "eigen": "-​"}
+{"code": "-\\​", "value": "45000.75", "calc": "-​", "eigen": "-​"}
+{"code": "-\\​", "value": "\"each\"", "calc": "each", "eigen": "each"}
+{"code": ";\\ ", "value": "1234.5", "calc": "", "eigen": ""}
+{"code": ";\\ ", "value": "-1234.5", "calc": " ", "eigen": " "}
+{"code": ";\\ ", "value": "0", "calc": "", "eigen": ""}
+{"code": ";\\ ", "value": "45000.75", "calc": "", "eigen": ""}
+{"code": ";\\ ", "value": "\"each\"", "calc": "each", "eigen": "each"}
+{"code": "\\ ", "value": "1234.5", "calc": " ", "eigen": " "}
+{"code": "\\ ", "value": "-1234.5", "calc": " ", "eigen": " "}
+{"code": "\\ ", "value": "0", "calc": " ", "eigen": " "}
+{"code": "\\ ", "value": "45000.75", "calc": " ", "eigen": " "}
+{"code": "\\ ", "value": "\"each\"", "calc": "each", "eigen": "each"}
+{"code": "\\  ", "value": "1234.5", "calc": "  ", "eigen": "  "}
+{"code": "\\  ", "value": "-1234.5", "calc": "  ", "eigen": "  "}
+{"code": "\\  ", "value": "0", "calc": "  ", "eigen": "  "}
+{"code": "\\  ", "value": "45000.75", "calc": "  ", "eigen": "  "}
+{"code": "\\  ", "value": "\"each\"", "calc": "each", "eigen": "each"}
+{"code": "\\ ;-\t", "value": "1234.5", "calc": " ", "eigen": " "}
+{"code": "\\ ;-\t", "value": "-1234.5", "calc": "-\t", "eigen": "-\t"}
+{"code": "\\ ;-\t", "value": "0", "calc": " ", "eigen": " "}
+{"code": "\\ ;-\t", "value": "45000.75", "calc": " ", "eigen": " "}
+{"code": "\\ ;-\t", "value": "\"each\"", "calc": "each", "eigen": "each"}
+{"code": "\\​", "value": "1234.5", "calc": "​", "eigen": "​"}
+{"code": "\\​", "value": "-1234.5", "calc": "​", "eigen": "​"}
+{"code": "\\​", "value": "0", "calc": "​", "eigen": "​"}
+{"code": "\\​", "value": "45000.75", "calc": "​", "eigen": "​"}
+{"code": "\\​", "value": "\"each\"", "calc": "each", "eigen": "each"}
+{"code": "\\​)", "value": "1234.5", "calc": "​)", "eigen": "​)"}
+{"code": "\\​)", "value": "-1234.5", "calc": "​)", "eigen": "​)"}
+{"code": "\\​)", "value": "0", "calc": "​)", "eigen": "​)"}
+{"code": "\\​)", "value": "45000.75", "calc": "​)", "eigen": "​)"}
+{"code": "\\​)", "value": "\"each\"", "calc": "each", "eigen": "each"}

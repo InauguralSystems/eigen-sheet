@@ -1,0 +1,6 @@
+PASS: same-sign IRR -> #NUM!
+PASS: ordinary IRR converges -> 0.2489
+PASS: large-rate IRR converges -> 9999
+PASS: damped IRR converges -> -0.5
+PASS: ordinary two-return IRR converges -> 0.1307
+PASS: malformed IRR is a cell error -> #ERROR, recalc completed (sentinel C1=42)

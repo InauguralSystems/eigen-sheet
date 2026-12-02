@@ -1,0 +1,15 @@
+{"code": "0,0E+0", "value": "1234.5", "calc": "12E+2", "eigen": "12E+2"}
+{"code": "0,0E+0", "value": "-1234.5", "calc": "-12E+2", "eigen": "-12E+2"}
+{"code": "0,0E+0", "value": "0", "calc": "00E+0", "eigen": "00E+0"}
+{"code": "0,0E+0", "value": "45000.75", "calc": "05E+4", "eigen": "05E+4"}
+{"code": "0,0E+0", "value": "\"each\"", "calc": "each", "eigen": "each"}
+{"code": "\",\"0E+0", "value": "1234.5", "calc": ",1E+3", "eigen": ",1E+3"}
+{"code": "\",\"0E+0", "value": "-1234.5", "calc": "-,1E+3", "eigen": "-,1E+3"}
+{"code": "\",\"0E+0", "value": "0", "calc": ",0E+0", "eigen": ",0E+0"}
+{"code": "\",\"0E+0", "value": "45000.75", "calc": ",5E+4", "eigen": ",5E+4"}
+{"code": "\",\"0E+0", "value": "\"each\"", "calc": "each", "eigen": "each"}
+{"code": "\\,0E+0", "value": "1234.5", "calc": ",1E+3", "eigen": ",1E+3"}
+{"code": "\\,0E+0", "value": "-1234.5", "calc": "-,1E+3", "eigen": "-,1E+3"}
+{"code": "\\,0E+0", "value": "0", "calc": ",0E+0", "eigen": ",0E+0"}
+{"code": "\\,0E+0", "value": "45000.75", "calc": ",5E+4", "eigen": ",5E+4"}
+{"code": "\\,0E+0", "value": "\"each\"", "calc": "each", "eigen": "each"}
