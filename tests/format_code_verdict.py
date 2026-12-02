@@ -85,7 +85,10 @@ def _tokens(body):
         elif ch in _LEADING_LITERAL:
             out.append(("headspace", ch))
             i += 1
-        elif ch in "$+() ":
+        elif ch == "$":
+            out.append(("dollar", ch))
+            i += 1
+        elif ch in "+() ":
             out.append(("literal", ch))
             i += 1
         elif ch in "Ee":
@@ -211,6 +214,12 @@ def _section(raw, fourth=False):
     tokens = _tokens(body)
     if tokens is None:
         return False
+    # Deliberate over-refusal of the critic's sampled dollar family. Calc's
+    # automatic-format detection is quote-position sensitive (vendored
+    # zforscan.cxx:1024-1046,1631-1635); do not treat it as plain literal text.
+    if any(k == "dollar" for k, _ in tokens) and not any(k == "digit" for k, _ in tokens):
+        return False
+    tokens = [("literal" if k == "dollar" else k, s) for k, s in tokens]
     if fourth:
         # Calc scans its fourth body as TEXT: numeric placeholders there are
         # literal characters. Brackets and the @ placeholder remain refused.

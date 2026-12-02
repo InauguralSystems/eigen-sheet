@@ -31,4 +31,17 @@ Done when: each added production has live Calc witnesses, byte-exact
 display comparisons, a discriminating red/restored plant, and zero
 violations in the one-sided sweep and independent-seed SUPPORT sample.
 
-Measured known-difference codes: 390.
+The formatter also refuses **any section containing an unquoted, unescaped
+`$` and no digit placeholder**, including sections which happen to match
+Calc. This is the repair's deliberate safe over-refusal. Quoted `"$"`,
+escaped `\$`, and numeric affixes such as `$0` remain eligible for SUPPORT.
+The critic measured 32 codes of this shape: 26 differed before the repair
+and six matched. Their spellings and exact Calc text are appended to the
+full measured list under `critic-dollar`. Examples: `$` displays `1235$`
+for 1234.5 in Calc, `-$` displays `-1235-$` for -1234.5, and `[COLOR9]#;$`
+displays `1235$` for -1234.5. eigen-sheet refuses each code with `#FMT`.
+Calc's detection skips a symbol immediately following a quote or backslash
+(`tests/vendor/libreoffice-d1b4743f/zforscan.cxx:1024-1046,1631-1635`);
+the formatter does not port that automatic-format path in this repair.
+
+Measured known-difference codes: 422 (including six over-refusal controls).

@@ -3513,6 +3513,8 @@ define _fc_lex(code) as:
                 i is i + width
             elif ch == "$" or ch == "+" or ch == "(" or ch == ")" or ch == "\t":
                 local kind is "str"
+                if ch == "$":
+                    kind is "dollar"
                 if ch == "\t" or ch == " " or ch == "​":
                     kind is "headspace"
                 append of [cur, _fc_sym of [kind, ch]]
@@ -3819,6 +3821,19 @@ define _fc_parse(code) as:
     local raw is lexed.raw
     local secs is []
     for k in range of (len of raw):
+        # Safe over-refusal of the sampled dollar family, including section
+        # four. Symbol_Division's automatic-format detection is sensitive to
+        # quotes/backslashes (vendored zforscan.cxx:1024-1046,1631-1635).
+        local bare_dollar is 0
+        local placeholder is 0
+        for sym in raw[k]:
+            if sym.t == "dollar":
+                bare_dollar is 1
+                sym.t is "str"
+            if (_fc_is_del of [sym, "#0?"]) == 1:
+                placeholder is 1
+        if bare_dollar == 1 and placeholder == 0:
+            return null
         local sec is null
         if k == 3:
             # Every recognized fourth body is text (:1217-1219).

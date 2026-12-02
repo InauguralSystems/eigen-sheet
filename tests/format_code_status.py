@@ -25,6 +25,12 @@ def main():
         cases.append((("1234.5", code, "cell-format"), ("accepted", "#FMT")))
     for position in ("cell-format", "text-format"):
         cases.append((('"each"', "[COLOR65]0", position), ("refused", "#FMT")))
+        for code in ("$", "-$", "[COLOR9]#;$", '"each"$', "0;0;0;$", '$YYYY-MM-DD'):
+            for value in ("1234.5", "-1234.5", '"each"'):
+                cases.append(((value, code, position), ("refused", "#FMT")))
+    # Quoting/escaping the symbol and using it with placeholders stay eligible.
+    for code, shown in (('"$"', "$"), ('\\$', "$"), ('$0', '$1235'), ('0;0;0;$0', '1235')):
+        cases.append((("1234.5", code, "cell-format"), ("accepted", shown)))
     sheet = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "sheet.eigs")
     actual = eigen_observations([cell for cell, _expect in cases], sheet)
     assert len(actual) == len(cases)
