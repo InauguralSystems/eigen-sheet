@@ -1,0 +1,5 @@
+PASS: examined == derived == 115 dispatcher names; 236 clauses
+PASS: 32/32 evaluator boundary targets
+PASS: 28/28 derived numeric dispatchers reject overflow without aborting recalc
+PASS: 28/28 CSV rows preserve the same error and number text
+PASS: 28/28 derived numeric dispatcher errors agree with LibreOffice IFERROR

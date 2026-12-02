@@ -1,0 +1,5 @@
+critic report/evidence: files=12 unchanged=True
+known differences: old=390 appended-critic-dollar=32 total=422
+older Calc metadata and body answers: changed=0
+claims: both seeds present forbidden-claims=0 shared-parse-call-sites=1 PASS
+criterion 8 audit: PASS

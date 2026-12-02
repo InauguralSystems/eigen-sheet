@@ -1,0 +1,11 @@
+support-generator=candidate seed=2718281828 proposals=1578 drawn-atoms=0 forced-held-out=24
+critic SUPPORT seed=2718281828 fresh-codes=500 held-out-codes=24 total-codes=524 sha256=ae26725e4ad169d1f456c5b60069a244837dc5a6eed14e38a0776caa85d220e1
+format_code_calc: documents=100/524
+format_code_calc: documents=200/524
+format_code_calc: documents=300/524
+format_code_calc: documents=400/524
+format_code_calc: documents=500/524
+format_code_support_sample: codes=524 cells=2620 differ=0
+text-arg examined=3144 differ=0
+number-arg examined=4192 differ=0
+critic support examined=524 fresh=500 held-out=24 differ=0 seconds=222.867

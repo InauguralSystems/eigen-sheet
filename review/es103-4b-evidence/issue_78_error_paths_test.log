@@ -1,0 +1,16 @@
+PASS: =VLOOKUP(2,A1:B2,3,0) -> #REF!
+PASS: =HLOOKUP(10,A1:C2,3,0) -> #REF!
+PASS: =AVERAGEIF(A1:A2,">5") -> #DIV/0!
+PASS: =AVERAGEIFS(B1:B2,A1:A2,">5") -> #DIV/0!
+PASS: =INDEX(A1:B2,3,1) -> #REF!
+PASS: =MATCH(99,A1:A2,0) -> #N/A
+PASS: =XLOOKUP(99,A1:A2,B1:B2) -> #N/A
+PASS: =LOOKUP(2,A1:A2,B1:B1) -> #REF!
+PASS: =SQRT(-1) -> #NUM!
+PASS: =1/0 -> #DIV/0!
+PASS: =NA() -> #N/A
+PASS: =RATE(10,100,800) -> #NUM!
+PASS: =PERCENTILE(A1:A2,2) -> #NUM!
+PASS: =FOO(1) -> #NAME?
+PASS: =1+ -> #ERROR
+PASS: recalc completed and every error-provoking function displayed an error token

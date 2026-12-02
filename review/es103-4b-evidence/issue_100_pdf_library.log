@@ -1,0 +1,6 @@
+PASS: pure core contains no filesystem, gfx, random, clock, or shell calls
+PASS: control characters counted once; cp1252 extension widths; clip descent scales with size
+PASS: freestanding in-memory render loads and returns identical bytes
+PASS: backslash/parentheses escape; unsupported character becomes '?' and is counted
+PASS: embedded Helvetica AFM metrics measure Hello at 22.78pt/10pt
+PASS: negative fractions, negative zero, and large coordinates serialize exactly

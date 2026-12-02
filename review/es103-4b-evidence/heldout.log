@@ -1,0 +1,8 @@
+support-generator=candidate seed=10320261203 proposals=0 drawn-atoms=0 forced-held-out=24
+format_code_one_sided: cells=836 checked=836
+format_code_one_sided: seconds=1.043
+examined=44 status-violations=0 refused-display-violations=0
+format_code_support_sample: codes=24 cells=120 differ=0
+text-arg examined=144 differ=0
+number-arg examined=192 differ=0
+heldout examined=44 support=24 hidden-TSV=True differ=0

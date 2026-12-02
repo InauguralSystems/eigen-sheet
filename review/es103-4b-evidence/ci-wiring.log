@@ -1,0 +1,11 @@
+PASS self-test: clean tree -> green
+PASS self-test: unwired test file -> red
+PASS self-test: named only in a comment -> red
+PASS self-test: named only in a trailing comment -> red
+PASS self-test: named only in a step label -> red
+PASS self-test: a longer name does not wire a prefix -> red
+PASS self-test: allowlisted with a reason -> green
+PASS self-test: allowlisted without a reason -> red
+PASS self-test: stale allowlist entry -> red
+PASS self-test: wired and still allowlisted -> red
+PASS: 44/50 test entry points run in CI; 6 allowlisted

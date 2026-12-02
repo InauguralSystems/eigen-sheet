@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/jon/src/wt/es103/tests/issue_89_scientific_notation.py", line 71, in <module>
+    main()
+  File "/home/jon/src/wt/es103/tests/issue_89_scientific_notation.py", line 59, in main
+    got = run(app, tmp)
+          ^^^^^^^^^^^^^
+  File "/home/jon/src/wt/es103/tests/issue_89_scientific_notation.py", line 17, in run
+    raise RuntimeError(result.stdout + result.stderr)
+RuntimeError: Error /tmp/es103-4b/tmpo85hwvz9/eigs_modules/sheet/sheet.eigs:5192: inflate: compiled without zlib support (rebuild with `make zlib`)
+  5192 |             data is inflate of comp
+       |                             ^
+  at _unzip (/tmp/es103-4b/tmpo85hwvz9/eigs_modules/sheet/sheet.eigs:5192)
+  at from_xlsx (/tmp/es103-4b/tmpo85hwvz9/eigs_modules/sheet/sheet.eigs:5327)
+  at <module> (/tmp/es103-4b/tmpo85hwvz9/test.eigs:4)
+

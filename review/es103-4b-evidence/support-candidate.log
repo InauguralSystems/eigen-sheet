@@ -1,0 +1,14 @@
+support-generator=candidate seed=10320261203 proposals=1732 drawn-atoms=0 forced-held-out=0
+format_code_support_sample: seed=10320261203 codes=750 sha256=d8e7f3a70b87b674670197925272229b451af54147cf791e9d98c39996e0882a hide-tsv=False
+format_code_calc: documents=100/750
+format_code_calc: documents=200/750
+format_code_calc: documents=300/750
+format_code_calc: documents=400/750
+format_code_calc: documents=500/750
+format_code_calc: documents=600/750
+format_code_calc: documents=700/750
+format_code_support_sample: codes=750 cells=3750 differ=0
+text-arg examined=4500 differ=0
+number-arg examined=6000 differ=0
+format_code_support_sample: seconds=322.528
+examined=750 differ=0 seconds=322.528
