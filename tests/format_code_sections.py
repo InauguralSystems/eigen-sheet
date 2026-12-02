@@ -30,6 +30,7 @@ class SectionScan:
         self.origins = list(range(len(code)))
         self.pos = 0
         self.drops = []
+        self.rewrites = []
         self.trace = set()
         self.calls = []
 
@@ -54,6 +55,14 @@ class SectionScan:
             result = not result
             pos -= 1
         return result
+
+    def replace(self, start, end, text, reason):
+        """Caller buffer edits; inserted characters have no original offset."""
+        self.rewrites.append(dict(start=start, before="".join(self.buf[start:end]),
+                                  after=text, reason=reason))
+        self.buf[start:end] = list(text)
+        self.origins[start:end] = [None] * len(text)
+        self.pos = start + len(text)
 
     def keyword_number(self, word):
         # lcl_matchKeywordAndGetNumber:1643-1655; toInt32 reads a numeric
@@ -126,7 +135,7 @@ class SectionScan:
                         symbol = symbol.lstrip("[") + "".join(self.buf[self.pos - 1:self.pos + 5])
                         self.pos += 5
                         kind, state = "DBNUM%d" % db, "SsGetPrefix"   # :1780-1785
-                    elif self.branch(1790, c.upper() in ("H", "M", "S")):
+                    elif self.branch(1790, c.upper()[0] in ("H", "M", "S")):
                         symbol, state, letter = symbol + c, "SsGetTime", c  # :1794-1796
                     else:
                         symbol = symbol.lstrip("[") + c
@@ -148,7 +157,7 @@ class SectionScan:
                 self.case(1835)
                 if self.branch(1836, c == "]"):          # :1836-1841 -> string
                     symbol, state, kind = symbol + c, "SsGetString", "FORMAT"
-                elif self.branch(1845, c.upper() in ("H", "M", "S")):
+                elif self.branch(1845, c.upper()[0] in ("H", "M", "S")):
                     if self.branch(1849, letter == c):   # :1849-1853 -> time, ONE repeat
                         symbol, letter = symbol + c, " "
                     else:                               # :1854-1859 -> prefix, kind unchanged!
@@ -212,6 +221,7 @@ class SectionScan:
                 start = self.pos
                 token = self.next_symbol()
                 kind, symbol = token["kind"], token["symbol"]
+                canonical = symbol
                 if kind in ("LT", "GT", "EQ", "NE", "LE", "GE"):
                     # :823-895 condition ownership, number and closing bracket.
                     if index == 0 and not condition:
@@ -220,6 +230,7 @@ class SectionScan:
                         error = "condition position"
                         break
                     number = ""
+                    number_start = self.pos
                     # ImpGetNumber :1434-1461 deletes blanks up to ']'.
                     while self.pos < len(self.buf) and self.buf[self.pos] != "]":
                         if self.buf[self.pos] == " ":
@@ -227,10 +238,6 @@ class SectionScan:
                         else:
                             number += self.buf[self.pos]
                             self.pos += 1
-                    if self.pos == len(self.buf):
-                        error = "condition missing ]"
-                        break
-                    self.pos += 1
                     # :843-876 invalid/missing number is replaced by 0.
                     # Simple en-US numbers need no locale service. For other
                     # spellings, report the dependency instead of pretending
@@ -238,14 +245,20 @@ class SectionScan:
                     value = None
                     if not number:
                         value = 0.0
+                        self.replace(self.pos, self.pos, "0", "missing condition number :875")
                     elif re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", number):
                         value = float(number)
                         if not math.isfinite(value):
                             value = 0.0
+                            self.replace(number_start, self.pos, "0", "condition overflow :851-855")
                     else:
                         dependencies.append("condition numeric validation/normalization: " + number)
                     token["number"] = number
                     token["limit"] = value
+                    if self.pos == len(self.buf):
+                        error = "condition missing ]"
+                        break
+                    self.pos += 1                      # :885-888 closing bracket
                 elif kind.startswith(("NATNUM", "DBNUM")):
                     # :919-995 duplicate numeral and NatNum12 parameters.
                     params = symbol.partition(" ")[2].strip()
@@ -253,6 +266,16 @@ class SectionScan:
                         error = "numeral prefix"
                         break
                     numeral = True
+                    if kind.startswith("NATNUM"):
+                        num = int(kind[6:])
+                        canonical = "NatNum%d" % num
+                        if num == 12:                  # :960-971 default parameters
+                            if "CURRENCY" in params:
+                                # rLoc().getCurrBankSymbol() for fixed en-US.
+                                params = params.replace("CURRENCY", "USD")
+                            canonical += " " + (params or "cardinal")
+                    else:
+                        canonical = "DBNum%d" % int(kind[5:])  # :992-994
                 elif kind == "COLOR":                   # :902-918; GetColor zforscan:541-657
                     name = symbol.upper()
                     indexed = re.fullmatch(r"COLOR *([0-9]+) *", name)
@@ -263,19 +286,27 @@ class SectionScan:
                         error = "color prefix"
                         break
                     color = True
+                    canonical = "COLOR" + symbol[5:].strip(" ") if indexed else name
                 elif kind == "LOCALE":                  # :997-1091
                     if locale or not (self.pos and self.buf[self.pos - 1] == "]"):
                         error = "locale prefix"
                         break
                     locale = True
-                    if not re.fullmatch(r"\$-[0-9a-fA-F]+", symbol):
+                    # ImpGetLocaleType :1607-1640 accepts zero to eight
+                    # hex digits, including an empty payload (raw value 0).
+                    if not re.fullmatch(r"\$-[0-9a-fA-F]{0,8}", symbol):
                         error = "locale identifier"
                         break
                     # Pure locale is consumed. Installed locale tables, and
                     # ImpObtainCalendarAndNumerals :423-715, are dependencies.
-                    if len(symbol[2:]) > 4:
+                    raw = int(symbol[2:] or "0", 16)
+                    if raw > 0xffff:
                         dependencies.append("extended LCID calendar/numerals: " + symbol)
-                    elif int(symbol[2:], 16) != 0x409:
+                    elif index == 0 and raw in (0, 0x409):
+                        canonical = ""                 # :1026-1065 plain installed locale
+                    elif index > 0:
+                        canonical = "$-%X" % raw        # :1075; generateCode :1538-1565
+                    else:
                         dependencies.append("locale keyword/character services: " + symbol)
                 elif kind == "FORMAT":                 # :1118-1142: handoff, even if empty
                     section["leftover"] = symbol
@@ -284,7 +315,13 @@ class SectionScan:
                     error = "scanner error"
                     break
                 token["consumed"] = "".join(self.buf[start:self.pos])
+                token["prefix_end"] = self.pos
                 section["prefixes"].append(dict(token))
+                # :1093-1112 normalize a prefix only when the spelling changed.
+                # A condition sets nPosOld directly at :895, not this branch.
+                if kind not in ("LT", "GT", "EQ", "NE", "LE", "GE") and canonical != symbol:
+                    self.replace(start, self.pos, "[" + canonical + "]" if canonical else "",
+                                 "canonical prefix :1101-1110")
             if error:
                 break
             if self.pos < len(self.buf) and self.buf[self.pos - 1] != ";":
@@ -302,6 +339,7 @@ class SectionScan:
         # Extra sections are a downstream ScanFormat error in Calc, not
         # another ImpNextSymbol call. Report them without inventing a fifth.
         return dict(code=self.code, sections=sections, drops=self.drops,
+                    rewrites=self.rewrites,
                     calls=self.calls, mutated="".join(self.buf),
                     unscanned="".join(self.buf[self.pos:]), error=error,
                     dependencies=dependencies, trace=sorted(self.trace))
@@ -319,6 +357,7 @@ def self_test():
         "0.00;  (0.00)": ["0.00", "(0.00)"],
         "[>0] 0;0": ["0", "0"], "[$EUR] 0": ["[$EUR] 0"],
         "[$-409] 0": ["0"], "0 0 ": ["0 0 "],
+        "[$-] 0": ["0"], "[$-00000409] 0": ["0"],
         '" "0': ['" "0'], "\\ 0": ["\\ 0"],
         "0\\;0;0": ["0\\;0", "0"], "0_;0": ["0_;0"],
         "[HHH]0": ["HHH", "0"], "0;;;": ["0", "", "", ""],
@@ -329,6 +368,23 @@ def self_test():
         if got != expected:
             print("FAIL handoff %r: %r expected %r" % (code, got, expected))
             failures += 1
+    # This is deterministic prefix syntax, before installed-locale services.
+    if scan("[$-000000409]0")["error"] != "locale identifier":
+        print("FAIL locale prefix: nine hex digits must cancel before handoff")
+        failures += 1
+    caller_cases = {
+        "[<] 0": ("[<0]0", 4),
+        "[$-409] 0": ("0", 0),
+        "[red] 0": ("[RED]0", 5),
+        "[NatNum12] 0": ("[NatNum12 cardinal]0", 19),
+    }
+    for code, (buffer, start) in caller_cases.items():
+        result = scan(code)
+        if result["mutated"] != buffer or result["calls"][-1]["start"] != start:
+            print("FAIL caller %r: buffer=%r start=%r expected %r/%r" %
+                  (code, result["mutated"], result["calls"][-1]["start"], buffer, start))
+            failures += 1
+    print("format_code_sections: caller buffers=%d" % len(caller_cases))
     print("format_code_sections: handoffs=%d failed=%d" % (len(witnesses), failures))
     # Match each port handoff to an independently spelled control, then
     # require the actual TSV display strings of BOTH to agree on all cells.
