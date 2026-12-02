@@ -398,6 +398,13 @@ def main():
     verdicts = {}
     try:
         verdicts = fcc.code_verdicts(rows)
+        claims = fcc.population_claims(rows)
+        missing = {c for c, v in claims.items() if v == "SUPPORT" and verdicts[c] != "SUPPORT"}
+        if missing:
+            fail("positive grammar omits SUPPORT rows: %r" % sorted(missing))
+        from format_code_verdict import verdict
+        if any(v != verdict(c) for c, v in verdicts.items()):
+            fail("code_verdicts differs from total verdict")
         report("codes with exactly one verdict", len(verdicts),
                len({c for _k, c, _v in fcc.population(rows)}))
     except ValueError as error:

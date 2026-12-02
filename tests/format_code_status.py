@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Public status regressions for literal output and formatted Booleans.
+
+The four literal displays also have permanent live-Calc TSV witnesses.
+Boolean acceptance preserves the existing cell display; refusal must reach
+that display path instead of bypassing the common format entry point.
+"""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from diff_vs_format import eigen_observations
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def main():
+    cases = []
+    for formula, display in (("=TRUE()", "TRUE"), ("=FALSE()", "FALSE")):
+        cases.append(((formula, "0", "cell-format"), ("accepted", display)))
+        for code in ("[COLOR05]0", "[COLOR65]0"):
+            cases.append(((formula, code, "cell-format"), ("refused", "#FMT")))
+    for code in ('"#FMT"', '"#FMT"""', '"#F""MT"', '"#FMT";"#FMT";"#FMT";"#FMT"'):
+        cases.append((("1234.5", code, "cell-format"), ("accepted", "#FMT")))
+    for position in ("cell-format", "text-format"):
+        cases.append((('"each"', "[COLOR65]0", position), ("refused", "#FMT")))
+    sheet = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "sheet.eigs")
+    actual = eigen_observations([cell for cell, _expect in cases], sheet)
+    assert len(actual) == len(cases)
+    differ = 0
+    for (cell, expect), got in zip(cases, actual):
+        if got != expect:
+            differ += 1
+            print("FAIL status regression %r got=%r expected=%r" % (cell, got, expect))
+    print("format_code_status: examined=%d differ=%d" % (len(cases), differ))
+    return int(differ != 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

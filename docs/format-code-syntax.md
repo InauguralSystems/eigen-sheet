@@ -22,14 +22,44 @@ shown").  A code Calc's scanner refuses is recorded as `REJECTED`.  The
 `Values` column names the values: `num` is 1234.5, -1234.5, 0 and the date
 serial 45000.75 (2023-03-15 18:00); `+text` adds the text cell `each`.
 
-A code has exactly one effective verdict across the bar. A Codes entry marked
-`control CODE`, or the right side of a `CODE vs CONTROL` pair, is a Calc
-comparison measurement: it takes the verdict of its own class if present,
-otherwise that of the comparison row. Controls never override another class.
-The `bare` record for `0 0` is retained as a control to preserve the original
-2,180 Calc records byte for byte; its verdict is SUPPORT from `sections`.
-`format_code_classes.py` refuses conflicting claims; `diff_vs_format.py` uses
-the same checked verdict map for every measurement key.
+`tests/format_code_verdict.py` defines the total positive grammar used to
+grade every measured spelling, independently of the EigenScript acceptor in
+`sheet.eigs`. `code_verdicts()` applies it to the measurement population;
+all former SUPPORT codes remain SUPPORT. `format_status` is computed with
+the display by one parse entry point; it is never inferred from display bytes.
+The cell and TEXT() paths take their display from that entry point. REFUSE and OUT OF SCOPE rows name
+measurement provenance: outside the positive grammar the formatter always
+shows `#FMT`, including width and locale probes. No row grants acceptance
+through absence of an unsupported token. The original comparison controls
+remain recorded byte for byte; `0 0` and the literal `0" each"` are SUPPORT
+through the grammar regardless of their measurement keys. Escaped underscore
+in `0\_;0` is a literal and is SUPPORT; its old combining-run key remains.
+
+The grammar admits literal-only sections and numeric masks: placeholders
+`0 # ?`, one decimal point, integer grouping commas, trailing scaling commas,
+an optional single percent affix or an exponent `E/e`, optional sign and
+`0/#` places. Quoted/escaped text and `$ + - ( )` are literal affixes;
+interior blanks and the measured combining semicolon/backslash forms remain
+literal. Numeric Gregorian dates have three fields in YMD, DMY or MDY order,
+joined by a shared `-`, `/` or `.` separator. Section-leading U+0020 is skipped;
+TAB/NBSP/U+200B are retained. An optional single named colour, canonical
+indexed colour, or the literal en-US `[$-409]` prefix may precede a body in
+sections one through three. The fourth section accepts literals and numeric
+placeholder/separator spellings as text, without a prefix. There are at most
+four sections. Empty whole input, unfinished tokens, and all other spellings
+are REFUSE. Calc's source-owned behaviour still determines formatting and
+text-section selection after acceptance.
+
+The nine SUPPORT row populations are lower bounds on this grammar, not an
+exact-code lookup. The one-sided sweep checks both acceptance directions on
+at least 20,000 codes without reading TSV answers; its alphabet comes from
+the vendored character groups and keyword table. A separate seeded sample
+of up to 1,000 fresh SUPPORT codes is measured live against Calc. Both
+include independently spelled past findings when the TSV rows are hidden.
+See [known differences](format-known-differences.md) for Calc-displayed
+spellings that the grammar refuses. The claim is limited to the measured
+population and seeded sample in en-US; no other locale or fill width is
+claimed.
 
 For code fields containing a TAB, CR or LF, the TSV uses `json:` followed by a
 JSON string; all readers decode it before scanning or grading. Ordinary code
@@ -97,7 +127,7 @@ NF_SYMBOLTYPE_FRAC_FDIV
 <!-- classes-begin -->
 | Key | Class | Scanner tokens / keywords | Meaning | Codes | Values | Verdict | Answer |
 |---|---|---|---|---|---|---|---|
-| `literal` | Literal text | `NF_SYMBOLTYPE_STRING` | The ORIGINAL raw code ending in `;` creates an empty next section (zformat.cxx:1252), even when that final character belongs to `\;`, `_;` or `*;`; after the third section it also hides text (1271). Thus `0\;` displays empty for negatives and `0;-0;0\;` hides text. Within a body, quoted text, a backslash plus the next character, and the unquoted characters `$ + - ( )` as a prefix (before the first placeholder) or a suffix (after the last). A bare U+0020 blank is retained inside a format body and as a suffix, but deleted in `SsStart` before the body, including after a section separator, colour, condition or plain locale prefix. Currency `[$symbol]` and calendar `[~id]` enter the body themselves, so blanks after them remain. Quoted or backslash-escaped prefix blanks remain. The `sections` row owns bare leading, interior and suffix blanks, including `0 0` and `0  0` (SUPPORT). The `bare` row excludes U+0020 in all positions. Quotes and backslash keep letters such as `e`/`E` from being keywords. Generated: each affix of a fixed list (quoted words with `e`, `E`, `each`, `Each`, `EACH`; escapes `\E \e \x \0 \- \ `; bare `$ + - ( )`) before and after `0`, plus four combined codes. | generated (40 codes), e.g. `0"each"`; `\E0`; `"E"0`; `0" each e"` | `num` | **SUPPORT** | `tests/format_code_calc.tsv`, key `literal` |
+| `literal` | Literal text | `NF_SYMBOLTYPE_STRING` | The ORIGINAL raw code ending in `;` creates an empty next section (zformat.cxx:1252), even when that final character belongs to `\;`, `_;` or `*;`; after the third section it also hides text (1271). Thus `0\;` displays empty for negatives and `0;-0;0\;` hides text. Within a body, quoted text, a backslash plus the next character, and the unquoted characters `$ + - ( )` as a prefix (before the first placeholder) or a suffix (after the last). A bare U+0020 blank is retained inside a format body and as a suffix, but deleted in `SsStart` before the body, including after a section separator, colour, condition or plain locale prefix. Currency `[$symbol]` and calendar `[~id]` enter the body themselves, so blanks after them remain. Quoted or backslash-escaped prefix blanks remain. The `sections` row owns bare leading, interior and suffix blanks, including `0 0` and `0  0` (SUPPORT). The `bare` row excludes U+0020 in all positions. Quotes and backslash keep letters such as `e`/`E` from being keywords. Generated: each affix of a fixed list (quoted words with `e`, `E`, `each`, `Each`, `EACH`; escapes `\E \e \x \0 \- \ `; bare `$ + - ( )`) before and after `0`, plus four combined codes and the four literal `#FMT` witnesses required by the amendment. These witnesses remain accepted even though their correct display can equal the refusal text. | generated (44 codes), e.g. `0"each"`; `\E0`; `"E"0`; `0" each e"` | `num+text` | **SUPPORT** | `tests/format_code_calc.tsv`, key `literal` |
 | `bare` | Other unquoted characters | (characters; no type of their own) | Every unquoted character in a section that is not one of: a digit placeholder `0 # ?`; the decimal point or comma in the places the `decsep`, `thsep` and `dash` rows state; `%`; an exponent `E`/`e`; a keyword of a keyword row; a bracket of the `colour`, `condition`, `currency`, `calendar`, `elapsed` or `numeral` rows; `@`; `*`, `_`, `\` or `"` with what follows; `;` between sections; `/` of a fraction; a U+0020 space anywhere in a section; a section-leading TAB (U+0009), NBSP (U+00A0) or U+200B as covered by the sections row; or `$ + - ( )` as a prefix or suffix. This covers such a character in any position, including inside a digit run, a literal digit `1`..`9`, `'`, `:`, `!`, `~` and a letter that is not a keyword. | `0-0`; `0'e'`; `0 (E)`; `0x`; `0:0`; control `0 0`;  `0'0`; `0!`; `!0`; `10`; `01`; `0~`; `x0` | `num` | **REFUSE** | `tests/format_code_calc.tsv`, key `bare` |
 | `internal` | Scanner-internal tokens | `NF_SYMBOLTYPE_DEL`, `NF_SYMBOLTYPE_EMPTY` | `DEL` is the tokenizer's provisional type for the characters of `Next_Symbol`'s first case group; later passes give each such token one of the other types (see the character table). `EMPTY` marks a token merged into its neighbour during a rewrite. | (none) | `num` | **OUT OF SCOPE** | Neither type survives scanning as a class of its own: every source character that starts as `DEL` is owned by the row the character table names, and no spelling creates `EMPTY` directly. There is no code to ask Calc about. |
 | `sentinels` | Keyword enum bounds and aliases | `NF_KEY_NONE`, `NF_KEY_LASTKEYWORD`, `NF_KEY_FIRSTCOLOR`, `NF_KEY_LASTCOLOR`, `NF_KEYWORD_ENTRIES_COUNT` | The no-keyword value, the aliases that mark the ends of the keyword and colour ranges, and the table size. | (none) | `num` | **OUT OF SCOPE** | These enum members are not tokens: the scanner never returns them for a spelling (the aliases equal `NF_KEY_GENERAL`, `NF_KEY_BLACK` and `NF_KEY_WHITE`, which their own rows own). There is no code to ask Calc about. |
@@ -113,7 +143,7 @@ NF_SYMBOLTYPE_FRAC_FDIV
 | `blank` | Blank of a character's width `_x` | `NF_SYMBOLTYPE_BLANK` | `_` and the next character stand for a space as wide as that character. The table records the text Calc writes for it. | `0_)`; `0_E`; `0_ "each"`; `_(0_)`; crossed (15 codes), terminal `_;` in all four section positions | `num` | **REFUSE** | `tests/format_code_calc.tsv`, key `blank` |
 | `fill` | Fill `*x` | `NF_SYMBOLTYPE_STAR` | `*` and the next character repeat that character to fill the column. | `0*-`; `0*e`; `0* "each"`; crossed (29 codes), terminal `*;` in all four section positions | `num` | **OUT OF SCOPE** | The shown text is a function of the column's width and font, which a format code does not fix. The table still records what the CSV filter writes for the three codes (no fill character), and that text is not the on-screen display. |
 | `text` | Text placeholder `@` | `@` (no type of its own) | `@` stands for a text cell's content. Codes: `@` alone, in the one numeric section, in a fourth section, with literals, first of two sections, twice, and as the text section after one, two or three numeric sections (`0;@`, `0;-0;@`, `0;-0;0;@`). | `@`; `0@`; `0;0;0;@`; `0;0;0;"each "@`; `0;0;0;@" e"`; `@;0`; `"t"@@`; `0;@`; `0;-0;@`; `0;-0;0;@`; `0;-0;"zero";@`; `0.0;-0.00;"z";"t"@` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `text` |
-| `sections` | Sections | top-level `;`, `BRACKET_SYMBOLTYPE_FORMAT` | Up to 4 sections (the subformat loop of `zformat.cxx`). A code with more is the `sections-extra` row's. Generated: one to four sections without `@` (sections with `@` are the `text` row's); omitted sections (`0;`), empty sections (`0;;`, `;;;`), and a fourth section of literal text. Also generated: one and two bare blanks in each of the first three sections and a fourth text section, before/after colour prefixes and after a plain locale prefix, blank-only sections in positions one through four (one/two blanks, both terminal and followed by a separator), all-blank codes, plus quoted/escaped, interior and suffix controls and odd/even backslash runs before semicolons. Also generated: leading TAB (U+0009), NBSP (U+00A0) and U+200B in each of the four sections and after colour. Each code is run on the four numbers and a text cell.  The original raw final `;` creates an empty next section even in `\;`, `_;` or `*;` (1252); after section three it hides text (1271). Terminal `_;` and `*;` measurements are controls owned by `blank` (REFUSE) and `fill` (OUT OF SCOPE). | generated (129 codes), e.g. `0;-0`; `0;`; `0;;;`; `0;-0;0;"t"`; `"p";"n";"z";"t"` | `num+text` | **SUPPORT** | `tests/format_code_calc.tsv`, key `sections` |
+| `sections` | Sections | top-level `;`, `BRACKET_SYMBOLTYPE_FORMAT` | Up to 4 sections (the subformat loop of `zformat.cxx`). A code with more is the `sections-extra` row's. Generated: one to four sections without `@` (sections with `@` are the `text` row's); omitted sections (`0;`), empty sections (`0;;`, `;;;`), and a fourth section of literal text. Also generated: one and two bare blanks in each of the first three sections and a fourth text section, before/after colour prefixes and after a plain locale prefix, blank-only sections in positions one through four (one/two blanks, both terminal and followed by a separator), all-blank codes, plus quoted/escaped, interior and suffix controls and odd/even backslash runs before semicolons. Also generated: leading TAB (U+0009), NBSP (U+00A0) and U+200B in each of the four sections and after colour. Each code is run on the four numbers and a text cell.  The original raw final `;` creates an empty next section even in `\;`, `_;` or `*;` (1252); after section three it hides text (1271). Terminal `_;` and `*;` measurements are controls owned by `blank` (REFUSE) and `fill` (OUT OF SCOPE). | generated (130 codes), e.g. `0;-0`; `0;`; `0;;;`; `0;-0;0;"t"`; `"p";"n";"z";"t"` | `num+text` | **SUPPORT** | `tests/format_code_calc.tsv`, key `sections` |
 | `colour` | Named and indexed colours | `NF_KEY_COLOR`, `NF_KEY_BLACK`, `NF_KEY_BLUE`, `NF_KEY_GREEN`, `NF_KEY_CYAN`, `NF_KEY_RED`, `NF_KEY_MAGENTA`, `NF_KEY_BROWN`, `NF_KEY_GREY`, `NF_KEY_YELLOW`, `NF_KEY_WHITE`, `BRACKET_SYMBOLTYPE_COLOR` | A bracketed colour at the start of a section sets the text colour and adds no text. Generated: the ten names, lower and mixed case, `COLOR1`, `COLOR5`, `COLOR56`, `COLOR57`, `COLOR64`, all 64 canonical indexed spellings `[COLOR1]` through `[COLOR64]`, colours in a second section, and one/two blanks immediately after the opening bracket of a named colour. Indexed colours require exactly `COLOR` and a canonical decimal in 1..64; leading zeros and any blank inside indexed brackets are REFUSE, even where Calc displays text. | generated (81 codes), e.g. `[RED]0`; `[COLOR56]0`; `[COLOR57]0`; `0;[RED]0` | `num+text` | **SUPPORT** | `tests/format_code_calc.tsv`, key `colour` |
 | `condition` | Conditions | bracket comparison `[<n]`, `[<=n]`, `[=n]`, `[<>n]`, `[>=n]`, `[>n]`: `NUMBERFORMAT_OP_LT`, `NUMBERFORMAT_OP_LE`, `NUMBERFORMAT_OP_EQ`, `NUMBERFORMAT_OP_NE`, `NUMBERFORMAT_OP_GE`, `NUMBERFORMAT_OP_GT` | A comparison at the start of a section chooses the section for values that meet it. Bare blanks after it, and inside the comparison before its number, are deleted. The cross includes one and two blanks with unspaced controls. | `[<0]0;0`; `[>=1E3]0.0E+0;0`; `[=2]0" each";0`; `[>0]"p";[<0]"n";"z"`; `[>0]0;[<0]-0;0;@`; `[<100]0;0;@`; `[<>0]0;"z"` ; crossed (87 codes), e.g. `[>0] 0;0`; `[>0]  0;0`; `[< 0]0;0` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `condition` |
 | `bracket-error` | Malformed bracket | `BRACKET_SYMBOLTYPE_ERROR` | A bracket the parser cannot read: empty, a doubled or reversed comparison, or an unknown word. | `[]0`; `[<<0]0`; `[=>0]0`; `[>>1]0`; `[<=>1]0`; `[X]0` | `num` | **REFUSE** | `tests/format_code_calc.tsv`, key `bracket-error` |
@@ -537,7 +567,7 @@ The terminal population crosses each combining label with all four positions,
 and quoted-semicolon controls. IsCombiningSymbol is a two-state parity fold
 over exactly `\`, `_`, `*`: all words of lengths 1, 2 and 3 cover every label,
 both parities and mixed adjacency. Longer runs repeat that same transition;
-characters outside that alphabet terminate it. This closes separator detection,
+characters outside that alphabet terminate it. This tests separator detection,
 not the downstream rendering of every possible combining run. Numeric suffix
 helpers read arbitrary data: their bounds and prefix parse, rather than all
 integers, are witnessed by the numeral and locale populations.

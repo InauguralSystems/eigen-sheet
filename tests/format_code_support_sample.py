@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Fresh SUPPORT codes against Calc, with num+text and exact displayed bytes.
+
+Each code is recorded in its own fresh Calc document by format_code_calc's
+normal API/CSV route. The fixed-seed generator composes the SUPPORT class
+productions; verdict is consulted only to select candidates. The TSV supplies
+membership exclusions, never expected answers. --hide-tsv removes past findings
+from those exclusions and forces their SUPPORT cases into the live sample.
+"""
+import argparse
+import hashlib
+import json
+import os
+import random
+import sys
+import tempfile
+import time
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import format_code_calc as calc
+from diff_vs_format import eigen_values
+from format_code_one_sided import VALUES, candidate, held_out_codes
+from format_code_verdict import verdict
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SEED = 10320261203
+CODES = 750
+
+
+def tsv_codes(hide=False):
+    with open(calc.TSV, encoding="utf-8") as stream:
+        lines = stream.read().split("\n")
+    assert lines[0] == "key\tcode\tvalue\tcalc"
+    codes = {calc.parse_record(line)[1] for line in lines[1:] if line}
+    return codes - held_out_codes() if hide else codes
+
+
+def sample_codes(seed=SEED, count=CODES, hide=False):
+    assert 1 <= count <= 1000
+    excluded = tsv_codes(hide)
+    forced = sorted(c for c in held_out_codes() if hide and c not in excluded and verdict(c) == "SUPPORT")
+    assert len(forced) <= count, "sample too small for the held-out SUPPORT findings"
+    rng = random.Random(seed)
+    codes = dict.fromkeys(forced)
+    attempts = 0
+    while len(codes) < count and attempts < count * 1000:
+        attempts += 1
+        code = candidate(rng)
+        if code not in excluded and verdict(code) == "SUPPORT":
+            codes.setdefault(code, None)
+    assert len(codes) == count, "only %d fresh SUPPORT codes after %d attempts" % (len(codes), attempts)
+    assert not set(codes) & excluded
+    assert all(verdict(code) == "SUPPORT" for code in codes)
+    return list(codes)
+
+
+def check(codes, sheet_src, save=None):
+    cells = [("support-sample", c, v) for c in codes for v in VALUES]
+    assert calc.version().startswith(calc.LIBREOFFICE + " ")
+    answers = calc.calc_answers(cells)
+    eigen = eigen_values([(v, c, "cell-format") for _k, c, v in cells], sheet_src)
+    assert len(eigen) == len(answers) == len(cells) > 0
+    differ = 0
+    records = []
+    for (_key, code, value), shown, actual in zip(cells, answers, eigen):
+        records.append(dict(code=code, value=value, calc=shown, eigen=actual))
+        if shown is None or shown.encode("utf-8") != actual.encode("utf-8"):
+            differ += 1
+            print("DIFF SUPPORT code=%s value=%s eigen=%s calc=%s" %
+                  (json.dumps(code, ensure_ascii=False), value, json.dumps(actual, ensure_ascii=False),
+                   json.dumps(shown, ensure_ascii=False)))
+    if save:
+        with open(save, "w", encoding="utf-8") as stream:
+            for record in records:
+                stream.write(json.dumps(record, ensure_ascii=False) + "\n")
+    print("format_code_support_sample: codes=%d cells=%d differ=%d" % (len(codes), len(cells), differ))
+    return differ
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("sheet_pos", nargs="?")
+    parser.add_argument("--sheet", default=os.path.join(ROOT, "sheet.eigs"))
+    parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--count", type=int, default=CODES)
+    parser.add_argument("--hide-tsv", action="store_true")
+    parser.add_argument("--save", help="write measured JSONL answers (use /tmp/es103-fv/)")
+    args = parser.parse_args()
+    os.makedirs("/tmp/es103-fv", exist_ok=True)
+    os.environ["TMPDIR"] = tempfile.tempdir = "/tmp/es103-fv"
+    if args.save:
+        assert os.path.abspath(args.save).startswith("/tmp/es103-fv/")
+    started = time.monotonic()
+    codes = sample_codes(args.seed, args.count, args.hide_tsv)
+    digest = hashlib.sha256(json.dumps(codes, ensure_ascii=False).encode()).hexdigest()
+    print("format_code_support_sample: seed=%d codes=%d sha256=%s hide-tsv=%s" %
+          (args.seed, len(codes), digest, args.hide_tsv), flush=True)
+    differ = check(codes, args.sheet_pos or args.sheet, args.save)
+    seconds = time.monotonic() - started
+    print("format_code_support_sample: seconds=%.3f" % seconds)
+    print("examined=%d differ=%d seconds=%.3f" % (len(codes), differ, seconds))
+    return int(differ != 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

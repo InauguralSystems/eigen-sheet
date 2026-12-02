@@ -91,6 +91,7 @@ def _literal():
         out.append(affix + "0")
         out.append("0" + affix)
     out += ['(0)', '"$"0.00', '0" each e"', '"a;b"0']
+    out += ['"#FMT"', '"#FMT"""', '"#F""MT"', '"#FMT";"#FMT";"#FMT";"#FMT"']
     return out
 
 
@@ -310,6 +311,9 @@ GENERATED = {
 
 def generated(key):
     codes = GENERATED[key]()
+    if key == "sections":
+        with open(os.path.join(ROOT, "tests", "format_code_sampled.json"), encoding="utf-8") as stream:
+            codes += json.load(stream)
     assert len(codes) == len(set(codes)) > 0, "generator %s repeats a code" % key
     return codes
 
@@ -360,7 +364,7 @@ def population(rows):
     return out
 
 
-def code_verdicts(rows):
+def population_claims(rows):
     """One verdict per code, independent of the ledger's measurement key.
 
     `control CODE` and the right side of `CODE vs CONTROL` are comparison
@@ -384,6 +388,16 @@ def code_verdicts(rows):
     if conflicts:
         raise ValueError("codes with conflicting verdicts: %r" % conflicts)
     return {c: next(iter(v)) for c, v in claims.items()}
+
+
+def code_verdicts(rows):
+    """Grade every measured code with the independent total recognizer.
+
+    Measurement classes retain their provenance, including width/locale probes.
+    The positive grammar alone decides formatter support for every spelling.
+    """
+    from format_code_verdict import verdict
+    return {code: verdict(code) for _key, code, _value in population(rows)}
 
 
 def calc_answers(cells, group=lambda code: code, metadata=None):
@@ -533,7 +547,10 @@ def render(cells, answers):
 
 def version():
     soffice = next(b for b in ("soffice", "libreoffice") if shutil.which(b))
-    out = subprocess.run([soffice, "--version"], capture_output=True, text=True, timeout=120).stdout
+    with tempfile.TemporaryDirectory(prefix="format-code-version-") as tmp:
+        out = subprocess.run([soffice, "--headless", "-env:UserInstallation=file://" + tmp,
+                              "--version"], capture_output=True, text=True, timeout=120,
+                             check=True).stdout
     return out.strip()
 
 

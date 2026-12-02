@@ -36,7 +36,7 @@ part, and the totals `examined=N` and `differ=K`.  Exit 1 when K > 0 or a
 population is wrong; exit 2 when LibreOffice or its Python bridge is missing.
 Usage: tests/diff_vs_format.py [sheet.eigs]   (default: this tree's)
 """
-import csv, json, os, random, shutil, subprocess, sys, tempfile, time
+import argparse, csv, json, os, random, shutil, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True  # importing the table tools must not leave tests/__pycache__
@@ -220,7 +220,7 @@ def cross_codes(classes, verdict):
 
 # ---- eigen-sheet's side ------------------------------------------------------
 
-def eigen_program(batch):
+def eigen_program(batch, with_status=False):
     lines = ["import sheet", "s is sheet.new_sheet of null"]
     for i, (v, c, p) in enumerate(batch, 1):
         if p == "text-format":
@@ -231,12 +231,15 @@ def eigen_program(batch):
             lines.append('sheet.set_cell of [s, "A%d", "%s"]' % (i, lua_quote(cell)))
             lines.append('sheet.set_format of [s, "A%d", "%s"]' % (i, lua_quote(c)))
     lines.append("sheet.recalc of s")
-    for i in range(1, len(batch) + 1):
-        lines.append('print of ("<" + (sheet.display of [s, "A%d"]) + ">")' % i)
+    for i, (_v, code, _p) in enumerate(batch, 1):
+        if with_status:
+            lines.append('print of (json_encode of {"status": sheet.format_status of "%s", "display": sheet.display of [s, "A%d"]})' % (lua_quote(code), i))
+        else:
+            lines.append('print of (json_encode of (sheet.display of [s, "A%d"]))' % i)
     return "\n".join(lines) + "\n"
 
 
-def eigen_values(all_cells, sheet_src, batch=256):
+def _eigen_outputs(all_cells, sheet_src, batch=256, with_status=False):
     """display() for each (value, code, position); "HANG"/"CRASH" for a cell
     that cannot finish on its own."""
     tmp = tempfile.mkdtemp(prefix="eigen-sheet-format-")
@@ -248,12 +251,21 @@ def eigen_values(all_cells, sheet_src, batch=256):
         app = os.path.join(tmp, "app.eigs")
 
         def run(part, secs):
-            open(app, "w", encoding="utf-8").write(eigen_program(part))
+            open(app, "w", encoding="utf-8").write(eigen_program(part, with_status))
             rc, out = run_capped(EIGS, app, tmp, secs)
             lines = out.split("\n")[:len(part)] if rc == 0 else []
-            if any(not (l.startswith("<") and l.endswith(">")) for l in lines):
+            try:
+                decoded = [json.loads(l) for l in lines]
+            except (ValueError, TypeError):
                 return "bad", []
-            return rc, [l[1:-1] for l in lines]
+            if with_status:
+                if any(not isinstance(l, dict) or set(l) != {"status", "display"}
+                       or l["status"] not in ("accepted", "refused")
+                       or not isinstance(l["display"], str) for l in decoded):
+                    return "bad", []
+            elif any(not isinstance(l, str) for l in decoded):
+                return "bad", []
+            return rc, decoded
 
         got = []
         for b0 in range(0, len(all_cells), batch):
@@ -268,6 +280,50 @@ def eigen_values(all_cells, sheet_src, batch=256):
         return got
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def eigen_values(all_cells, sheet_src, batch=256):
+    return _eigen_outputs(all_cells, sheet_src, batch)
+
+
+def eigen_observations(all_cells, sheet_src, batch=256):
+    """Public status plus real cell/TEXT display, transported losslessly."""
+    return [(item["status"], item["display"]) if isinstance(item, dict) else (item, item)
+            for item in _eigen_outputs(all_cells, sheet_src, batch, with_status=True)]
+
+
+def check_bar(sheet_src):
+    """The real recorded-bar check, shared by the full gate and plants."""
+    classes = bar.class_rows(open(bar.DOC, encoding="utf-8").read())
+    verdicts = bar.code_verdicts(classes)
+    rows = tsv_rows()
+    assert [(k, c, v) for k, c, v, _a in rows] == bar.population(classes)
+    cells, expected = [], []
+    for key, code, value, answer in rows:
+        vd = verdicts[code]
+        positions = ("cell-format", "text-format") if vd != "SUPPORT" else ("cell-format",)
+        for position in positions:
+            cells.append((value, code, position))
+            expected.append((vd, answer if vd == "SUPPORT" else REFUSAL, key))
+    observations = eigen_observations(cells, sheet_src)
+    assert len(observations) == len(cells) > 0
+    differ = status_violations = 0
+    counts = {"SUPPORT": [0, 0], "REFUSE": [0, 0]}
+    for (value, code, position), (vd, answer, key), (status, shown) in zip(cells, expected, observations):
+        want_status = "accepted" if vd == "SUPPORT" else "refused"
+        bad_status = status != want_status
+        bad_display = shown != answer
+        status_violations += bad_status
+        differ += bad_display
+        counts[vd][0] += 1
+        counts[vd][1] += bool(bad_status or bad_display)
+        if bad_status or bad_display:
+            print("DIFF bar:%s | %s | %s | %s | status=%s expected-status=%s eigen=%s calc=%s" %
+                  (key, show(code), value, position, status, want_status, show(shown), show(answer)))
+    for vd, (n, d) in counts.items():
+        print("bar-only %s examined=%d differ=%d" % (vd, n, d))
+    print("bar-only: examined=%d status-violations=%d differ=%d" % (len(cells), status_violations, differ))
+    return status_violations + differ
 
 
 # ---- Calc's side: the bar's route, one fresh document per code --------------
@@ -364,7 +420,14 @@ def show(s):
 
 
 def main():
-    sheet_src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "sheet.eigs")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("sheet", nargs="?", default=os.path.join(REPO, "sheet.eigs"))
+    parser.add_argument("--bar-only", action="store_true")
+    args = parser.parse_args()
+    sheet_src = args.sheet
+    bar_differ = check_bar(sheet_src)
+    if args.bar_only:
+        raise SystemExit(bool(bar_differ))
     try:
         import uno  # noqa: F401
     except ImportError:
@@ -396,7 +459,7 @@ def main():
             skipped.setdefault(k, set()).add(c)
             continue
         positions = ["cell-format"]
-        if vd == "REFUSE" and not v.startswith('"'):
+        if vd == "REFUSE":
             positions.append("text-format")
         for p in positions:
             cells.append((v, c, p))
@@ -470,8 +533,8 @@ def main():
         print("diff_vs_format: examined %d, expected %d (eigen %d, calc %d), live %d" %
               (examined, want, len(eigen), len(expect), live_examined))
         sys.exit(1)
-    print("differ=%d" % (differ + live_differ))
-    sys.exit(1 if differ or live_differ else 0)
+    print("differ=%d" % (differ + live_differ + bar_differ))
+    sys.exit(1 if differ or live_differ or bar_differ else 0)
 
 
 if __name__ == "__main__":

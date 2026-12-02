@@ -1,0 +1,47 @@
+# Number-format changes in #103
+
+The Python `verdict(code)` recognizer is a positive grammar independent of
+EigenScript's formatter parser. The formatter accepts the literal, numeric,
+percent, exponent, section, colour and numeric-date productions described in
+[the syntax bar](format-code-syntax.md). Codes outside that grammar are
+refused and show `#FMT` in formatted cells and TEXT().
+
+`format_status of code` reports `accepted` or `refused`. Status and displayed
+text come from one `_fc_format` entry point and its single `_fc_parse` call;
+renderers receive parsed sections. The scientific built-in spelling lookup
+is stored with those sections. Status never comes from comparing display
+text with an error token. The four literal `#FMT` witnesses remain accepted
+and have permanent Calc measurements under the literal TSV key.
+
+The repairs follow these vendored rules:
+
+- Leading U+0020 and bracket-start blanks: `zformat.cxx:1698-1702,1734-1738`.
+  Retained TAB, NBSP and U+200B are passed as literal body text, preserving
+  UTF-8 bytes.
+- Prefixes and numeric bodies: `zforscan.cxx:823-840,1811-2468` and the
+  corresponding fill routines in `zformat.cxx:4468-4777`. Interior blanks
+  and combining semicolon/backslash literals remain in the body.
+- Implied empty sections use the original raw final semicolon at
+  `zformat.cxx:1252-1269`. Text hiding uses the mutated-buffer #83510 rule
+  at `1271-1275`, keeping scanned blank-only sections distinct from implied
+  empty sections.
+- The fourth body is typed as text at `zformat.cxx:1217-1219`, after
+  ScanFormat canonicalizes grouping at `zforscan.cxx:2392-2468`. The seeded
+  sample's grouping regression is recorded in `format_code_sampled.json`.
+- Indexed-colour acceptance follows the referee's stricter canonical
+  spelling rule: exactly `[COLORn]`, with decimal n in 1..64. Calc's own
+  looser spelling uses GetColor stripping at `zforscan.cxx:610,624` and
+  the caller rewrite at `zformat.cxx:1101-1104`; its additional accepted
+  spellings remain known formatter refusals.
+- More than four sections, including `0;-0;0;;`, `0;-0;0;"t";` and
+  `0;-0;0;0;`, remain refused under the sections-extra row.
+
+The amendment also requires refusal to be determined before TEXT() value
+coercion. Every formatted numeric, text and Boolean cell path obtains its
+result from the common entry point. Existing accepted Boolean displays are
+preserved; refused codes cannot bypass the formatter through that path.
+
+The [known-difference list](format-known-differences.md) records the measured
+Calc-displayed spellings that this grammar refuses, with a Done-when for
+additional support. No original Calc row was edited. The old 2,180, 2,940 and
+4,004 rows are checked as byte-identical subsequences.

@@ -7,3 +7,8 @@
 # An entry without a reason, for a missing file, or for a file a workflow
 # already runs is itself a failure. Adding an entry is a review decision.
 tests/format_code_calc.py  # records LibreOffice 24.2.7.2's answers into tests/format_code_calc.tsv; run by hand (--check regenerates and compares) when the bar changes; CI's format_code_classes.py checks the table against the document
+tests/format_code_verdict.py  # independent recognizer imported and checked by format_code_classes.py and format_code_one_sided.py
+tests/format_code_sections.py  # section-port self-test called by format_code_classes.py
+tests/format_code_bindings.py  # metadata/body helper checked by format_code_sections.py through format_code_classes.py; recording requires the pinned local LibreOffice
+tests/format_code_support_sample.py  # run by hand against LibreOffice 24.2.7.2 with a fixed builder seed and an independent critic seed; hosted Calc versions vary
+tests/format_code_plants.py  # one-time red/restored calibration when the formatter grammar or its checks change; serial mutation of the working tree

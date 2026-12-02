@@ -2151,7 +2151,7 @@ define _eval_factor_raw(st) as:
                 if na < 2:
                     st.err is "#ERROR"
                     return ""
-                return _apply_text_format of [_to_num of [st, targs[0]], _to_text of targs[1]]
+                return _apply_text_format of [targs[0], _to_text of targs[1], st]
             if fname == "TEXTJOIN":
                 if na < 3:
                     st.err is "#ERROR"
@@ -3381,15 +3381,22 @@ define _fc_sym(t, s) as:
 # GetColor, 541-654: n from 1 to 64). Any other bracket is refused.
 define _fc_colour(word) as:
     local w is _upper of word
+    # Bracket-start blanks are consumed by ImpNextSymbol (:1734-1738).
+    # Indexed colours deliberately require canonical decimal spelling.
+    local trimmed is w
+    loop while (len of trimmed) > 0 and (char_at of [trimmed, 0]) == " ":
+        trimmed is substr of [trimmed, 1, (len of trimmed) - 1]
     for name in ["BLACK", "BLUE", "GREEN", "CYAN", "RED", "MAGENTA", "BROWN", "GREY", "YELLOW", "WHITE"]:
-        if w == name:
+        if trimmed == name:
             return 1
-    if (len of w) < 6 or (len of w) > 7 or (substr of [w, 0, 5]) != "COLOR":
+    if word != w or (len of w) < 6 or (len of w) > 7 or (substr of [w, 0, 5]) != "COLOR":
         return 0
     local nd is substr of [w, 5, (len of w) - 5]
     for i in range of (len of nd):
         if (_is_digit of (char_at of [nd, i])) == 0:
             return 0
+    if (char_at of [nd, 0]) == "0":
+        return 0
     local k is num of nd
     if k >= 1 and k <= 64:
         return 1
@@ -3429,65 +3436,118 @@ define _fc_lex(code) as:
     local secs is []
     local cur is []
     local n is len of code
+    if n == 0:
+        return null
     local i is 0
+    local starting is 1
+    local colour is 0
+    local locale is 0
+    local mutable_last is ""
+    local hide is 0
     loop while i < n:
         local ch is char_at of [code, i]
-        if ch == ";":
-            append of [secs, cur]
-            cur is []
+        # SsStart removes only U+0020, including after a consumed prefix
+        # (zformat.cxx:1698-1702). Keep TAB/NBSP/U+200B as body text.
+        if starting == 1 and ch == " ":
             i is i + 1
-        elif ch == "\"":
-            local j is i + 1
-            loop while j < n and (char_at of [code, j]) != "\"":
-                j is j + 1
-            if j >= n:
+        elif ch == ";":
+            append of [secs, cur]
+            if (len of secs) >= 4:
                 return null
-            append of [cur, _fc_sym of ["str", substr of [code, i + 1, j - i - 1]]]
-            i is j + 1
-        elif ch == "\\":
-            if i + 1 >= n:
-                return null
-            append of [cur, _fc_sym of ["str", char_at of [code, i + 1]]]
-            i is i + 2
-        elif ch == "[":
+            cur is []
+            starting is 1
+            colour is 0
+            locale is 0
+            mutable_last is ";"
+            i is i + 1
+            if i == n and (len of secs) == 3:
+                # Raw final ';' creates an implied empty next section.
+                # The fourth implied TEXT section hides text (:1252-1275).
+                hide is 1
+        elif ch == "[" and starting == 1:
             local j is i + 1
             loop while j < n and (char_at of [code, j]) != "]":
                 j is j + 1
-            if j >= n or (len of cur) > 0:
+            if j >= n:
                 return null
-            if (_fc_colour of (substr of [code, i + 1, j - i - 1])) == 0:
+            local word is substr of [code, i + 1, j - i - 1]
+            if (len of secs) == 3 or colour == 1 or locale == 1 or j + 1 >= n or (char_at of [code, j + 1]) == ";":
                 return null
-            append of [cur, _fc_sym of ["colour", ""]]
-            i is j + 1
-        elif ch == "#" or ch == "0" or ch == "?" or ch == "." or ch == "," or ch == "%" or ch == "-" or ch == " " or ch == "/":
-            append of [cur, _fc_sym of ["del", ch]]
-            i is i + 1
-        elif ch == "$" or ch == "+" or ch == "(" or ch == ")":
-            append of [cur, _fc_sym of ["str", ch]]
-            i is i + 1
-        elif (_is_alpha of ch) == 1:
-            local nx is ""
-            if i + 1 < n:
-                nx is char_at of [code, i + 1]
-            if (_upper of ch) == "E":
-                if nx == "+" or nx == "-":
-                    append of [cur, _fc_sym of ["exp", ch + nx]]
-                    i is i + 2
-                elif nx == "0" or nx == "#":
-                    append of [cur, _fc_sym of ["exp", ch]]
-                    i is i + 1
-                else:
+            if word == "$-409":
+                if locale == 1:
                     return null
+                locale is 1
             else:
-                local kw is _fc_date_keyword of [code, i]
-                if kw == "":
+                if colour == 1 or (_fc_colour of word) == 0:
                     return null
-                append of [cur, _fc_sym of ["date", kw]]
-                i is i + (len of kw)
+                # Fourth-section colour fallbacks remain outside the grammar.
+                if (len of secs) == 3:
+                    return null
+                colour is 1
+            mutable_last is "]"
+            i is j + 1
         else:
-            return null
+            starting is 0
+            hide is 0
+            if ch == "\"":
+                local j is i + 1
+                loop while j < n and (char_at of [code, j]) != "\"":
+                    j is j + 1
+                if j >= n:
+                    return null
+                append of [cur, _fc_sym of ["str", substr of [code, i + 1, j - i - 1]]]
+                i is j + 1
+            elif ch == "\\":
+                if i + 1 >= n:
+                    return null
+                append of [cur, _fc_sym of ["str", char_at of [code, i + 1]]]
+                i is i + 2
+            elif ch == "#" or ch == "0" or ch == "?" or ch == "." or ch == "," or ch == "%" or ch == "-" or ch == " " or ch == "/":
+                append of [cur, _fc_sym of ["del", ch]]
+                i is i + 1
+            elif (substr of [code, i, 2]) == " " or (substr of [code, i, 3]) == "​":
+                local width is 2
+                if (substr of [code, i, 3]) == "​":
+                    width is 3
+                append of [cur, _fc_sym of ["headspace", substr of [code, i, width]]]
+                i is i + width
+            elif ch == "$" or ch == "+" or ch == "(" or ch == ")" or ch == "\t":
+                local kind is "str"
+                if ch == "\t" or ch == " " or ch == "​":
+                    kind is "headspace"
+                append of [cur, _fc_sym of [kind, ch]]
+                i is i + 1
+            elif (_is_alpha of ch) == 1:
+                local nx is ""
+                if i + 1 < n:
+                    nx is char_at of [code, i + 1]
+                if (_upper of ch) == "E":
+                    if nx == "+" or nx == "-":
+                        append of [cur, _fc_sym of ["exp", ch + nx]]
+                        i is i + 2
+                    elif nx == "0" or nx == "#":
+                        append of [cur, _fc_sym of ["exp", ch]]
+                        i is i + 1
+                    else:
+                        return null
+                else:
+                    local kw is _fc_date_keyword of [code, i]
+                    if kw == "":
+                        return null
+                    append of [cur, _fc_sym of ["date", kw]]
+                    i is i + (len of kw)
+            else:
+                return null
+            mutable_last is char_at of [code, i - 1]
+    local scanned_index is len of secs
     append of [secs, cur]
-    return secs
+    if (len of cur) > 0 and (char_at of [code, n - 1]) == ";" and (len of secs) < 4:
+        append of [secs, []]
+    # #83510 reads the mutated buffer's final character, even when the
+    # third section was blanks, or its semicolon was escaped (:1271).
+    if scanned_index == 2 and mutable_last == ";" and ((char_at of [code, n - 1]) != ";" or (len of cur) > 0):
+        hide is 1
+    return {"raw": secs, "hide": hide}
 
 define _fc_is_del(sym, chars) as:
     if sym.t != "del":
@@ -3504,7 +3564,7 @@ define _fc_text_section(syms, start) as:
     for i in range of (len of syms):
         if i >= start:
             local sym is syms[i]
-            if sym.t == "str" or (_fc_is_del of [sym, "- "]) == 1:
+            if sym.t == "str" or sym.t == "headspace" or (_fc_is_del of [sym, "- "]) == 1:
                 append of [toks, _fc_sym of ["str", sym.s]]
             else:
                 return null
@@ -3516,13 +3576,34 @@ define _fc_text_section(syms, start) as:
 # A date section (FinalScan's DATE branch, 2470): Y/M/D fields; a separator
 # - / . , or space and any text are written as they stand.
 define _fc_date_section(syms, start) as:
+    # Positive date production: YMD, DMY or MDY with matching separators.
+    local fields is []
+    for i in range of (len of syms):
+        if syms[i].t == "date":
+            append of [fields, i]
+    if (len of fields) != 3:
+        return null
+    local a is fields[0]
+    local b is fields[1]
+    local c is fields[2]
+    if b != a + 2 or c != b + 2:
+        return null
+    if (_fc_is_del of [syms[a + 1], "-/. "]) == 0 or syms[a + 1].s != syms[b + 1].s or syms[a + 1].s == " ":
+        return null
+    local order is (char_at of [syms[a].s, 0]) + (char_at of [syms[b].s, 0]) + (char_at of [syms[c].s, 0])
+    if order != "YMD" and order != "DMY" and order != "MDY":
+        return null
+    for i in range of (len of syms):
+        if i < a or i > c:
+            if syms[i].t != "str" and syms[i].t != "headspace" and (_fc_is_del of [syms[i], "- "]) == 0:
+                return null
     local toks is []
     for i in range of (len of syms):
         if i >= start:
             local sym is syms[i]
             if sym.t == "date":
                 append of [toks, sym]
-            elif sym.t == "str" or (_fc_is_del of [sym, "-/., "]) == 1:
+            elif sym.t == "str" or sym.t == "headspace" or (_fc_is_del of [sym, "-/., "]) == 1:
                 append of [toks, _fc_sym of ["str", sym.s]]
             else:
                 return null
@@ -3549,10 +3630,12 @@ define _fc_number_section(syms, start) as:
     local i is start
     loop while i < n:
         local sym is syms[i]
-        if sym.t == "str":
+        if sym.t == "str" or sym.t == "headspace":
             append of [out, sym]
         elif sym.t == "exp":
             if exp == 1 or pct > 0:
+                return null
+            if i + 1 >= n or (_fc_is_del of [syms[i + 1], "0#"]) == 0:
                 return null
             exp is 1
             if decsep == 1:
@@ -3569,7 +3652,7 @@ define _fc_number_section(syms, start) as:
             return null
         elif (_fc_is_del of [sym, "#0?"]) == 1:
             # A placeholder after a divisor comma is an error (1967).
-            if thou > 0:
+            if (thou > 0 and exp == 0) or (exp == 1 and sym.s == "?"):
                 return null
             append of [out, _fc_sym of ["digit", sym.s]]
             counter is counter + 1
@@ -3599,6 +3682,8 @@ define _fc_number_section(syms, start) as:
             if exp == 1:
                 return null
             if prev_digit == 1 and next_digit == 1:
+                if decsep == 1:
+                    return null
                 group is 1
             elif prev_digit == 1:
                 loop while i < n and (_fc_is_del of [syms[i], ","]) == 1:
@@ -3634,10 +3719,22 @@ define _fc_number_section(syms, start) as:
             if first < 0:
                 first is k
             last is k
+    local after_exponent is 0
     for k in range of (len of out):
         local t is out[k].t
+        if t == "exp":
+            after_exponent is 1
+        if t == "headspace":
+            if k >= first:
+                return null
+            out[k].t is "str"
         if (t == "str" or t == "percent") and k > first and k < last:
-            return null
+            if t != "str" or after_exponent == 1:
+                return null
+            for c in range of (len of out[k].s):
+                local ch is char_at of [out[k].s, c]
+                if ch != " " and ch != ";" and ch != "\\":
+                    return null
     # Grouping separators go back in at every third integer place from the
     # right, never before the leftmost symbol, and one left of the first
     # digit is removed again (2392-2452).
@@ -3716,17 +3813,34 @@ define _fc_section(syms) as:
 # it (zformat.cxx's subformat loop; `@` is a class this code refuses).
 # null when refused.
 define _fc_parse(code) as:
-    local raw is _fc_lex of code
-    if raw == null or (len of raw) > 4:
+    local lexed is _fc_lex of code
+    if lexed == null:
         return null
+    local raw is lexed.raw
     local secs is []
     for k in range of (len of raw):
-        local sec is _fc_section of raw[k]
-        if sec == null:
-            return null
-        if k == 3 and sec.kind != "text" and sec.kind != "empty":
-            return null
+        local sec is null
+        if k == 3:
+            # Every recognized fourth body is text (:1217-1219).
+            local toks is []
+            for sym in raw[k]:
+                if sym.t != "str" and sym.t != "headspace" and (_fc_is_del of [sym, "-#0?.,% "]) == 0:
+                    return null
+                append of [toks, _fc_sym of ["str", sym.s]]
+            sec is {"kind": "text", "toks": toks}
+            # ScanFormat canonicalizes grouping before the caller forces
+            # the fourth type to TEXT (zforscan.cxx:2392-2468;
+            # zformat.cxx:1217-1219). Its placeholders then display literally.
+            local numbered is _fc_section of raw[k]
+            if numbered != null and numbered.kind == "number":
+                sec.toks is numbered.toks
+        else:
+            sec is _fc_section of raw[k]
+            if sec == null:
+                return null
         append of [secs, sec]
+    secs[0].hide_text is lexed.hide
+    secs[0].builtin_e is _fc_builtin_e of code
     return secs
 
 define _fc_insert(s, k, t) as:
@@ -4110,10 +4224,7 @@ define _fc_civil(day) as:
 
 # The text a format code gives a number (TEXT() when in_text is 1, a
 # formatted cell when 0); _FC_REFUSED for a code outside the bar.
-define _fc_apply(value, code) as:
-    local secs is _fc_parse of code
-    if secs == null:
-        return _FC_REFUSED
+define _fc_render_number(value, secs) as:
     local nix is _fc_pick of [secs, value]
     local sec is secs[nix]
     local v is value
@@ -4126,27 +4237,63 @@ define _fc_apply(value, code) as:
     if sec.kind == "date":
         return _fc_date of [sec, v]
     if sec.kind == "scientific":
-        return _fc_scientific of [sec, v, nix, _fc_builtin_e of code]
+        return _fc_scientific of [sec, v, nix, secs[0].builtin_e]
     return _fc_number of [sec, v, nix]
 
 # The text a format code gives a text cell (zformat.cxx GetOutputString for
 # a string, 2198): a code with a fourth section writes that section's text
 # (empty hides the cell's text); with fewer, the text is shown as it is.
-define _fc_apply_text(text, code) as:
+define _fc_render_text(text, secs) as:
+    if (len of secs) == 4 and (len of secs[3].toks) > 0:
+        return _fc_join of secs[3]
+    if secs[0].hide_text == 1:
+        return ""
+    return text
+
+# The single parse entry point for status, cell display and TEXT(). It
+# returns acceptance and display together. Rendering receives the parsed
+# sections and never scans the code again. The referee amendment separates
+# refusal from valid literal output such as "#FMT".
+# mode 1 is a text cell, mode 3 a Boolean cell; other modes render a number.
+# state is supplied
+# only by TEXT(), so a refused code is decided before value coercion.
+define _fc_format(value, code, mode, state) as:
     local secs is _fc_parse of code
     if secs == null:
-        return _FC_REFUSED
-    if (len of secs) < 4:
-        return text
-    return _fc_join of secs[3]
+        return {"status": "refused", "display": _FC_REFUSED}
+    local shown is ""
+    if mode == 3:
+        if value.b == 1:
+            shown is "TRUE"
+        else:
+            shown is "FALSE"
+    elif mode == 1:
+        shown is _fc_render_text of [value, secs]
+    else:
+        local v is value
+        if state != null:
+            v is _to_num of [state, value]
+        shown is _fc_render_number of [v, secs]
+    return {"status": "accepted", "display": shown}
+
+# Acceptance uses the same entry point as every formatted display. No
+# independent lexer, verdict inference from text, or second parse exists.
+define format_status(code) as:
+    return (_fc_format of [0, code, 2, null]).status
+
+define _fc_apply(value, code) as:
+    return (_fc_format of [value, code, 0, null]).display
+
+define _fc_apply_text(text, code) as:
+    return (_fc_format of [text, code, 1, null]).display
 
 # Format a numeric value with a format code: the shared core of TEXT() and
 # per-cell number formats.
 define _apply_format(value, code) as:
     return _fc_apply of [value, code]
 
-define _apply_text_format(value, code) as:
-    return _fc_apply of [value, code]
+define _apply_text_format(value, code, state) as:
+    return (_fc_format of [value, code, 0, state]).display
 
 # Display string for a cell: error token, number, text literal, or "".
 define display(sheet, addr) as:
@@ -4163,6 +4310,8 @@ define display(sheet, addr) as:
                 return _fc_apply_text of [v, sheet.formats[a]]
             return v
         if (_is_bool of v) == 1:
+            if (has_key of [sheet.formats, a]):
+                return (_fc_format of [v, sheet.formats[a], 3, null]).display
             if v.b == 1:
                 return "TRUE"
             return "FALSE"

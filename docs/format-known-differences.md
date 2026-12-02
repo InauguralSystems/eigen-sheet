@@ -1,6 +1,8 @@
 # Known formatter differences for #103
 
-Every code outside the positive grammar shows `#FMT`. Calc displays the
+Every code outside the positive grammar is refused by `format_status` and
+shows `#FMT`. A SUPPORT literal can correctly display the same text while
+its status remains accepted. Calc displays the
 codes in the [full measured list](format-known-differences.json). The list
 contains raw code spellings and exact recorded text, with no normalization.
 Its entries include width and locale probes measured only in the recording

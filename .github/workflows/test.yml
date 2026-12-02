@@ -41,6 +41,10 @@ jobs:
         run: python3 tests/issue_103_negative_zero.py
       - name: Every format code finishes (seeded sweep, formatted or refused)
         run: python3 tests/format_code_sweep.py
+      - name: Positive formatter grammar agrees with display on 20000 codes
+        run: python3 tests/format_code_one_sided.py
+      - name: Format status distinguishes literal output and covers Booleans
+        run: python3 tests/format_code_status.py
       - name: Issue 71 IRR no-root regression
         run: python3 tests/issue_71_irr_no_root.py
       - name: Issue 76 malformed formula and overflow oracle

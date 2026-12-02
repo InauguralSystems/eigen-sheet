@@ -26,7 +26,7 @@ ORACLE = os.path.join(HERE, "format_code_sections_calc.json")
 VERDICT_DEPENDENCIES = {
     "": "REFUSE", "0'e'": "REFUSE", "0 (E)": "REFUSE",
     "0.0E+0%": "REFUSE", "SS,0": "REFUSE", "SS.0#": "REFUSE",
-    "0***;0": "OUT OF SCOPE", "0*\\*;0": "OUT OF SCOPE", "0*_*;0": "OUT OF SCOPE",
+    "0***;0": "REFUSE", "0*\\*;0": "REFUSE", "0*_*;0": "REFUSE",
 }
 
 
