@@ -53,10 +53,30 @@ coercion. Every formatted numeric, text and Boolean cell path obtains its
 result from the common entry point. Existing accepted Boolean displays are
 preserved; refused codes cannot bypass the formatter through that path.
 
+Criterion 4b adds TEXT() text arguments. Calc first tries numeric conversion
+and then uses text formatting for nonnumeric strings, including empty text
+(`interpr1-text.cxx:23-103`, excerpt of `ScText` at upstream
+`interpr1.cxx:9868-9948`). The shared entry point now takes that text fallback
+without setting a value error; numeric strings such as `12` still use numeric
+formatting. Refusal is decided before either path. Cell display is unchanged.
+
+The TSV records direct Calc formulas under `text-arg:literal` and
+`text-arg:cell` value tags for `each`, empty text and `12`. These are separate
+measurements from formatted cells; for example a text cell containing `12`
+keeps its text while TEXT() can format it as a number. A referenced empty
+text is stored with `=""`, so it remains text rather than a blank cell.
+`number-arg` tags also measure the four numbers in both positions. Every
+SUPPORT code in the original TSV and both original 750-code samples is
+measured in its own fresh Calc document. The sample manifest preserves the
+codes drawn with seeds 10320261203 and 10320261204 before these append-only
+observations were added. Replaying those two original samples retains their
+original cell-population exclusions; new seeds exclude every TSV code,
+including the new formula observations. Other text arguments are not claimed.
+
 The [known-difference list](format-known-differences.md) records the measured
 Calc-displayed spellings that this grammar refuses, with a Done-when for
 additional support. No original Calc row was edited. The old 2,180, 2,940 and
-4,004 rows are checked as byte-identical subsequences.
+4,004, 4,419 and 4,459 rows are checked as byte-identical subsequences.
 
 The SUPPORT check has two independent proposal populations. `candidate()`
 composes numeric, literal, date, colour and section productions, under seed
