@@ -395,6 +395,7 @@ def main():
         if keys.count(k) != 1:
             fail("row key %s occurs %d times" % (k, keys.count(k)))
 
+    verdicts = {}
     try:
         verdicts = fcc.code_verdicts(rows)
         report("codes with exactly one verdict", len(verdicts),
@@ -575,6 +576,8 @@ def main():
     for r in rows:
         if r["key"] in fcc.CROSSED:
             gen = fcc.CROSSED[r["key"]]()
+            if len(gen) != len(set(gen)):
+                fail("crossed row %s repeats a code" % r["key"])
             n = re.search(r"crossed \((\d+) codes\)", r["codes"])
             if not n or int(n.group(1)) != len(gen):
                 fail("row %s states %s crossed codes; the generator makes %d"
@@ -654,7 +657,7 @@ def main():
             fail("malformed TSV line %r" % l)
             continue
         have.append(tuple(f[:3]))
-        if f[3] == "REJECTED" and f[0] in fcc.GENERATED:
+        if f[3] == "REJECTED" and verdicts.get(f[1]) == "SUPPORT":
             fail("Calc rejects the SUPPORT code %r of row %s" % (f[1], f[0]))
     for c in sorted(set(want) - set(have)):
         fail("format_code_calc.tsv has no answer for %r" % (c,))

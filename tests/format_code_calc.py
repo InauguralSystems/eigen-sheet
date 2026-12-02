@@ -284,7 +284,7 @@ def _section_edges():
             out.append("[" + word + suffix)
     out += ["[nAtNuM1]0", "[dBnUm1]0", "[DBNum0]0",
             "[$-F800]YYYY-MM-DD", "[$-F400]HH:MM:SS"]
-    return out + bracket_whitespace_codes()
+    return list(dict.fromkeys(out + bracket_whitespace_codes()))
 
 
 # REFUSE rows whose codes are crossed by a generator as well as listed.

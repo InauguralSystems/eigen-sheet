@@ -393,7 +393,7 @@ def main():
     for k, c, v, a in rows:
         vd = code_verdict[c]
         if vd == "OUT OF SCOPE":
-            skipped[k].add(c)
+            skipped.setdefault(k, set()).add(c)
             continue
         positions = ["cell-format"]
         if vd == "REFUSE" and not v.startswith('"'):

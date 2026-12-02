@@ -1,53 +1,53 @@
-PLANT A rc=1 seconds=4.10
+PLANT A rc=1 seconds=3.10
 FAIL: section-scan port condition differs at if@1682:else: c == ';' expected c == '['
 FAIL: section-scan port condition differs at if@1682:then: c == ';' expected c == '['
 FAIL: section-scan port condition differs at if@1687:else: c == '[' expected c == ';'
 format_code_classes: FAIL (4)
 RESTORED A rc=0 format_code_classes: all sets examined
-PLANT B rc=1 seconds=3.85
+PLANT B rc=1 seconds=3.11
 FAIL: section-scan port condition differs at if@1698:else: c in ' \t' expected c == ' '
 FAIL: section-scan port condition differs at if@1698:then: c in ' \t' expected c == ' '
 FAIL retained whitespace '\t0;-0;0;"t"': [{'offset': 0, 'char': '\t', 'state': 'SsStart'}]
 format_code_classes: FAIL (3)
 RESTORED B rc=0 format_code_classes: all sets examined
-PLANT E rc=1 seconds=4.07
+PLANT E rc=1 seconds=3.11
 FAIL caller cancel '[RED][BLUE]0': None expected 'color prefix'
 FAIL port/Calc verdict '[RED][BLUE]0': port=True Calc=False
 FAIL arm has no Calc output binding: caller@903:then
 format_code_classes: FAIL (1)
 RESTORED E rc=0 format_code_classes: all sets examined
-PLANT F rc=1 seconds=3.87
+PLANT F rc=1 seconds=3.14
 FAIL: caller loop no BAR code reaches caller@839:else
 FAIL: caller loop reached by BAR codes: examined 78 of 79
 FAIL: caller loop accounted arms: examined 131 of 132
 format_code_classes: FAIL (4)
 RESTORED F rc=0 format_code_classes: all sets examined
-PLANT G rc=1 seconds=4.33
+PLANT G rc=1 seconds=3.11
 FAIL: section-scan port condition differs at case@1734: c in ' \t' expected c == &#x27; &#x27;
 FAIL bracket whitespace deletion '[\tRED]0': [{'offset': 1, 'char': '\t', 'state': 'SsGetBracketed'}]
 FAIL bracket whitespace deletion '[\t>0]0;0': [{'offset': 1, 'char': '\t', 'state': 'SsGetBracketed'}]
 format_code_classes: FAIL (2)
 RESTORED G rc=0 format_code_classes: all sets examined
-PLANT H rc=1 seconds=3.26
+PLANT H rc=1 seconds=3.50
 FAIL: section-scan port condition differs at case@1910: c in ' \t' expected c == &#x27; &#x27;
 FAIL bracket whitespace deletion '[<\t>5]"a";"b"': [{'offset': 2, 'char': '\t', 'state': 'SsGetCon'}]
 FAIL bracket whitespace deletion '[<\t=5]"a";"b"': [{'offset': 2, 'char': '\t', 'state': 'SsGetCon'}]
 format_code_classes: FAIL (2)
 RESTORED H rc=0 format_code_classes: all sets examined
-PLANT I rc=1 seconds=3.15
+PLANT I rc=1 seconds=3.40
 FAIL: section-scan port condition differs at number@1449:then: self.buf[self.pos] in ' \t' expected self.buf[self.pos] == ' '
 FAIL: section-scan port condition differs at number@1449:else: self.buf[self.pos] in ' \t' expected self.buf[self.pos] == ' '
 FAIL bracket whitespace deletion '[<\t>5]"a";"b"': [{'offset': 2, 'char': '\t', 'state': 'ImpGetNumber'}]
 format_code_classes: FAIL (3)
 RESTORED I rc=0 format_code_classes: all sets examined
-PLANT K rc=1 seconds=3.24
+PLANT K rc=1 seconds=3.11
 FAIL blank-only ';-0;0;': mode=passthrough calc="" expected="each"
 FAIL blank-only '0;;0;': mode=passthrough calc="" expected="each"
 FAIL blank-only '0;-0;0;': mode=passthrough calc="" expected="each"
 FAIL Calc handoff '0;' -> '0': canonical='0' expected='0;'
 format_code_classes: FAIL (1)
 RESTORED K rc=0 format_code_classes: all sets examined
-PLANT M rc=1 seconds=3.20
+PLANT M rc=1 seconds=3.14
 FAIL Calc selected body '\t0;-0;0;"t"' -> '0' | 1234.5: body="1235" Calc="\t1235"
 FAIL Calc selected body '\t0;-0;0;"t"' -> '0' | 45000.75: body="45001" Calc="\t45001"
 FAIL Calc selected body '  ;-0;0;' -> '0' | 1234.5: body="1235" Calc=""
@@ -55,7 +55,7 @@ FAIL Calc selection '  ;-0;0;' | -1234.5: port="" Calc="-1235"
 FAIL Calc selection ' ;-0;0;' | -1234.5: port="" Calc="-1235"
 format_code_classes: FAIL (1)
 RESTORED M rc=0 format_code_classes: all sets examined
-PLANT N rc=1 seconds=3.22
+PLANT N rc=1 seconds=3.14
 FAIL Calc selection '"p";' | -1234.5: port="p" Calc=""
 FAIL Calc selection '"p";"n";' | 0: port="p" Calc=""
 FAIL Calc selected body '"p";"n";' -> '"p"' | 0: body="p" Calc=""
@@ -63,13 +63,13 @@ FAIL Calc selection '"p";' | -1234.5: port="p" Calc=""
 FAIL Calc selection '"p";"n";' | 0: port="p" Calc=""
 format_code_classes: FAIL (1)
 RESTORED N rc=0 format_code_classes: all sets examined
-PLANT O rc=1 seconds=3.18
+PLANT O rc=1 seconds=3.41
 FAIL port/Calc verdict '[BROWN]0': port=False Calc=True
 FAIL: section port self-test against Calc TSV
 FAIL port/Calc verdict '[BROWN]0': port=False Calc=True
 format_code_classes: FAIL (1)
 RESTORED O rc=0 format_code_classes: all sets examined
-PLANT Q rc=1 seconds=3.15
+PLANT Q rc=1 seconds=3.38
 FAIL Calc handoff '[<0]"p";[<45000.75]"n";"z"' -> '[<45000.75]"p";[<0.0]"n";"z"': canonical='UNMEASURED' expected='[<0]"p";[<45000.75]"n";"z"'
 FAIL Calc selection '[<0]"p";[<45000.75]"n";"z"' | 1234.5: port="p" Calc="n"
 FAIL Calc selected body '[<0]"p";[<45000.75]"n";"z"' -> '"p"' | 1234.5: body="p" Calc="n"
@@ -77,31 +77,31 @@ FAIL Calc handoff '[<0]"p";[<45000.75]"n";"z"' -> '[<45000.75]"p";[<0.0]"n";"z"'
 FAIL Calc handoff '[<0]"p";[<=45000.75]"n";"z"' -> '[<45000.75]"p";[<=0.0]"n";"z"': canonical='UNMEASURED' expected='[<0]"p";[<=45000.75]"n";"z"'
 format_code_classes: FAIL (1)
 RESTORED Q rc=0 format_code_classes: all sets examined
-PLANT J-own-raw rc=1 seconds=3.44
+PLANT J-own-raw rc=1 seconds=3.39
 FAIL: caller-scan port condition differs at caller@1252:else: index < 3 and self.code.endswith(';') and (not self.combining(len(self.buf) - 2)) expected index < 3 and self.code.endswith(';')
 FAIL: caller-scan port condition differs at caller@1252:then: index < 3 and self.code.endswith(';') and (not self.combining(len(self.buf) - 2)) expected index < 3 and self.code.endswith(';')
 FAIL Calc selected body '0;0*;' -> '0' | 0: body="0" Calc=""
 format_code_classes: FAIL (3)
 RESTORED J-own-raw rc=0 format_code_classes: all sets examined
-PLANT P-own-colour rc=1 seconds=3.28
+PLANT P-own-colour rc=1 seconds=3.12
 FAIL caller '[red] 0': buffer='[BLUE]0' start=6 expected '[RED]0'/5
 FAIL Calc handoff '  [RED]0' -> '[BLUE]0': canonical='[BLUE]0' expected='[RED]0'
 FAIL Calc handoff '  [RED]0' -> '[BLUE]0': canonical='[BLUE]0' expected='[RED]0'
 format_code_classes: FAIL (1)
 RESTORED P-own-colour rc=0 format_code_classes: all sets examined
-PLANT T-own-text rc=1 seconds=3.21
+PLANT T-own-text rc=1 seconds=3.12
 FAIL blank-only ';-0;0;': mode=passthrough calc="" expected="each"
 FAIL blank-only '0;;0;': mode=passthrough calc="" expected="each"
 FAIL blank-only '0;-0;;': mode=passthrough calc="" expected="each"
 format_code_classes: FAIL (1)
 RESTORED T-own-text rc=0 format_code_classes: all sets examined
-PLANT U-own-empty-type rc=1 seconds=3.57
+PLANT U-own-empty-type rc=1 seconds=3.13
 FAIL Calc selection '"p";' | -1234.5: port="-1234.5" Calc=""
 FAIL Calc selection '"p";"n";' | 0: port="0" Calc=""
 FAIL Calc selection '*;' | -1234.5: port="-1234.5" Calc=""
 format_code_classes: FAIL (1)
 RESTORED U-own-empty-type rc=0 format_code_classes: all sets examined
-PLANT V-own-interior-star rc=1 seconds=3.23
+PLANT V-own-interior-star rc=1 seconds=3.18
 FAIL Calc selected body '0*;0' -> '0*' | 1234.5: body=REJECTED Calc="1235"
 FAIL Calc selected body '0*;0' -> '0*' | 0: body=REJECTED Calc="00"
 FAIL Calc selected body '0*;0' -> '0*' | 45000.75: body=REJECTED Calc="45001"
@@ -109,4 +109,8 @@ FAIL Calc selected body '0*;0' -> '0*' | 1234.5: body=REJECTED Calc="1235"
 FAIL Calc selected body '0*;0' -> '0*' | 0: body=REJECTED Calc="00"
 format_code_classes: FAIL (1)
 RESTORED V-own-interior-star rc=0 format_code_classes: all sets examined
-PLANTS red=17 restored=17 seconds=122.19
+PLANTS red=17 restored=17 seconds=109.13
+PLANT W-own-duplicate rc=1
+FAIL: crossed row section-edge repeats a code
+RESTORED W-own-duplicate rc=0 format_code_classes: all sets examined
+ADDITIONAL_PLANT red=1 restored=1 seconds=6.62; TOTAL red=18 restored=18
