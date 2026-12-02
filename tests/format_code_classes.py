@@ -502,7 +502,7 @@ def main():
     # locale-only: each code's answers equal its control's
     answers = {}
     for l in open(fcc.TSV, encoding="utf-8").read().split("\n")[1:] if os.path.exists(fcc.TSV) else []:
-        f = l.split("\t")
+        f = list(fcc.parse_record(l)) if l else []
         if len(f) == 4:
             answers.setdefault((f[0], f[1]), []).append((f[2], f[3]))
     examined = total = 0
@@ -596,7 +596,11 @@ def main():
     for l in lines[1:]:
         if not l:
             continue
-        f = l.split("\t")
+        try:
+            f = list(fcc.parse_record(l))
+        except (ValueError, AssertionError):
+            fail("malformed TSV line %r" % l)
+            continue
         if len(f) != 4 or not (f[3] == "REJECTED" or f[3].startswith('"')):
             fail("malformed TSV line %r" % l)
             continue

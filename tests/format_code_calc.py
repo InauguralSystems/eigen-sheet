@@ -99,7 +99,7 @@ def _sections():
     out = ["0;-0", "0;(0)", "0;-0;\"zero\"", "0;-0;\"zero\";\"t\"", "0;-0;0;\"t\"",
             "0;", "0;;", "0;;;", ";;", ";;;", "0;;\"z\"", ";-0", "0.0;-0.00;\"z\"",
             "0;\"neg\"", "\"p\";\"n\";\"z\";\"t\"", "0\\;0", "0\\\\;0"]
-    return list(dict.fromkeys(out + _blank_codes("sections") + blank_only_codes()))
+    return list(dict.fromkeys(out + _blank_codes("sections") + blank_only_codes() + leading_whitespace_codes()))
 
 
 def _colour():
@@ -131,7 +131,7 @@ def _bracket_e():
         for body in ("0.00", "#,##0.00", "0.00E+0", "0.00e+0"):
             out.append("[$%s]%s" % (sym, body))
     out += ["[$eur-41e]0.00", "[$EUR-41E]0.00", "[$e-409]0", "[$E-409]0"]
-    return list(dict.fromkeys(out + _blank_codes("currency")))
+    return list(dict.fromkeys(out + _blank_codes("currency") + ["[$ EUR]0"]))
 
 
 def section_blank_pairs():
@@ -187,6 +187,18 @@ def blank_only_codes():
     return list(dict.fromkeys(out))
 
 
+def leading_whitespace_codes():
+    """Non-U+0020 characters at the start of each section and after colour."""
+    out = []
+    for char in ("\t", "\u00a0", "\u200b"):
+        for position in range(4):
+            parts = ["0", "-0", "0", '"t"']
+            parts[position] = char + parts[position]
+            out.append(";".join(parts))
+        out += [char + "0", "[RED]" + char + "0"]
+    return out
+
+
 def _section_edges():
     # Every EOF state, plus error arms and time-to-prefix fallback. Calc's
     # acceptance is measured, never inferred from these lexical states.
@@ -197,7 +209,7 @@ def _section_edges():
             "[NatNum1][NatNum2]0", "[DBNum1][DBNum2]0", "[NatNum1 p]0",
             "[NatNum12 CURRENCY]0", "[NatNum12 ordinal]0",
             "[$-409][$-409]0", "[$-", "[$-3ff]0", "[$-000000409]0",
-            "[$-00000409]0", "[>0", "0;-0;0;[RED]0"]
+            "[$-00000409]0", "[>0", "0;-0;0;[RED]0", "[RED ]0"]
     return out
 
 
@@ -411,11 +423,25 @@ def check_twins(table):
     return differ
 
 
+def code_field(code):
+    """Keep old ledger bytes; use a tagged JSON string for delimiter codes."""
+    if any(c in code for c in "\t\r\n") or code.startswith("json:"):
+        return "json:" + json.dumps(code, ensure_ascii=False)
+    return code
+
+
+def parse_record(line):
+    key, code, value, shown = line.split("\t")
+    if code.startswith("json:"):
+        code = json.loads(code[5:])
+        assert isinstance(code, str), "TSV code must be a string"
+    return key, code, value, shown
+
+
 def render(cells, answers):
     lines = ["key\tcode\tvalue\tcalc"]
     for (k, c, v), a in zip(cells, answers):
-        assert "\t" not in c and "\n" not in c
-        lines.append("\t".join([k, c, v, "REJECTED" if a is None else json.dumps(a, ensure_ascii=False)]))
+        lines.append("\t".join([k, code_field(c), v, "REJECTED" if a is None else json.dumps(a, ensure_ascii=False)]))
     return "\n".join(lines) + "\n"
 
 
@@ -440,7 +466,7 @@ def main():
     rejected = sum(a is None for a in answers)
     if "--check" in sys.argv[1:]:
         recorded = open(TSV, encoding="utf-8").read()
-        table = {tuple(l.split("\t")[:3]): l.split("\t")[3] for l in recorded.split("\n")[1:] if l}
+        table = {parse_record(l)[:3]: parse_record(l)[3] for l in recorded.split("\n")[1:] if l}
         twins_differ = check_twins(table)
         same = recorded == out and twins_differ == 0
         print("format_code_calc: rows=%d rejected=%d %s" % (len(cells), rejected,

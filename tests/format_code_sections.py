@@ -496,7 +496,7 @@ def self_test():
     import format_code_calc as fcc
     answers = {}
     for line in open(fcc.TSV, encoding="utf-8").read().splitlines()[1:]:
-        _key, code, value, shown = line.split("\t")
+        _key, code, value, shown = fcc.parse_record(line)
         k = (code, value)
         assert k not in answers or answers[k] == shown, "inconsistent Calc ledger"
         answers[k] = shown
@@ -550,6 +550,44 @@ def self_test():
     failures += blank_failures
     print("format_code_sections: blank-only codes=%d failed=%d" %
           (len(fcc.blank_only_codes()), blank_failures))
+    whitespace_failures = 0
+    for code in fcc.leading_whitespace_codes():
+        result = scan(code)
+        char = next(c for c in code if c in "\t\u00a0\u200b")
+        if result["error"] or result["drops"] or not any(char in (s["leftover"] or "") for s in result["sections"]):
+            print("FAIL retained whitespace %r: %r" % (code, result["drops"]))
+            whitespace_failures += 1
+        # Every SUPPORT case must carry actual accepted Calc strings, including
+        # tabs and NBSP. Never normalize the ledger's displayed text.
+        for value in fcc.VALUE_SETS["num+text"]:
+            shown = answers.get((code, value))
+            if shown is None or shown == "REJECTED":
+                print("FAIL whitespace Calc %r | %s: %s" % (code, value, shown))
+                whitespace_failures += 1
+    for char, shown in (("\t", "\t1235"), ("\u00a0", "\u00a01235"), ("\u200b", "\u200b1235")):
+        if answers.get((char + "0", "1234.5")) != json.dumps(shown, ensure_ascii=False):
+            print("FAIL whitespace displayed bytes U+%04X" % ord(char))
+            whitespace_failures += 1
+    failures += whitespace_failures
+    print("format_code_sections: retained whitespace codes=%d cells=%d failed=%d" %
+          (len(fcc.leading_whitespace_codes()), len(fcc.leading_whitespace_codes()) * 5, whitespace_failures))
+    transport_failures = 0
+    for code in ("0", "\t0", "\u00a00", "\u200b0", "\n0", "json:0"):
+        cells = [("transport", code, "1234.5")]
+        line = fcc.render(cells, ["\t1235"]).splitlines()[1]
+        if fcc.parse_record(line) != (*cells[0], '"\\t1235"'):
+            print("FAIL TSV transport %r" % code)
+            transport_failures += 1
+    failures += transport_failures
+    print("format_code_sections: TSV transport cases=6 failed=%d" % transport_failures)
+    for value in fcc.VALUE_SETS["num+text"]:
+        if answers.get(("", value)) != "REJECTED" or answers.get(("[RED ]0", value)) != "REJECTED":
+            print("FAIL Calc rejection: empty code / trailing colour blank | %s" % value)
+            failures += 1
+    if answers.get(("[$ EUR]0", "1234.5")) != '" EUR1235"' or scan("[RED ]0")["error"] != "color prefix":
+        print("FAIL bracket-space source/Calc witnesses")
+        failures += 1
+    print("format_code_sections: failed=%d" % failures)
     return failures
 
 

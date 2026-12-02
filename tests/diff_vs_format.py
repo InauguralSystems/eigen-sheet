@@ -171,7 +171,7 @@ def tsv_rows():
     for l in lines[1:]:
         if not l:
             continue
-        k, c, v, a = l.split("\t")
+        k, c, v, a = bar.parse_record(l)
         out.append((k, c, v, None if a == "REJECTED" else json.loads(a)))
     return out
 
