@@ -5,9 +5,9 @@ Run serially on an otherwise idle tree. Every changed file is restored from
 its byte snapshot in finally; the runtime is never rebuilt. Only the two
 formatter mutants live in scratch copies. Full sweeps are run separately;
 calibration calls their real checking loop on the discriminating witnesses.
-The amendment's instruction to plant refusal of COLOR05 is a required baseline
-behavior, so it is recorded as a green negative control, never counted as a red
-plant. A separately named COLOR5 refusal plant tests under-acceptance.
+The clarification removes refusal of COLOR05 as a plant: it is required
+baseline behavior, recorded as a green negative control. Refusal of COLOR5
+tests under-acceptance, as the clarification requires.
 """
 import os
 import pathlib
@@ -19,11 +19,12 @@ import time
 sys.dont_write_bytecode = True
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TESTS = ROOT / 'tests'
+TEMP = os.environ.get('TMPDIR', '/tmp/es103-fv')
 
 
 def run(name, command, folder):
     started = time.monotonic()
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', TMPDIR='/tmp/es103-fv')
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', TMPDIR=TEMP)
     p = subprocess.run(command, cwd=ROOT, env=env, stdout=subprocess.PIPE,
                        stderr=subprocess.STDOUT, text=True, timeout=90)
     (folder / (name + '.log')).write_text(p.stdout)
@@ -63,8 +64,8 @@ def replace_once(old, new):
 
 
 def main():
-    os.makedirs('/tmp/es103-fv', exist_ok=True)
-    folder = pathlib.Path(tempfile.mkdtemp(prefix='plants-', dir='/tmp/es103-fv'))
+    os.makedirs(TEMP, exist_ok=True)
+    folder = pathlib.Path(tempfile.mkdtemp(prefix='plants-', dir=TEMP))
     sheet = ROOT / 'sheet.eigs'
     port = TESTS / 'format_code_sections.py'
     verdict = TESTS / 'format_code_verdict.py'
@@ -73,7 +74,7 @@ def main():
     literal_witnesses = ['"#FMT"', '"#FMT"""', '"#F""MT"', '"#FMT";"#FMT";"#FMT";"#FMT"']
     mutants = [
         ('status-accepts-COLOR65', sheet, status_plant('[COLOR65]0', 'accepted'), ['[COLOR65]0'], 'one-sided'),
-        ('status-refuses-COLOR5-correction-pending', sheet, status_plant('[COLOR5]0', 'refused'), ['[COLOR5]0'], 'one-sided'),
+        ('status-refuses-COLOR5', sheet, status_plant('[COLOR5]0', 'refused'), ['[COLOR5]0'], 'one-sided'),
         ('status-accepts-COLOR05', sheet, status_plant('[COLOR05]0', 'accepted'), ['[COLOR05]0'], 'one-sided'),
         ('verdict-TAB', verdict, replace_once('def _colour(word):', 'def _colour(word):\n    word = word.replace(chr(9), "")'), ['[COLOR\t5]0'], 'one-sided'),
         ('X2-no-colour-blanks', port, replace_once('r"COLOR *([0-9]+) *"', 'r"COLOR([0-9]+)"'), None, 'classes'),
@@ -85,6 +86,9 @@ def main():
         ('divergence-2-refused-nonFMT-display', sheet, display_plant('[COLOR65]0', 'refused', 'wrong'), ['[COLOR65]0'], 'one-sided'),
         ('sweep-infers-refusal-from-display', sweep, replace_once('        checked += 1', '        status = "refused" if got == "#FMT" else "accepted"\n        checked += 1'), literal_witnesses, 'one-sided'),
         ('empty-fourth-separator', port, replace_once('(";" if trailing else "")', '""'), None, 'classes'),
+        ('dollar-accepted-wrong-text', sheet, replace_once('if bare_dollar == 1 and placeholder == 0:', 'if bare_dollar == 1 and placeholder == 0 and false:'), ['$'], 'one-sided'),
+        ('comma-before-E-accepted', sheet, replace_once('if exp == 1 or pct > 0 or thou > 0:', 'if exp == 1 or pct > 0:'), ['0,E+0'], 'one-sided'),
+        ('escape-consumes-one-byte', sheet, replace_once('local j is i + 2\n                loop while j < n:', 'local j is i + 2\n                loop while false:'), ['\\' + chr(0xa0), '\\' + chr(0x200b)], 'one-sided'),
     ]
     # Literal COLOR05 refusal is already correct. Demonstrate the exact
     # amendment mutation as a control rather than claiming that it went red.
@@ -92,7 +96,7 @@ def main():
     negative.write_text(status_plant('[COLOR05]0', 'refused')(sheet.read_text()))
     rc, output, seconds = run('status-refuses-COLOR05-negative-control', witness(['[COLOR05]0'], negative), folder)
     assert rc == 0, (rc, output[-1000:])
-    print('NEGATIVE-CONTROL status-refuses-COLOR05 rc=0 seconds=%.3f required baseline behavior; correction pending' % seconds, flush=True)
+    print('NEGATIVE-CONTROL status-refuses-COLOR05 rc=0 seconds=%.3f required baseline behavior per clarification' % seconds, flush=True)
     for name, target, mutate, codes, checker in mutants:
         original = target.read_bytes()
         text = original.decode()
