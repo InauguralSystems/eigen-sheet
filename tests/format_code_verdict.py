@@ -33,29 +33,20 @@ def _colour(word):
 
 
 def _split(code):
-    """Top-level sections; quoted and escaped separators remain in a body."""
-    parts, start, i = [], 0, 0
-    while i < len(code):
-        ch = code[i]
+    """ImpNextSymbol, zformat.cxx:1677-1680,1809-1833.
+
+    Every quote toggles this pass, even following a backslash. Only a
+    semicolon tests IsCombiningSymbol's contiguous * / backslash / _ parity
+    (:1480-1497). Token escapes belong to the later Next_Symbol pass.
+    """
+    parts, start, quoted, combining = [], 0, False, False
+    for i, ch in enumerate(code):
         if ch == '"':
-            end = code.find('"', i + 1)
-            if end < 0:
-                return None
-            i = end + 1
-        elif ch == "\\":
-            if i + 1 == len(code):
-                return None
-            i += 2
-        elif ch == "[":
-            end = code.find("]", i + 1)
-            if end < 0:
-                return None
-            i = end + 1
-        elif ch == ";":
+            quoted = not quoted
+        elif ch == ";" and not quoted and not combining:
             parts.append(code[start:i])
-            start = i = i + 1
-        else:
-            i += 1
+            start = i + 1
+        combining = not combining if ch in "*\\_" else False
     parts.append(code[start:])
     return parts if len(parts) <= 4 else None
 
@@ -68,12 +59,18 @@ def _tokens(body):
         if ch == '"':
             end = body.find('"', i + 1)
             if end < 0:
-                return None
+                # Next_Symbol reaches EOF with the opening quote retained;
+                # RemoveQuotes strips only a pair (zforscan.cxx:938-944,
+                # 3259-3277). A backslash inside quotes has no escape role.
+                out.append(("literal", body[i:]))
+                break
             out.append(("literal", body[i + 1:end]))
             i = end + 1
         elif ch == "\\":
             if i + 1 == len(body):
-                return None
+                # SsGetChar at EOF keeps a lone backslash (:828-832,3259).
+                out.append(("literal", ch))
+                break
             out.append(("literal", body[i + 1]))
             i += 2
         elif ch in _DIGIT:
@@ -88,7 +85,7 @@ def _tokens(body):
         elif ch == "$":
             out.append(("dollar", ch))
             i += 1
-        elif ch in "+() ":
+        elif ch in "+() ;":
             out.append(("literal", ch))
             i += 1
         elif ch in "Ee":
@@ -165,10 +162,10 @@ def _number(tokens):
             if i >= first:
                 return False
         elif kind == "literal":
-            if first < i < last and any(ch not in " ;\\" for ch in text):
+            if first < i < last and any(ch not in ' ;\\"-' for ch in text):
                 return False
         elif kind == "-":
-            if first < i < last or (i > 0 and tokens[i - 1][0] == "."):
+            if i > 0 and tokens[i - 1][0] == ".":
                 return False
         elif kind == "%":
             if first < i < last:

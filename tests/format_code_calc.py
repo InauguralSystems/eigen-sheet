@@ -11,7 +11,7 @@ the row's values:
   num   1234.5, -1234.5, 0, 45000.75 (the serial of 2023-03-15 18:00)
   +text the text cell "each" as well
 
-One headless LibreOffice session (a fresh profile under /tmp/es103-bar or
+One headless LibreOffice session (a fresh profile under /tmp/es103-fr3 or
 $TMPDIR) builds a fresh document per code: each cell holds the value and, as its number
 format, the code added with locale en-US through the API (the code reaches
 Calc's own format-code scanner unchanged; no xlsx import mapping).  A code
@@ -118,7 +118,13 @@ def _sections():
             "0;\"neg\"", "\"p\";\"n\";\"z\";\"t\"", "0\\;0", "0\\\\;0"]
     return list(dict.fromkeys(out + _blank_codes("sections") + blank_only_codes() + leading_whitespace_codes()
                               + raw_terminal_codes() + raw_combining_codes("sections")
+                              + quote_escape_codes("SUPPORT")
                               + ['"p"', '"p";"n"', '"p";"n";"z"', '"p";', '"p";"n";']))
+
+
+def quote_escape_codes(verdict):
+    with open(os.path.join(ROOT, "tests", "format_code_quote_cases.json"), encoding="utf-8") as stream:
+        return json.load(stream)[verdict]
 
 
 def raw_terminal_codes():
@@ -303,7 +309,7 @@ def _section_edges():
             out.append("[" + word + suffix)
     out += ["[nAtNuM1]0", "[dBnUm1]0", "[DBNum0]0",
             "[$-F800]YYYY-MM-DD", "[$-F400]HH:MM:SS"]
-    return list(dict.fromkeys(out + bracket_whitespace_codes()))
+    return list(dict.fromkeys(out + bracket_whitespace_codes() + quote_escape_codes("REFUSE")))
 
 
 # REFUSE rows whose codes are crossed by a generator as well as listed.
@@ -432,7 +438,8 @@ def calc_answers(cells, group=lambda code: code, metadata=None):
         p = PropertyValue(); p.Name = n; p.Value = v
         return p
 
-    base = os.environ.get("TMPDIR") or ("/tmp/es103-bar" if os.path.isdir("/tmp/es103-bar") else None)
+    base = os.environ.get("TMPDIR", "/tmp/es103-fr3")
+    os.makedirs(base, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="format-code-calc-", dir=base)
     pipe = "fcc%d" % os.getpid()
     env = dict(os.environ, LC_ALL="C.UTF-8", LANG="C.UTF-8")
@@ -579,7 +586,9 @@ def render(cells, answers):
 
 def version():
     soffice = next(b for b in ("soffice", "libreoffice") if shutil.which(b))
-    with tempfile.TemporaryDirectory(prefix="format-code-version-") as tmp:
+    base = os.environ.get("TMPDIR", "/tmp/es103-fr3")
+    os.makedirs(base, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="format-code-version-", dir=base) as tmp:
         out = subprocess.run([soffice, "--headless", "-env:UserInstallation=file://" + tmp,
                               "--version"], capture_output=True, text=True, timeout=120,
                              check=True).stdout

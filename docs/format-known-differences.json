@@ -1,17 +1,5 @@
 [
   {
-    "code": "0-0",
-    "keys": [
-      "bare"
-    ],
-    "calc": {
-      "1234.5": "123-5",
-      "-1234.5": "-123-5",
-      "0": "0-0",
-      "45000.75": "4500-1"
-    }
-  },
-  {
     "code": "0x",
     "keys": [
       "bare"
@@ -4164,19 +4152,6 @@
     }
   },
   {
-    "code": "\"",
-    "keys": [
-      "section-edge"
-    ],
-    "calc": {
-      "1234.5": "\"",
-      "-1234.5": "\"",
-      "0": "\"",
-      "45000.75": "\"",
-      "\"each\"": "each"
-    }
-  },
-  {
     "code": "[",
     "keys": [
       "section-edge"
@@ -5332,5 +5307,75 @@
       "45000.75": "45001;$",
       "\"each\"": "each"
     }
+  },
+  {
+    "code": "0;-0;0;\\\"\";\"",
+    "keys": [
+      "quote-section-overflow"
+    ],
+    "calc": {
+      "1234.5": "1235",
+      "-1234.5": "-1235",
+      "0": "0",
+      "45000.75": "45001",
+      "\"each\"": "\"\""
+    },
+    "reason": "Correct ImpNextSymbol split has five sections; the ruling retains the four-section grammar."
+  },
+  {
+    "code": "0;-0;0;\\\"0\";\"",
+    "keys": [
+      "quote-section-overflow"
+    ],
+    "calc": {
+      "1234.5": "1235",
+      "-1234.5": "-1235",
+      "0": "0",
+      "45000.75": "45001",
+      "\"each\"": "\"0\""
+    },
+    "reason": "Correct ImpNextSymbol split has five sections; the ruling retains the four-section grammar."
+  },
+  {
+    "code": "0;-0;0;\\\"\";\"0",
+    "keys": [
+      "quote-section-overflow"
+    ],
+    "calc": {
+      "1234.5": "1235",
+      "-1234.5": "-1235",
+      "0": "0",
+      "45000.75": "45001",
+      "\"each\"": "\"\""
+    },
+    "reason": "Correct ImpNextSymbol split has five sections; the ruling retains the four-section grammar."
+  },
+  {
+    "code": "0;-0;0;\\\"0\";\"0",
+    "keys": [
+      "quote-section-overflow"
+    ],
+    "calc": {
+      "1234.5": "1235",
+      "-1234.5": "-1235",
+      "0": "0",
+      "45000.75": "45001",
+      "\"each\"": "\"0\""
+    },
+    "reason": "Correct ImpNextSymbol split has five sections; the ruling retains the four-section grammar."
+  },
+  {
+    "code": "0;-0;0;\\\"\\\";0",
+    "keys": [
+      "quote-section-overflow"
+    ],
+    "calc": {
+      "1234.5": "1235",
+      "-1234.5": "-1235",
+      "0": "0",
+      "45000.75": "45001",
+      "\"each\"": "\"\""
+    },
+    "reason": "Correct ImpNextSymbol split has five sections; the ruling retains the four-section grammar."
   }
 ]

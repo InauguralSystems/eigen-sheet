@@ -44,7 +44,7 @@ Calc's detection skips a symbol immediately following a quote or backslash
 (`tests/vendor/libreoffice-d1b4743f/zforscan.cxx:1024-1046,1631-1635`);
 the formatter does not port that automatic-format path in this repair.
 
-Measured known-difference codes: 422 (including six over-refusal controls).
+Measured known-difference codes: 425 (including six dollar over-refusal controls).
 
 Scaling commas before an exponent (for example `?,,E+0`, `#,,E+0`,
 `0,E+0`, `0.0,,,e-00`, and `0, " "E0`) are refusal controls: Calc also
@@ -52,3 +52,12 @@ rejects them. The rule covers any divisor-comma run before the exponent,
 even with intervening literal text, any placeholder kind, either letter
 case, any exponent sign or width, and any section position. Grouping
 commas and quoted/escaped comma text are distinct from divisors.
+
+The quote repair matches the accepted one-to-four-section family, including
+`\";`, `0\";0`, `\"0;-0`, and `\"\";0`. Quote-only `"` and `0-0` now
+match Calc and have been removed from the difference list. The five new
+`quote-section-overflow` entries acquire a fifth section under Calc's actual
+split; they retain the ruling's four-section refusal rule. Their exact
+spellings and Calc text are in the JSON list. No quote-specific refusal was
+added. The four `\"0.00;[RED]-0.00` position variants are rejected by Calc
+as well and are refusal controls, rather than known differences.
