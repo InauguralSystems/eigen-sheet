@@ -247,9 +247,10 @@ def bracket_whitespace_codes():
 
 
 def condition_selection_codes():
-    # All operator pairs; limit1 and limit2 differ, each has witnesses below,
-    # equal and above in VALUE_SETS. Distinct literal bodies expose selection
-    # without depending on numeric rendering or sign handling.
+    # All operator pairs with unequal limits. First limits have witnesses
+    # below/equal/above; second limits are endpoint/equality probes. Canonical
+    # metadata also observes the assigned limits. Distinct literal bodies
+    # expose selection without numeric rendering or sign handling.
     return ['[%s%s]"p";[%s%s]"n";"z"' % (op1, n1, op2, n2)
             for op1 in ("<", ">", "=", "<>", "<=", ">=")
             for op2 in ("<", ">", "=", "<>", "<=", ">=")

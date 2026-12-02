@@ -586,7 +586,8 @@ re-measures the original codes' metadata, in addition to all displayed cells.
 
 Distinct literal bodies expose selection without a numeric renderer. All six
 condition operators cross all six second operators and two unequal limit pairs
-(72 codes); the four values include below/equal/above each limit. Literal one,
+(72 codes). First limits have below/equal/above witnesses; second limits are
+endpoint/equality probes. Calc metadata also observes each assigned limit. Literal one,
 two and three-section codes expose default operators, zero and explicit-empty
 fallbacks. The observer reads the actual returned operators and limits, using
 2149-2172/2450-2472 plus the two-section zero adjustment at 1362-1366.
