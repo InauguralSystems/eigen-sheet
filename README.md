@@ -231,7 +231,8 @@ in order and updates when its inputs change.
 **Number formats:** `set_format` / `TEXT`. For codes that
 [`verdict()`](tests/format_code_verdict.py) marks SUPPORT, eigen-sheet shows
 Calc's displayed text byte for byte. This was measured on the TSV population
-plus 750 codes sampled with seed 10320261203 against LibreOffice 24.2.7.2,
+plus 750 codes from each of two samplers (class productions, seed
+10320261203; the sweep's full alphabet, seed 10320261204) against LibreOffice 24.2.7.2,
 en-US, using 1234.5, -1234.5, 0, 45000.75 and the text `each`.
 Every code that `verdict()` does
 not mark SUPPORT is refused: `format_status` reports it as refused, and the

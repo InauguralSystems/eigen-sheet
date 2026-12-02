@@ -57,3 +57,22 @@ The [known-difference list](format-known-differences.md) records the measured
 Calc-displayed spellings that this grammar refuses, with a Done-when for
 additional support. No original Calc row was edited. The old 2,180, 2,940 and
 4,004 rows are checked as byte-identical subsequences.
+
+The SUPPORT check has two independent proposal populations. `candidate()`
+composes numeric, literal, date, colour and section productions, under seed
+10320261203. The second generator uses the one-sided sweep's 691 atoms,
+derived from the vendored character groups and keyword table plus the
+required adversarial atoms, under seed 10320261204. It concatenates atoms
+without consulting the grammar, then retains only SUPPORT codes outside
+the TSV. Half its proposals draw uniformly from all atoms; half draw from
+their single-character subset to balance the many indexed-colour atoms.
+Geometric length has no fixed cap. Consequently every finite concatenation
+of the full alphabet is reachable, including quote, escape, separator and
+exponent combinations absent from `candidate()`. Each run asserts that all
+691 atoms were drawn. This does not mean that a finite 750-code sample
+exhausts the combinations. With `--hide-tsv`, the 24 accepted past findings
+are forced into a separate held-out recall run.
+
+The full-alphabet sampler first found 40 differing cells in eight escaped
+NBSP/U+200B codes. Those cases now have TSV rows and a character-consumption
+repair; the sampler is retained independently of that repair.

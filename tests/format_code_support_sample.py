@@ -2,9 +2,9 @@
 """Fresh SUPPORT codes against Calc, with num+text and exact displayed bytes.
 
 Each code is recorded in its own fresh Calc document by format_code_calc's
-normal API/CSV route. The fixed-seed generator composes the SUPPORT class
-productions; verdict is consulted only to select candidates. The TSV supplies
-membership exclusions, never expected answers. --hide-tsv removes past findings
+normal API/CSV route. Two fixed-seed generators compose class productions or
+concatenate the full one-sided alphabet; verdict only selects candidates.
+The TSV supplies membership exclusions, never expected answers. --hide-tsv removes past findings
 from those exclusions and forces their SUPPORT cases into the live sample.
 """
 import argparse
@@ -20,12 +20,34 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import format_code_calc as calc
 from diff_vs_format import eigen_values
-from format_code_one_sided import VALUES, candidate, held_out_codes
+from format_code_one_sided import VALUES, alphabet, candidate, held_out_codes
 from format_code_verdict import verdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEED = 10320261203
+BROAD_SEED = 10320261204
 CODES = 750
+TEMP = os.environ.get("TMPDIR", "/tmp/es103-fv")
+
+
+def broad_candidates(rng):
+    """All finite concatenations of the sweep alphabet have positive probability.
+
+    Half the proposals use all atoms uniformly; half use single-character
+    atoms uniformly to counter the many indexed-colour atoms. Length is
+    geometric, without a fixed cap. Neither arm knows the positive grammar.
+    Finite runs sample combinations; they do not exhaust this population.
+    """
+    atoms = alphabet()
+    characters = [a for a in atoms if len(a) == 1]
+    seen = set()
+    while True:
+        pool = atoms if rng.random() < .5 else characters
+        pieces = [rng.choice(pool)]
+        while rng.random() < .75:
+            pieces.append(rng.choice(pool))
+        seen.update(pieces)
+        yield "".join(pieces), seen
 
 
 def tsv_codes(hide=False):
@@ -36,22 +58,32 @@ def tsv_codes(hide=False):
     return codes - held_out_codes() if hide else codes
 
 
-def sample_codes(seed=SEED, count=CODES, hide=False):
+def sample_codes(seed=SEED, count=CODES, hide=False, generator="candidate"):
     assert 1 <= count <= 1000
     excluded = tsv_codes(hide)
     forced = sorted(c for c in held_out_codes() if hide and c not in excluded and verdict(c) == "SUPPORT")
     assert len(forced) <= count, "sample too small for the held-out SUPPORT findings"
     rng = random.Random(seed)
+    assert generator in ("candidate", "alphabet")
+    proposals = broad_candidates(rng) if generator == "alphabet" else None
     codes = dict.fromkeys(forced)
     attempts = 0
-    while len(codes) < count and attempts < count * 1000:
+    seen = set()
+    while len(codes) < count and attempts < count * 10000:
         attempts += 1
-        code = candidate(rng)
+        if proposals is None:
+            code = candidate(rng)
+        else:
+            code, seen = next(proposals)
         if code not in excluded and verdict(code) == "SUPPORT":
             codes.setdefault(code, None)
     assert len(codes) == count, "only %d fresh SUPPORT codes after %d attempts" % (len(codes), attempts)
     assert not set(codes) & excluded
     assert all(verdict(code) == "SUPPORT" for code in codes)
+    if proposals is not None:
+        assert seen == set(alphabet()), "full alphabet was not drawn"
+    print("support-generator=%s seed=%d proposals=%d drawn-atoms=%d forced-held-out=%d" %
+          (generator, seed, attempts, len(seen), len(forced)), flush=True)
     return list(codes)
 
 
@@ -82,20 +114,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sheet_pos", nargs="?")
     parser.add_argument("--sheet", default=os.path.join(ROOT, "sheet.eigs"))
-    parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--generator", choices=("candidate", "alphabet"), default="candidate")
+    parser.add_argument("--seed", type=int)
     parser.add_argument("--count", type=int, default=CODES)
     parser.add_argument("--hide-tsv", action="store_true")
-    parser.add_argument("--save", help="write measured JSONL answers (use /tmp/es103-fv/)")
+    parser.add_argument("--save", help="write measured JSONL answers under TMPDIR")
     args = parser.parse_args()
-    os.makedirs("/tmp/es103-fv", exist_ok=True)
-    os.environ["TMPDIR"] = tempfile.tempdir = "/tmp/es103-fv"
+    os.makedirs(TEMP, exist_ok=True)
+    os.environ["TMPDIR"] = tempfile.tempdir = TEMP
     if args.save:
-        assert os.path.abspath(args.save).startswith("/tmp/es103-fv/")
+        assert os.path.abspath(args.save).startswith(os.path.abspath(TEMP) + os.sep)
     started = time.monotonic()
-    codes = sample_codes(args.seed, args.count, args.hide_tsv)
+    seed = args.seed if args.seed is not None else (SEED if args.generator == "candidate" else BROAD_SEED)
+    codes = sample_codes(seed, args.count, args.hide_tsv, args.generator)
     digest = hashlib.sha256(json.dumps(codes, ensure_ascii=False).encode()).hexdigest()
     print("format_code_support_sample: seed=%d codes=%d sha256=%s hide-tsv=%s" %
-          (args.seed, len(codes), digest, args.hide_tsv), flush=True)
+          (seed, len(codes), digest, args.hide_tsv), flush=True)
     differ = check(codes, args.sheet_pos or args.sheet, args.save)
     seconds = time.monotonic() - started
     print("format_code_support_sample: seconds=%.3f" % seconds)

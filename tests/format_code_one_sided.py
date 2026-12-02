@@ -124,6 +124,8 @@ def sample_codes(seed=SEED, count=CODES):
     rng = random.Random(seed)
     atoms = alphabet()
     codes = held_out_codes() | set(atoms) | {a + "0" for a in atoms}
+    codes.update(("$", "-$", "[COLOR9]#;$", '"each"$', "0;0;0;$", "0,E+0", "?,,E+0", "#,,E+0", '0, " "E0'))
+    codes.update("\\" + c for c in (chr(0xa0), chr(0x200b)))
     while len(codes) < count:
         if rng.random() < .5:
             code = candidate(rng)
@@ -173,8 +175,9 @@ def main():
     parser.add_argument("--count", type=int, default=CODES)
     parser.add_argument("--hide-tsv", action="store_true", help="include past findings independently of all TSV rows")
     args = parser.parse_args()
-    os.makedirs("/tmp/es103-fv", exist_ok=True)
-    os.environ["TMPDIR"] = tempfile.tempdir = "/tmp/es103-fv"
+    tmp = os.environ.get("TMPDIR", "/tmp/es103-fv")
+    os.makedirs(tmp, exist_ok=True)
+    os.environ["TMPDIR"] = tempfile.tempdir = tmp
     codes = sample_codes(args.seed, args.count)
     digest = hashlib.sha256(json.dumps(codes, ensure_ascii=False).encode()).hexdigest()
     print("format_code_one_sided: seed=%d codes=%d sha256=%s held-out=%d" %
