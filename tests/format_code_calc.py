@@ -230,6 +230,21 @@ def leading_whitespace_codes():
     return out
 
 
+def bracket_whitespace_codes():
+    """The four deletion sites: 1698, case1734, case1910, if1449.
+
+    U+0020 and each nonblank representative cross the same insertion sites.
+    At 1910 a character can change the operator OR start the number; at 1449
+    it can join two digit runs. Prefix/suffix probes distinguish trim from
+    interior input parsing. Original characters reach Calc unchanged.
+    """
+    templates = ("[{w}RED]0", "[RED{w}]0", "[{w}>0]0;0", "[$-409{w}]0",
+                 '[<{w}>5]"a";"b"', '[<{w}=5]"a";"b"',
+                 '[>{w}5]"a";"b"', '[>5{w}000]"a";"b"',
+                 '[>5000{w}]"a";"b"')
+    return [t.format(w=w) for w in (" ", "\t", "\u00a0", "\u200b") for t in templates]
+
+
 def _section_edges():
     # Every EOF state, plus error arms and time-to-prefix fallback. Calc's
     # acceptance is measured, never inferred from these lexical states.
@@ -251,7 +266,7 @@ def _section_edges():
                        "x]0", "1x]0", "01]0", "١]0"):
             out.append("[" + word + suffix)
     out += ["[nAtNuM1]0", "[dBnUm1]0", "[DBNum0]0"]
-    return out
+    return out + bracket_whitespace_codes()
 
 
 # REFUSE rows whose codes are crossed by a generator as well as listed.
@@ -337,6 +352,8 @@ def code_verdicts(rows):
         comparison = set(re.findall(r"(?:control|vs) `([^`]*)`", row["codes"]))
         if row["key"] == "sections":
             comparison.update(c for c in raw_terminal_codes() if c.endswith(("_;", "*;")))
+        if row["key"] == "section-edge":
+            comparison.update(set(bracket_whitespace_codes()) & set(_colour()))
         codes = {c for _k, c, _v in population([row])}
         for code in codes:
             target = controls if code in comparison else claims

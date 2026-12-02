@@ -131,7 +131,7 @@ NF_SYMBOLTYPE_FRAC_FDIV
 | `general` | General and Boolean | `NF_KEY_GENERAL`, `NF_KEY_BOOLEAN`, `NF_KEY_TRUE`, `NF_KEY_FALSE` | `GENERAL` is the standard number output; `BOOLEAN` shows nonzero as TRUE and zero as FALSE. `TRUE` and `FALSE` are words of the output, after `NF_KEY_LASTKEYWORD`, and are run as codes to record what Calc does with them. | `GENERAL`; `BOOLEAN`; `GENERAL" each e"`; `General`; `0;GENERAL`; `TRUE`; `FALSE` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `general` |
 | `numeral` | Numeral modifiers | `BRACKET_SYMBOLTYPE_NATNUM12` | Spelled-out numbers. The bracket parser in `zformat.cxx` takes `NatNum0`..`NatNum19` and `DBNum1`..`DBNum9`; in en-US only `NatNum12` changes an answer (the others are the `locale-only` row's, each checked against its control); one past each range (`NatNum20`, `DBNum10`) is run. | `[NatNum12 cardinal]0" each"`; `[NatNum12 cardinal]0`; `[NatNum12]0`; `[NatNum20]0`; `[DBNum10]0` | `num` | **REFUSE** | `tests/format_code_calc.tsv`, key `numeral` |
 | `locale-only` | Modifiers with no effect in en-US | bracket `[~buddhist]`, `[~hijri]`; `BRACKET_SYMBOLTYPE_LOCALE`, `BRACKET_SYMBOLTYPE_NATNUM0`, `BRACKET_SYMBOLTYPE_NATNUM1`, `BRACKET_SYMBOLTYPE_NATNUM2`, `BRACKET_SYMBOLTYPE_NATNUM3`, `BRACKET_SYMBOLTYPE_NATNUM4`, `BRACKET_SYMBOLTYPE_NATNUM5`, `BRACKET_SYMBOLTYPE_NATNUM6`, `BRACKET_SYMBOLTYPE_NATNUM7`, `BRACKET_SYMBOLTYPE_NATNUM8`, `BRACKET_SYMBOLTYPE_NATNUM9`, `BRACKET_SYMBOLTYPE_NATNUM10`, `BRACKET_SYMBOLTYPE_NATNUM11`, `BRACKET_SYMBOLTYPE_NATNUM13`, `BRACKET_SYMBOLTYPE_NATNUM14`, `BRACKET_SYMBOLTYPE_NATNUM15`, `BRACKET_SYMBOLTYPE_NATNUM16`, `BRACKET_SYMBOLTYPE_NATNUM17`, `BRACKET_SYMBOLTYPE_NATNUM18`, `BRACKET_SYMBOLTYPE_NATNUM19`, `BRACKET_SYMBOLTYPE_DBNUM1`, `BRACKET_SYMBOLTYPE_DBNUM2`, `BRACKET_SYMBOLTYPE_DBNUM3`, `BRACKET_SYMBOLTYPE_DBNUM4`, `BRACKET_SYMBOLTYPE_DBNUM5`, `BRACKET_SYMBOLTYPE_DBNUM6`, `BRACKET_SYMBOLTYPE_DBNUM7`, `BRACKET_SYMBOLTYPE_DBNUM8`, `BRACKET_SYMBOLTYPE_DBNUM9` | A calendar, language or numeral modifier whose en-US answer equals the same code without it. The codes are pairs, `code` vs `control`; the check requires every answer of the code to equal the control's. | `[~buddhist]YYYY-MM-DD` vs `YYYY-MM-DD`; `[~buddhist]YYYY` vs `YYYY`; `[~hijri]D MMMM YYYY` vs `D MMMM YYYY`; `[~hijri]YYYY` vs `YYYY`; `[$-409]0" each"` vs `0" each"`; `[$-41E]0` vs `0`; `[$-41e]0` vs `0`; `[$-41E]0.00E+0` vs `0.00E+0`; `[$-41e]0.00E+0` vs `0.00E+0`; `[NatNum0]0` vs `0`; `[NatNum1]0` vs `0`; `[NatNum2]0` vs `0`; `[NatNum3]0` vs `0`; `[NatNum4]0` vs `0`; `[NatNum5]0` vs `0`; `[NatNum6]0` vs `0`; `[NatNum7]0` vs `0`; `[NatNum8]0` vs `0`; `[NatNum9]0` vs `0`; `[NatNum10]0` vs `0`; `[NatNum11]0` vs `0`; `[NatNum13]0` vs `0`; `[NatNum14]0` vs `0`; `[NatNum15]0` vs `0`; `[NatNum16]0` vs `0`; `[NatNum17]0` vs `0`; `[NatNum18]0` vs `0`; `[NatNum19]0` vs `0`; `[DBNum1]0` vs `0`; `[DBNum2]0` vs `0`; `[DBNum3]0` vs `0`; `[DBNum4]0` vs `0`; `[DBNum5]0` vs `0`; `[DBNum6]0` vs `0`; `[DBNum7]0` vs `0`; `[DBNum8]0` vs `0`; `[DBNum9]0` vs `0`; `[DBNum1]0.0E+0` vs `0.0E+0` | `num` | **OUT OF SCOPE** | What these modifiers do is a property of a locale or calendar other than en-US, which this bar fixes; in en-US each code's answer in `tests/format_code_calc.tsv` (key `locale-only`) equals its control's, so there is no en-US behaviour to hold a builder to. Pinning them needs a second locale, which is not decided here. |
-| `section-edge` | Section scanner endpoints and fallbacks | `ImpNextSymbol` unfinished states and error arms | EOF in any lexical state, an unmatched closing bracket, doubled comparison, mixed/repeated bracketed time letters, duplicate prefixes, conditions in forbidden positions, numeral parameters and locale endpoints. Calc may accept a lexical fallback; every displayed answer is recorded. | crossed (66 codes), e.g. `]0`; `[==0]0`; `[HM]0`; `[RED` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `section-edge` |
+| `section-edge` | Section scanner endpoints and fallbacks | `ImpNextSymbol` unfinished states and error arms | EOF in any lexical state, an unmatched closing bracket, doubled comparison, mixed/repeated bracketed time letters, duplicate prefixes, conditions in forbidden positions, numeral parameters and locale endpoints. Calc may accept a lexical fallback; every displayed answer is recorded. | crossed (102 codes), e.g. `]0`; `[==0]0`; `[HM]0`; `[RED` | `num+text` | **REFUSE** | `tests/format_code_calc.tsv`, key `section-edge` |
 <!-- classes-end -->
 
 ## Character table
@@ -204,22 +204,22 @@ left for each per-section scan. It never reads the formatter.
 |---|---|---|---|---|---|
 | `case@1676` | dispatch SsStart | `sections`, `literal` | — | — | PORT |
 | `case@1711` | dispatch SsGetBracketed | `colour`, `condition`, `currency`, `calendar`, `elapsed`, `numeral`, `locale-only` | — | — | PORT |
-| `case@1714` | SsGetBracketed: < > = → SsGetCon; strip [ | `condition` | — | — | PORT |
-| `case@1723` | SsGetBracketed: < → LT | `condition` | — | — | PORT |
-| `case@1726` | SsGetBracketed: > → GT | `condition` | — | — | PORT |
-| `case@1729` | SsGetBracketed: = → EQ | `condition` | — | — | PORT |
-| `case@1734` | SsGetBracketed: U+0020 → delete, stay | `colour`, `condition` | — | — | PORT |
-| `case@1739` | SsGetBracketed: $ → locale/currency decision | `currency`, `locale-only` | — | — | PORT |
-| `case@1754` | SsGetBracketed: ~ → FORMAT, SsGetString | `calendar` | — | — | PORT |
+| `case@1714` | SsGetBracketed: < > = → SsGetCon; strip [ | `condition` | `case &#x27;&lt;&#x27;:             case &#x27;&gt;&#x27;:             case &#x27;=&#x27;:` | `c in &#x27;&lt;&gt;=&#x27;` | PORT |
+| `case@1723` | SsGetBracketed: < → LT | `condition` | `case &#x27;&lt;&#x27;:` | `c == &#x27;&lt;&#x27;` | PORT |
+| `case@1726` | SsGetBracketed: > → GT | `condition` | `case &#x27;&gt;&#x27;:` | `c == &#x27;&gt;&#x27;` | PORT |
+| `case@1729` | SsGetBracketed: = → EQ | `condition` | `case &#x27;=&#x27;:` | `c == &#x27;=&#x27;` | PORT |
+| `case@1734` | SsGetBracketed: U+0020 → delete, stay | `colour`, `condition` | `case &#x27; &#x27;:` | `c == &#x27; &#x27;` | PORT |
+| `case@1739` | SsGetBracketed: $ → locale/currency decision | `currency`, `locale-only` | `case &#x27;$&#x27; :` | `c == &#x27;$&#x27;` | PORT |
+| `case@1754` | SsGetBracketed: ~ → FORMAT, SsGetString | `calendar` | `case &#x27;~&#x27; :` | `c == &#x27;~&#x27;` | PORT |
 | `case@1760` | SsGetBracketed: default → numeral/time/colour decision | `numeral`, `locale-only`, `elapsed`, `colour`, `bracket-error` | — | — | PORT |
 | `case@1809` | dispatch SsGetString | `literal`, `sections` | — | — | PORT |
 | `case@1824` | dispatch SsGetQuoted | `literal` | — | — | PORT |
 | `case@1835` | dispatch SsGetTime | `elapsed`, `bracket-error` | — | — | PORT |
 | `case@1870` | dispatch SsGetCon | `condition`, `bracket-error` | — | — | PORT |
-| `case@1873` | SsGetCon: < → ERROR, SsStop | `bracket-error` | — | — | PORT |
-| `case@1877` | SsGetCon: > → NE/error decision | `condition`, `bracket-error` | — | — | PORT |
-| `case@1891` | SsGetCon: = → LE/GE/error decision | `condition`, `bracket-error` | — | — | PORT |
-| `case@1910` | SsGetCon: U+0020 → delete, stay | `condition` | — | — | PORT |
+| `case@1873` | SsGetCon: < → ERROR, SsStop | `bracket-error` | `case &#x27;&lt;&#x27;:` | `c == &#x27;&lt;&#x27;` | PORT |
+| `case@1877` | SsGetCon: > → NE/error decision | `condition`, `bracket-error` | `case &#x27;&gt;&#x27;:` | `c == &#x27;&gt;&#x27;` | PORT |
+| `case@1891` | SsGetCon: = → LE/GE/error decision | `condition`, `bracket-error` | `case &#x27;=&#x27;:` | `c == &#x27;=&#x27;` | PORT |
+| `case@1910` | SsGetCon: U+0020 → delete, stay | `condition` | `case &#x27; &#x27;:` | `c == &#x27; &#x27;` | PORT |
 | `case@1915` | SsGetCon: default → SsStop; re-read number | `condition` | — | — | PORT |
 | `case@1921` | dispatch SsGetPrefix | `colour`, `numeral`, `locale-only`, `bracket-error` | — | — | PORT |
 | `if@1677:else` | SsStart: test bracket next | `literal` | `cToken == '\"'` | `c == '"'` | PORT |
@@ -534,3 +534,24 @@ Calc-owned dependencies, with `[>0]0`, `[>0]0;[<0]0` and their explicit-empty
 controls in the condition row. Non-en-US pre-loop replacements at 775/777
 are outside the fixed en-US recording environment. No whole-constructor
 or all-locale equivalence is claimed.
+
+<!-- number-scan-begin -->
+| Site | Effect | Rows | C++ condition | Python condition | Coverage |
+|---|---|---|---|---|---|
+| `number@1444:then` | condition-number loop/stop/delete | `condition` | `nPos < nLen` | `self.pos < len(self.buf)` | PORT |
+| `number@1444:else` | condition-number loop/stop/delete | `condition` | `nPos < nLen` | `self.pos < len(self.buf)` | PORT |
+| `number@1447:then` | condition-number loop/stop/delete | `condition` | `cToken == ']'` | `self.buf[self.pos] == ']'` | PORT |
+| `number@1447:else` | condition-number loop/stop/delete | `condition` | `cToken == ']'` | `self.buf[self.pos] == ']'` | PORT |
+| `number@1449:then` | condition-number loop/stop/delete | `condition` | `cToken == ' '` | `self.buf[self.pos] == ' '` | PORT |
+| `number@1449:else` | condition-number loop/stop/delete | `condition` | `cToken == ' '` | `self.buf[self.pos] == ' '` | PORT |
+<!-- number-scan-end -->
+
+Only `cToken == ' '` (1698, 1449), and `case ' ':` (1734, 1910),
+delete a blank. The character-case contracts bind the actual `char_case`
+argument as well as the source labels. The ImpGetNumber loop, closing bracket
+and deletion predicates are included. TAB, NBSP and U+200B are retained in
+each location; this says nothing about later numeric input trimming. The
+bracket population crosses U+0020/TAB/NBSP/U+200B with leading/trailing colour,
+locale suffix, bracket-start condition, between operator characters, before
+the number, between digit runs, and after the number. `[ RED]0` is a SUPPORT
+comparison control in section-edge; the other compound cases retain REFUSE.

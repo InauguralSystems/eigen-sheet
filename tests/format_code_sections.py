@@ -74,6 +74,11 @@ class SectionScan:
     def case(self, line):
         self.trace.add("case@%d" % line)
 
+    def char_case(self, line, result):
+        if result:
+            self.case(line)
+        return result
+
     def caller_branch(self, line, result):
         self.trace.add("caller@%d:%s" % (line, "then" if result else "else"))
         return result
@@ -141,26 +146,26 @@ class SectionScan:
                     state, kind = "SsGetString", "FORMAT"
             elif state == "SsGetBracketed":             # :1711
                 self.case(1711)
-                if c in "<>=":                         # :1714-1733 -> condition
-                    self.case(1714)
+                if self.char_case(1714, c in "<>="):    # :1714-1733 -> condition
                     symbol = symbol.lstrip("[") + c
                     letter, state = c, "SsGetCon"
-                    self.case({"<": 1723, ">": 1726, "=": 1729}[c])
-                    kind = {"<": "LT", ">": "GT", "=": "EQ"}[c]
-                elif c == " ":                         # :1734-1738 -> bracket/delete
-                    self.case(1734)
+                    if self.char_case(1723, c == "<"):
+                        kind = "LT"
+                    elif self.char_case(1726, c == ">"):
+                        kind = "GT"
+                    elif self.char_case(1729, c == "="):
+                        kind = "EQ"
+                elif self.char_case(1734, c == " "):     # :1734-1738 -> bracket/delete
                     self.pos -= 1
                     self.drop(state)
-                elif c == "$":                         # :1739-1753 -> locale or string
-                    self.case(1739)
+                elif self.char_case(1739, c == "$"):     # :1739-1753 -> locale or string
                     if self.branch(1740, self.pos < len(self.buf) and self.buf[self.pos] == "-"):
                         symbol = symbol.lstrip("[")
                         kind, state = "LOCALE", "SsGetPrefix"
                     else:
                         kind, state = "FORMAT", "SsGetString"
                     symbol += c
-                elif c == "~":                         # :1754-1759 -> string/calendar
-                    self.case(1754)
+                elif self.char_case(1754, c == "~"):     # :1754-1759 -> string/calendar
                     kind, state, symbol = "FORMAT", "SsGetString", symbol + c
                 else:                                  # :1760-1806
                     self.case(1760)
@@ -205,25 +210,21 @@ class SectionScan:
                     kind, state = "COLOR", "SsGetPrefix"
             elif state == "SsGetCon":                   # :1870
                 self.case(1870)
-                if c == "<":                            # :1873-1876 -> error/stop
-                    self.case(1873)
+                if self.char_case(1873, c == "<"):        # :1873-1876 -> error/stop
                     state, kind = "SsStop", "ERROR"
-                elif c == ">":                          # :1877-1890
-                    self.case(1877)
+                elif self.char_case(1877, c == ">"):      # :1877-1890
                     if self.branch(1878, letter == "<"):
                         symbol, letter, state, kind = symbol + c, " ", "SsStop", "NE"
                     else:
                         state, kind = "SsStop", "ERROR"
-                elif c == "=":                          # :1891-1909
-                    self.case(1891)
+                elif self.char_case(1891, c == "="):      # :1891-1909
                     if self.branch(1892, letter == "<"):
                         symbol, letter, kind = symbol + c, " ", "LE"
                     elif self.branch(1898, letter == ">"):
                         symbol, letter, kind = symbol + c, " ", "GE"
                     else:
                         state, kind = "SsStop", "ERROR"
-                elif c == " ":                          # :1910-1914 -> condition/delete
-                    self.case(1910)
+                elif self.char_case(1910, c == " "):      # :1910-1914 -> condition/delete
                     self.pos -= 1
                     self.drop(state)
                 else:                                   # :1915-1918 -> stop/re-read number
@@ -277,8 +278,10 @@ class SectionScan:
                         number = ""
                         number_start = self.pos
                         # ImpGetNumber :1434-1461 deletes only U+0020.
-                        while self.pos < len(self.buf) and self.buf[self.pos] != "]":
-                            if self.buf[self.pos] == " ":
+                        while self.branch(1444, self.pos < len(self.buf)):
+                            if self.branch(1447, self.buf[self.pos] == "]"):
+                                break
+                            if self.branch(1449, self.buf[self.pos] == " "):
                                 self.drop("ImpGetNumber")
                             else:
                                 number += self.buf[self.pos]
@@ -594,6 +597,18 @@ def self_test():
     failures += whitespace_failures
     print("format_code_sections: retained whitespace codes=%d cells=%d failed=%d" %
           (len(fcc.leading_whitespace_codes()), len(fcc.leading_whitespace_codes()) * 5, whitespace_failures))
+    bracket_failures = 0
+    for code in fcc.bracket_whitespace_codes():
+        result = scan(code)
+        if any(d["char"] != " " for d in result["drops"]):
+            print("FAIL bracket whitespace deletion %r: %r" % (code, result["drops"]))
+            bracket_failures += 1
+        for value in fcc.VALUE_SETS["num+text"]:
+            if (code, value) not in answers:
+                print("FAIL missing bracket whitespace Calc row %r" % code)
+                bracket_failures += 1
+    failures += bracket_failures
+    print("format_code_sections: bracket whitespace codes=%d failed=%d" % (len(fcc.bracket_whitespace_codes()), bracket_failures))
     transport_failures = 0
     for code in ("0", "\t0", "\u00a00", "\u200b0", "\n0", "json:0"):
         cells = [("transport", code, "1234.5")]

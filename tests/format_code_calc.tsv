@@ -3403,3 +3403,178 @@ section-edge	[DBNum0]0	-1234.5	REJECTED
 section-edge	[DBNum0]0	0	REJECTED
 section-edge	[DBNum0]0	45000.75	REJECTED
 section-edge	[DBNum0]0	"each"	REJECTED
+section-edge	[ RED]0	1234.5	"1235"
+section-edge	[ RED]0	-1234.5	"-1235"
+section-edge	[ RED]0	0	"0"
+section-edge	[ RED]0	45000.75	"45001"
+section-edge	[ RED]0	"each"	"each"
+section-edge	[ >0]0;0	1234.5	"1235"
+section-edge	[ >0]0;0	-1234.5	"1235"
+section-edge	[ >0]0;0	0	"0"
+section-edge	[ >0]0;0	45000.75	"45001"
+section-edge	[ >0]0;0	"each"	"each"
+section-edge	[$-409 ]0	1234.5	REJECTED
+section-edge	[$-409 ]0	-1234.5	REJECTED
+section-edge	[$-409 ]0	0	REJECTED
+section-edge	[$-409 ]0	45000.75	REJECTED
+section-edge	[$-409 ]0	"each"	REJECTED
+section-edge	[< >5]"a";"b"	1234.5	"a"
+section-edge	[< >5]"a";"b"	-1234.5	"a"
+section-edge	[< >5]"a";"b"	0	"a"
+section-edge	[< >5]"a";"b"	45000.75	"a"
+section-edge	[< >5]"a";"b"	"each"	"each"
+section-edge	[< =5]"a";"b"	1234.5	"b"
+section-edge	[< =5]"a";"b"	-1234.5	"a"
+section-edge	[< =5]"a";"b"	0	"a"
+section-edge	[< =5]"a";"b"	45000.75	"b"
+section-edge	[< =5]"a";"b"	"each"	"each"
+section-edge	[> 5]"a";"b"	1234.5	"a"
+section-edge	[> 5]"a";"b"	-1234.5	"b"
+section-edge	[> 5]"a";"b"	0	"b"
+section-edge	[> 5]"a";"b"	45000.75	"a"
+section-edge	[> 5]"a";"b"	"each"	"each"
+section-edge	[>5 000]"a";"b"	1234.5	"b"
+section-edge	[>5 000]"a";"b"	-1234.5	"b"
+section-edge	[>5 000]"a";"b"	0	"b"
+section-edge	[>5 000]"a";"b"	45000.75	"a"
+section-edge	[>5 000]"a";"b"	"each"	"each"
+section-edge	[>5000 ]"a";"b"	1234.5	"b"
+section-edge	[>5000 ]"a";"b"	-1234.5	"b"
+section-edge	[>5000 ]"a";"b"	0	"b"
+section-edge	[>5000 ]"a";"b"	45000.75	"a"
+section-edge	[>5000 ]"a";"b"	"each"	"each"
+section-edge	json:"[\tRED]0"	1234.5	REJECTED
+section-edge	json:"[\tRED]0"	-1234.5	REJECTED
+section-edge	json:"[\tRED]0"	0	REJECTED
+section-edge	json:"[\tRED]0"	45000.75	REJECTED
+section-edge	json:"[\tRED]0"	"each"	REJECTED
+section-edge	json:"[RED\t]0"	1234.5	REJECTED
+section-edge	json:"[RED\t]0"	-1234.5	REJECTED
+section-edge	json:"[RED\t]0"	0	REJECTED
+section-edge	json:"[RED\t]0"	45000.75	REJECTED
+section-edge	json:"[RED\t]0"	"each"	REJECTED
+section-edge	json:"[\t>0]0;0"	1234.5	REJECTED
+section-edge	json:"[\t>0]0;0"	-1234.5	REJECTED
+section-edge	json:"[\t>0]0;0"	0	REJECTED
+section-edge	json:"[\t>0]0;0"	45000.75	REJECTED
+section-edge	json:"[\t>0]0;0"	"each"	REJECTED
+section-edge	json:"[$-409\t]0"	1234.5	REJECTED
+section-edge	json:"[$-409\t]0"	-1234.5	REJECTED
+section-edge	json:"[$-409\t]0"	0	REJECTED
+section-edge	json:"[$-409\t]0"	45000.75	REJECTED
+section-edge	json:"[$-409\t]0"	"each"	REJECTED
+section-edge	json:"[<\t>5]\"a\";\"b\""	1234.5	"b"
+section-edge	json:"[<\t>5]\"a\";\"b\""	-1234.5	"a"
+section-edge	json:"[<\t>5]\"a\";\"b\""	0	"b"
+section-edge	json:"[<\t>5]\"a\";\"b\""	45000.75	"b"
+section-edge	json:"[<\t>5]\"a\";\"b\""	"each"	"each"
+section-edge	json:"[<\t=5]\"a\";\"b\""	1234.5	"b"
+section-edge	json:"[<\t=5]\"a\";\"b\""	-1234.5	"a"
+section-edge	json:"[<\t=5]\"a\";\"b\""	0	"b"
+section-edge	json:"[<\t=5]\"a\";\"b\""	45000.75	"b"
+section-edge	json:"[<\t=5]\"a\";\"b\""	"each"	"each"
+section-edge	json:"[>\t5]\"a\";\"b\""	1234.5	"a"
+section-edge	json:"[>\t5]\"a\";\"b\""	-1234.5	"b"
+section-edge	json:"[>\t5]\"a\";\"b\""	0	"a"
+section-edge	json:"[>\t5]\"a\";\"b\""	45000.75	"a"
+section-edge	json:"[>\t5]\"a\";\"b\""	"each"	"each"
+section-edge	json:"[>5\t000]\"a\";\"b\""	1234.5	"a"
+section-edge	json:"[>5\t000]\"a\";\"b\""	-1234.5	"b"
+section-edge	json:"[>5\t000]\"a\";\"b\""	0	"a"
+section-edge	json:"[>5\t000]\"a\";\"b\""	45000.75	"a"
+section-edge	json:"[>5\t000]\"a\";\"b\""	"each"	"each"
+section-edge	json:"[>5000\t]\"a\";\"b\""	1234.5	"a"
+section-edge	json:"[>5000\t]\"a\";\"b\""	-1234.5	"b"
+section-edge	json:"[>5000\t]\"a\";\"b\""	0	"a"
+section-edge	json:"[>5000\t]\"a\";\"b\""	45000.75	"a"
+section-edge	json:"[>5000\t]\"a\";\"b\""	"each"	"each"
+section-edge	[ RED]0	1234.5	REJECTED
+section-edge	[ RED]0	-1234.5	REJECTED
+section-edge	[ RED]0	0	REJECTED
+section-edge	[ RED]0	45000.75	REJECTED
+section-edge	[ RED]0	"each"	REJECTED
+section-edge	[RED ]0	1234.5	REJECTED
+section-edge	[RED ]0	-1234.5	REJECTED
+section-edge	[RED ]0	0	REJECTED
+section-edge	[RED ]0	45000.75	REJECTED
+section-edge	[RED ]0	"each"	REJECTED
+section-edge	[ >0]0;0	1234.5	REJECTED
+section-edge	[ >0]0;0	-1234.5	REJECTED
+section-edge	[ >0]0;0	0	REJECTED
+section-edge	[ >0]0;0	45000.75	REJECTED
+section-edge	[ >0]0;0	"each"	REJECTED
+section-edge	[$-409 ]0	1234.5	REJECTED
+section-edge	[$-409 ]0	-1234.5	REJECTED
+section-edge	[$-409 ]0	0	REJECTED
+section-edge	[$-409 ]0	45000.75	REJECTED
+section-edge	[$-409 ]0	"each"	REJECTED
+section-edge	[< >5]"a";"b"	1234.5	"b"
+section-edge	[< >5]"a";"b"	-1234.5	"a"
+section-edge	[< >5]"a";"b"	0	"b"
+section-edge	[< >5]"a";"b"	45000.75	"b"
+section-edge	[< >5]"a";"b"	"each"	"each"
+section-edge	[< =5]"a";"b"	1234.5	"b"
+section-edge	[< =5]"a";"b"	-1234.5	"a"
+section-edge	[< =5]"a";"b"	0	"b"
+section-edge	[< =5]"a";"b"	45000.75	"b"
+section-edge	[< =5]"a";"b"	"each"	"each"
+section-edge	[> 5]"a";"b"	1234.5	"a"
+section-edge	[> 5]"a";"b"	-1234.5	"b"
+section-edge	[> 5]"a";"b"	0	"b"
+section-edge	[> 5]"a";"b"	45000.75	"a"
+section-edge	[> 5]"a";"b"	"each"	"each"
+section-edge	[>5 000]"a";"b"	1234.5	"a"
+section-edge	[>5 000]"a";"b"	-1234.5	"b"
+section-edge	[>5 000]"a";"b"	0	"a"
+section-edge	[>5 000]"a";"b"	45000.75	"a"
+section-edge	[>5 000]"a";"b"	"each"	"each"
+section-edge	[>5000 ]"a";"b"	1234.5	"b"
+section-edge	[>5000 ]"a";"b"	-1234.5	"b"
+section-edge	[>5000 ]"a";"b"	0	"b"
+section-edge	[>5000 ]"a";"b"	45000.75	"a"
+section-edge	[>5000 ]"a";"b"	"each"	"each"
+section-edge	[​RED]0	1234.5	REJECTED
+section-edge	[​RED]0	-1234.5	REJECTED
+section-edge	[​RED]0	0	REJECTED
+section-edge	[​RED]0	45000.75	REJECTED
+section-edge	[​RED]0	"each"	REJECTED
+section-edge	[RED​]0	1234.5	REJECTED
+section-edge	[RED​]0	-1234.5	REJECTED
+section-edge	[RED​]0	0	REJECTED
+section-edge	[RED​]0	45000.75	REJECTED
+section-edge	[RED​]0	"each"	REJECTED
+section-edge	[​>0]0;0	1234.5	REJECTED
+section-edge	[​>0]0;0	-1234.5	REJECTED
+section-edge	[​>0]0;0	0	REJECTED
+section-edge	[​>0]0;0	45000.75	REJECTED
+section-edge	[​>0]0;0	"each"	REJECTED
+section-edge	[$-409​]0	1234.5	REJECTED
+section-edge	[$-409​]0	-1234.5	REJECTED
+section-edge	[$-409​]0	0	REJECTED
+section-edge	[$-409​]0	45000.75	REJECTED
+section-edge	[$-409​]0	"each"	REJECTED
+section-edge	[<​>5]"a";"b"	1234.5	"b"
+section-edge	[<​>5]"a";"b"	-1234.5	"a"
+section-edge	[<​>5]"a";"b"	0	"b"
+section-edge	[<​>5]"a";"b"	45000.75	"b"
+section-edge	[<​>5]"a";"b"	"each"	"each"
+section-edge	[<​=5]"a";"b"	1234.5	"b"
+section-edge	[<​=5]"a";"b"	-1234.5	"a"
+section-edge	[<​=5]"a";"b"	0	"b"
+section-edge	[<​=5]"a";"b"	45000.75	"b"
+section-edge	[<​=5]"a";"b"	"each"	"each"
+section-edge	[>​5]"a";"b"	1234.5	"a"
+section-edge	[>​5]"a";"b"	-1234.5	"b"
+section-edge	[>​5]"a";"b"	0	"a"
+section-edge	[>​5]"a";"b"	45000.75	"a"
+section-edge	[>​5]"a";"b"	"each"	"each"
+section-edge	[>5​000]"a";"b"	1234.5	"a"
+section-edge	[>5​000]"a";"b"	-1234.5	"b"
+section-edge	[>5​000]"a";"b"	0	"a"
+section-edge	[>5​000]"a";"b"	45000.75	"a"
+section-edge	[>5​000]"a";"b"	"each"	"each"
+section-edge	[>5000​]"a";"b"	1234.5	"a"
+section-edge	[>5000​]"a";"b"	-1234.5	"b"
+section-edge	[>5000​]"a";"b"	0	"a"
+section-edge	[>5000​]"a";"b"	45000.75	"a"
+section-edge	[>5000​]"a";"b"	"each"	"each"

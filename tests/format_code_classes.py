@@ -231,7 +231,7 @@ def section_port_sites():
             continue
         if n.func.attr == "branch":
             sites.update("if@%d:%s" % (ast.literal_eval(n.args[0]), arm) for arm in ("then", "else"))
-        elif n.func.attr == "case":
+        elif n.func.attr in ("case", "char_case"):
             arg = n.args[0]
             nums = ast.literal_eval(arg.value).values() if isinstance(arg, ast.Subscript) else [ast.literal_eval(arg)]
             sites.update("case@%d" % number for number in nums)
@@ -263,6 +263,18 @@ def source_decisions(text, caller=False):
             condition = condition.split(";")[1]
         line = code.count("\n", 0, start + match.start()) + 1
         decisions[line] = condition.strip()
+    if not caller:
+        for match in re.finditer(r"(?:case\s+'(?:\\.|[^'\\])'\s*:\s*)+", body):
+            line = code.count("\n", 0, start + match.start()) + 1
+            decisions[line] = match[0].strip()
+        # ImpGetNumber is a separate callee, not part of ImpNextSymbol.
+        begin = code.index("sal_Int32 SvNumberformat::ImpGetNumber(")
+        opening = code.index("{", begin)
+        number = code[opening:closing(code, opening, "{", "}")]
+        for match in re.finditer(r"\b(?:if|while)\s*\(", number):
+            stop = closing(number, match.end()-1, "(", ")")
+            line = code.count("\n", 0, opening + match.start()) + 1
+            decisions[line] = number[match.end():stop].strip()
     return decisions
 
 
@@ -283,7 +295,7 @@ def port_decisions(caller=False):
     method = "caller_branch" if caller else "branch"
     result = {}
     for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == method:
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ((method,) if caller else (method, "char_case")):
             line = ast.literal_eval(node.args[0])
             if line in result:
                 fail("port repeats decision %s@%d" % (method, line))
@@ -325,11 +337,13 @@ def check_condition_contracts(text, zformat, caller=False):
     port = port_decisions(caller)
     prefix = "caller@" if caller else "if@"
     checked = set()
-    for cells in fcc.table(text, name):
+    for cells in fcc.table(text, name) + ([] if caller else fcc.table(text, "number-scan")):
         site = fcc.spans(cells[0])[0]
-        if not site.startswith(prefix):
+        if not site.startswith((prefix, "case@", "number@") if not caller else (prefix,)):
             continue
         line = int(site.split("@")[1].split(":")[0])
+        if site.startswith("case@") and line not in source:
+            continue  # state-switch/default labels have no character predicate
         if line not in source:
             fail("%s condition has no source: %s" % (name, site))
             continue
@@ -349,7 +363,7 @@ def check_condition_contracts(text, zformat, caller=False):
     if checked != set(source):
         fail("%s condition population missing=%s extra=%s" % (name, sorted(set(source)-checked), sorted(checked-set(source))))
     expected_port = {int(fcc.spans(c[0])[0].split("@")[1].split(":")[0])
-                     for c in fcc.table(text, name) if fcc.spans(c[4]) and fcc.spans(c[0])[0].startswith(prefix)}
+                     for c in fcc.table(text, name) + ([] if caller else fcc.table(text, "number-scan")) if fcc.spans(c[4]) and fcc.spans(c[0])[0].startswith((prefix, "case@", "number@") if not caller else (prefix,))}
     if set(port) != expected_port:
         fail("%s executable condition population differs" % name)
     report(name + " conditions matched", len(checked & set(source)), len(source))
