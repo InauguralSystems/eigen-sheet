@@ -4391,6 +4391,11 @@ define _fc_civil(day) as:
 # The text a format code gives a number (TEXT() when in_text is 1, a
 # formatted cell when 0); _FC_REFUSED for a code outside the bar.
 define _fc_render_number(value, secs) as:
+    # A literal past the double range (1E309) reaches here as an infinity;
+    # the scaling helpers below assume a finite value and loop forever on
+    # one. It shows as the unformatted cell does (_fmt).
+    if value != value or value > 1.7976931348623157e308 or value < -1.7976931348623157e308:
+        return "#NUM!"
     local nix is _fc_pick of [secs, value]
     local sec is secs[nix]
     local v is value
