@@ -28,7 +28,7 @@ bare token REJECTED.
 Usage: format_code_calc.py            write the table
        format_code_calc.py --check    regenerate and fail if it differs
 """
-import csv, json, os, re, shutil, subprocess, sys, tempfile, time
+import csv, itertools, json, os, re, shutil, subprocess, sys, tempfile, time
 
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -99,7 +99,38 @@ def _sections():
     out = ["0;-0", "0;(0)", "0;-0;\"zero\"", "0;-0;\"zero\";\"t\"", "0;-0;0;\"t\"",
             "0;", "0;;", "0;;;", ";;", ";;;", "0;;\"z\"", ";-0", "0.0;-0.00;\"z\"",
             "0;\"neg\"", "\"p\";\"n\";\"z\";\"t\"", "0\\;0", "0\\\\;0"]
-    return list(dict.fromkeys(out + _blank_codes("sections") + blank_only_codes() + leading_whitespace_codes()))
+    return list(dict.fromkeys(out + _blank_codes("sections") + blank_only_codes() + leading_whitespace_codes()
+                              + raw_terminal_codes() + raw_combining_codes("sections")))
+
+
+def raw_terminal_codes():
+    """1252 reads the original final character, in each of 809's four slots.
+
+    One odd combining run per 1485's three labels, and quoted controls whose
+    last raw character is NOT a semicolon. _/* remain their own class's
+    comparison measurements, even when measured under the sections key.
+    """
+    out = []
+    for position in range(4):
+        before = ["0", "-0", "0"][:position]
+        for suffix in ("\\;", "_;", "*;", '";"', '" "'):
+            out.append(";".join(before + ["0" + suffix]))
+    out.append("0;\\;")
+    return out
+
+
+def raw_combining_codes(key):
+    # IsCombiningSymbol:1485 has precisely three labels. All length 1..3
+    # words cover each label, mixed adjacency, both parities and the boundary
+    # at the non-combining '0'. Longer runs repeat that same parity transition.
+    out = []
+    for length in (1, 2, 3):
+        for chars in itertools.product("\\_*", repeat=length):
+            run = "".join(chars)
+            owner = "fill" if "*" in run else "blank" if "_" in run else "sections"
+            if owner == key:
+                out.append("0" + run + ";0")
+    return out
 
 
 def _colour():
@@ -210,11 +241,23 @@ def _section_edges():
             "[NatNum12 CURRENCY]0", "[NatNum12 ordinal]0",
             "[$-409][$-409]0", "[$-", "[$-3ff]0", "[$-000000409]0",
             "[$-00000409]0", "[>0", "0;-0;0;[RED]0", "[RED ]0"]
+    # 1646/1648: match length, ASCII case and integer-prefix partitions;
+    # 1771/1781 consume keyword+ONE character even for signed/multi-digit
+    # numbers. Include int32 boundaries on both signs and the whitespace
+    # classes of the source's toInt32, rather than Python's int/strip.
+    for word in ("NatNum", "DBNum"):
+        for suffix in ("", "]0", "-1]0", "+1]0", " 1]0", "\t1]0", "\u00a01]0", "\u200b1]0",
+                       "2147483647]0", "2147483648]0", "-2147483648]0", "-2147483649]0",
+                       "x]0", "1x]0", "01]0", "١]0"):
+            out.append("[" + word + suffix)
+    out += ["[nAtNuM1]0", "[dBnUm1]0", "[DBNum0]0"]
     return out
 
 
 # REFUSE rows whose codes are crossed by a generator as well as listed.
 CROSSED = {"currency": _bracket_e, "condition": lambda: _blank_codes("condition"),
+           "blank": lambda: [c for c in raw_terminal_codes() if c.endswith("_;")] + raw_combining_codes("blank"),
+           "fill": lambda: [c for c in raw_terminal_codes() if c.endswith("*;")] + raw_combining_codes("fill"),
            "section-edge": _section_edges}
 
 GENERATED = {
@@ -292,6 +335,8 @@ def code_verdicts(rows):
     claims, controls = {}, {}
     for row in rows:
         comparison = set(re.findall(r"(?:control|vs) `([^`]*)`", row["codes"]))
+        if row["key"] == "sections":
+            comparison.update(c for c in raw_terminal_codes() if c.endswith(("_;", "*;")))
         codes = {c for _k, c, _v in population([row])}
         for code in codes:
             target = controls if code in comparison else claims

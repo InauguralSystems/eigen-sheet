@@ -550,6 +550,29 @@ def self_test():
     failures += blank_failures
     print("format_code_sections: blank-only codes=%d failed=%d" %
           (len(fcc.blank_only_codes()), blank_failures))
+    terminal_failures = 0
+    for code in fcc.raw_terminal_codes():
+        result = scan(code)
+        for value in fcc.VALUE_SETS["num+text"]:
+            if value.startswith('"'):
+                expected = '""' if result["text_mode"] == "hidden" else '"each"'
+                if result["text_mode"] == "format":
+                    body = result["sections"][3]["leftover"]
+                    expected = json.dumps(body.replace("\\;", ";").replace("_;", " ").replace("*;", "").replace('"', ''), ensure_ascii=False)
+            else:
+                index = 1 if float(value) < 0 and len(result["sections"]) > 1 else 0
+                if float(value) == 0 and len(result["sections"]) > 2:
+                    index = 2
+                section = result["sections"][index]
+                if section["type"] != "EMPTY":
+                    continue
+                expected = '""'
+            shown = answers.get((code, value))
+            if result["error"] or shown != expected:
+                print("FAIL raw terminal %r | %s: calc=%s expected=%s" % (code, value, shown, expected))
+                terminal_failures += 1
+    failures += terminal_failures
+    print("format_code_sections: raw terminal codes=%d failed=%d" % (len(fcc.raw_terminal_codes()), terminal_failures))
     whitespace_failures = 0
     for code in fcc.leading_whitespace_codes():
         result = scan(code)

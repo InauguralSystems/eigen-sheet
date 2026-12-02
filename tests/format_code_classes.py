@@ -169,7 +169,7 @@ def sections(code):
             quote = c != '"'
         elif c == '"':
             quote = True
-        elif c == "\\":
+        elif c in "\\_*":
             i += 1
         elif c == "[":
             depth += 1
@@ -296,6 +296,29 @@ def cpp_tokens(expression):
     return re.findall(r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\w+|[^\s]''', expression)
 
 
+def raw_source_reads(text):
+    """All raw buffer reads in the loop and its local scanner helpers.
+
+    Keep length/slice/copy reads, not just character comparisons. Exclude
+    write-only remove/insert statements. Symbol consumers are a distinct
+    boundary: IsNumberFormat, GetColor, ScanFormat and locale services.
+    """
+    code = strip_comments(text)
+    starts = [re.search(r"for\s*\(\s*nIndex\s*=\s*0\s*;", code).start()]
+    starts += [code.index(name + "(") for name in
+               ("sal_Int32 SvNumberformat::ImpGetNumber", "bool IsCombiningSymbol",
+                "SvNumberformat::LocaleType SvNumberformat::ImpGetLocaleType",
+                "static bool lcl_matchKeywordAndGetNumber", "short SvNumberformat::ImpNextSymbol")]
+    reads = {}
+    for start in starts:
+        bs = code.index("{", start)
+        end = closing(code, bs, "{", "}")
+        for i, line in enumerate(code[bs+1:end].splitlines(), code.count("\n", 0, bs)+1):
+            if re.search(r"\b(?:sBuff|rString|rStringBuffer|aBufStr)\b", line) and not re.search(r"\b(?:sBuff|rString)\.(?:remove|insert)\(", line):
+                reads[i] = line.strip()
+    return reads
+
+
 def check_condition_contracts(text, zformat, caller=False):
     name = "caller-scan" if caller else "section-scan"
     source = source_decisions(zformat, caller)
@@ -375,6 +398,18 @@ def main():
         fail("the document's type list differs from nfsymbol.hxx: missing %s, extra %s"
              % (sorted(set(types) - set(listed)), sorted(set(listed) - set(types))))
     zformat = read("zformat.cxx")
+    raw_reads = raw_source_reads(zformat)
+    raw_table = {int(fcc.spans(c[0])[0]): c for c in fcc.table(text, "raw-code")}
+    if set(raw_reads) != set(raw_table):
+        fail("raw-code read population differs")
+    codes = {c for _k, c, _v in fcc.population(rows)}
+    for line, expression in raw_reads.items():
+        cells = raw_table.get(line, [])
+        if len(cells) != 4 or cpp_tokens(html.unescape(fcc.spans(cells[1])[0])) != cpp_tokens(expression):
+            fail("raw-code read differs at %d" % line)
+        elif not fcc.spans(cells[3]) or set(fcc.spans(cells[3])) - codes:
+            fail("raw-code read has no Calc witnesses at %d" % line)
+    report("raw-code reads with Calc witnesses", len(raw_reads.keys() & raw_table.keys()), len(raw_reads))
     brackets = enum_members(zformat, "BracketFormatSymbolType")
     operators = sorted(set(re.findall(r"\beSymbolType\s*=\s*(NUMBERFORMAT_OP_\w+)\s*;",
                                       strip_comments(zformat))))
