@@ -254,7 +254,9 @@ def eigen_program(batch, with_status=False):
 def _eigen_outputs(all_cells, sheet_src, batch=256, with_status=False):
     """display() for each (value, code, position); "HANG"/"CRASH" for a cell
     that cannot finish on its own."""
-    tmp = tempfile.mkdtemp(prefix="eigen-sheet-format-")
+    base = os.environ.get("TMPDIR", "/tmp/es103-fr3")
+    os.makedirs(base, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix="eigen-sheet-format-", dir=base)
     try:
         md = os.path.join(tmp, "eigs_modules", "sheet"); os.makedirs(md)
         shutil.copy(sheet_src, os.path.join(md, "sheet.eigs"))
@@ -351,7 +353,9 @@ def calc_values(codes, values, bar_values):
         p = PropertyValue(); p.Name = n; p.Value = v
         return p
 
-    tmp = tempfile.mkdtemp(prefix="diff-vs-format-calc-")
+    base = os.environ.get("TMPDIR", "/tmp/es103-fr3")
+    os.makedirs(base, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix="diff-vs-format-calc-", dir=base)
     pipe = "dvf%d" % os.getpid()
     env = dict(os.environ, LC_ALL="C.UTF-8", LANG="C.UTF-8")
     proc = subprocess.Popen([SOFFICE, "--headless", "--invisible", "--norestore", "--nolockcheck",

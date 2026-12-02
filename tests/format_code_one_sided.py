@@ -127,6 +127,13 @@ def sample_codes(seed=SEED, count=CODES):
     codes = held_out_codes() | set(atoms) | {a + "0" for a in atoms}
     codes.update(("$", "-$", "[COLOR9]#;$", '"each"$', "0;0;0;$", "0,E+0", "?,,E+0", "#,,E+0", '0, " "E0'))
     codes.update("\\" + c for c in (chr(0xa0), chr(0x200b)))
+    codes.update(('0;-0;0;#,,,#', '0;-0;0;0, 0', '0;-0;0;0,\\ 0'))
+    codes.update(chr(92)*2+'"'+suffix for suffix in ('e$', 'e$"', '$"'))
+    # ImpNextSymbol toggles every quote, including one after a backslash.
+    # These are independent of the TSV's family fixture and its answers.
+    for slot in range(4):
+        for body in ('\\";', '0\\";0', '\\"";"', '\\"\\";0', '"', '0\\'):
+            codes.add(';'.join(['0', '-0', '0'][:slot] + [body]))
     while len(codes) < count:
         if rng.random() < .5:
             code = candidate(rng)
@@ -181,7 +188,7 @@ def main():
     parser.add_argument("--count", type=int, default=CODES)
     parser.add_argument("--hide-tsv", action="store_true", help="include past findings independently of all TSV rows")
     args = parser.parse_args()
-    tmp = os.environ.get("TMPDIR", "/tmp/es103-fv")
+    tmp = os.environ.get("TMPDIR", "/tmp/es103-fr3")
     os.makedirs(tmp, exist_ok=True)
     os.environ["TMPDIR"] = tempfile.tempdir = tmp
     codes = sample_codes(args.seed, args.count)

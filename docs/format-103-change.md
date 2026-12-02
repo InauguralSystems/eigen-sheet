@@ -15,6 +15,15 @@ and have permanent Calc measurements under the literal TSV key.
 
 The repairs follow these vendored rules:
 
+- Section splitting is separate from token scanning. `ImpNextSymbol`
+  toggles on every double quote, including after a backslash
+  (`zformat.cxx:1677-1680,1809-1833`). Only semicolons test the odd/even
+  combining run (`1480-1497`). The independently written Python and
+  EigenScript splitters follow this rule. Their token passes then consume
+  escapes and quoted strings (`zforscan.cxx:823-832,933-944`). At EOF, an
+  opening quote or a lone backslash remains literal (`3259-3277`). The
+  [quote/backslash audit](../review/REPORT-103-quote-backslash-audit.md)
+  lists every relevant reader and its disposition.
 - Leading U+0020 and bracket-start blanks: `zformat.cxx:1698-1702,1734-1738`.
   Retained TAB, NBSP and U+200B are passed as literal body text, preserving
   UTF-8 bytes.
@@ -28,6 +37,17 @@ The repairs follow these vendored rules:
 - The fourth body is typed as text at `zformat.cxx:1217-1219`, after
   ScanFormat canonicalizes grouping at `zforscan.cxx:2392-2468`. The seeded
   sample's grouping regression is recorded in `format_code_sampled.json`.
+  `PreviousChar`/`NextChar` look past string tokens
+  (`zforscan.cxx:1128-1188,2057-2074`). Nine further fourth-body regressions
+  found by structural sampling have measured rows; raw token spellings are
+  retained for those character lookups before the fourth body becomes text.
+  A subsequent sample found `0;-0;0;#,,,#`, rejected by Calc. The independent
+  acceptors now retain FinalScan's divisor check even in section four
+  (`zforscan.cxx:1964-1969`). Raw spaces keep their DEL origin until scanned;
+  quoted/escaped spaces are STRING, which NextChar skips. A 24-code live
+  probe covers that distinction and the fourth body's evolving string,
+  decimal-point and comma-run states. Shared rejections are named as controls
+  in the known-difference document.
 - Indexed-colour acceptance follows the referee's stricter canonical
   spelling rule: exactly `[COLORn]`, with decimal n in 1..64. Calc's own
   looser spelling uses GetColor stripping at `zforscan.cxx:610,624` and
@@ -40,6 +60,15 @@ The repairs follow these vendored rules:
   path in `zforscan.cxx:1024-1046,1631-1635` treats a preceding quote or
   backslash specially. All 32 critic spellings are listed as known
   differences, including the six cases that previously matched Calc.
+- Automatic `$` detection has its own quote rules
+  (`zformat.cxx:5819-5898`, `zforscan.cxx:1024-1046,1631-1635`). A doubled
+  backslash followed by a quoted dollar-containing literal can take that
+  path even though the dollar is inside a STRING token. The shared parse
+  retains the post-prefix raw body to detect this separately and emits
+  optional rounded integer digits before its literal numeric section;
+  zero disappears. Section four remains text. These literal codes remain
+  SUPPORT, with 65 direct Calc cases and a 548-value cross check recorded;
+  the earlier bare-dollar refusals remain refused.
 - Scaling commas before an exponent are refused. FinalScan's divisor count
   survives the exponent (`zforscan.cxx:2137-2147,1849-1868`) and makes its
   first digit fail the check at `1964-1969`. Grouping commas remain allowed.
@@ -78,11 +107,12 @@ Calc-displayed spellings that this grammar refuses, with a Done-when for
 additional support. No original Calc row was edited. The old 2,180, 2,940 and
 4,004, 4,419 and 4,459 rows are checked as byte-identical subsequences.
 
-The SUPPORT check has two independent proposal populations. `candidate()`
-composes numeric, literal, date, colour and section productions, under seed
-10320261203. The second generator uses the one-sided sweep's 691 atoms,
+The current SUPPORT check has three proposal populations, each drawing 750
+fresh codes outside every TSV code, including formula measurements.
+`candidate()` composes numeric, literal, date, colour and section
+productions, under seed 10320261213. The second generator uses the one-sided sweep's 691 atoms,
 derived from the vendored character groups and keyword table plus the
-required adversarial atoms, under seed 10320261204. It concatenates atoms
+required adversarial atoms, under seed 10320261214. It concatenates atoms
 without consulting the grammar, then retains only SUPPORT codes outside
 the TSV. Half its proposals draw uniformly from all atoms; half draw from
 their single-character subset to balance the many indexed-colour atoms.
@@ -90,7 +120,18 @@ Geometric length has no fixed cap. Consequently every finite concatenation
 of the full alphabet is reachable, including quote, escape, separator and
 exponent combinations absent from `candidate()`. Each run asserts that all
 691 atoms were drawn. This does not mean that a finite 750-code sample
-exhausts the combinations. With `--hide-tsv`, the 24 accepted past findings
+exhausts the combinations. The third generator, seed 10320261215, deals all
+121 ordered pairs and 1,331 ordered triples over double quote, backslash,
+semicolon, `[`, `]`, `_x`, `*x`, `@`, `E+`, comma and `$`. Each sequence is
+crossed with digit masks, literals, and section contexts before SUPPORT
+filtering. Every order appears among the proposals; the 750 accepted codes
+sample that larger population. The structural draw first deals up to eight
+eligible codes from each of the four regression-family strata, then fills
+the remaining places from the general pool. It also deals the newly found
+quoted automatic-dollar family, using fresh literal contexts. This keeps an accepted rare
+family in the live sample as measured examples leave the pool; re-admitted
+refused families are dealt too. Proposal and selected-code family counts are
+printed separately. With `--hide-tsv`, the 24 accepted past findings
 are forced into a separate held-out recall run.
 
 The full-alphabet sampler first found 40 differing cells in eight escaped
