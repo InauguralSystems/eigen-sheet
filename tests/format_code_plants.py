@@ -26,7 +26,7 @@ def run(name, command, folder):
     started = time.monotonic()
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', TMPDIR=TEMP)
     p = subprocess.run(command, cwd=ROOT, env=env, stdout=subprocess.PIPE,
-                       stderr=subprocess.STDOUT, text=True, timeout=90)
+                       stderr=subprocess.STDOUT, text=True, timeout=300)
     (folder / (name + '.log')).write_text(p.stdout)
     return p.returncode, p.stdout, time.monotonic() - started
 
@@ -89,6 +89,9 @@ def main():
         ('dollar-accepted-wrong-text', sheet, replace_once('if bare_dollar == 1 and placeholder == 0:', 'if bare_dollar == 1 and placeholder == 0 and false:'), ['$'], 'one-sided'),
         ('comma-before-E-accepted', sheet, replace_once('if exp == 1 or pct > 0 or thou > 0:', 'if exp == 1 or pct > 0:'), ['0,E+0'], 'one-sided'),
         ('escape-consumes-one-byte', sheet, replace_once('local j is i + 2\n                loop while j < n:', 'local j is i + 2\n                loop while false:'), ['\\' + chr(0xa0), '\\' + chr(0x200b)], 'one-sided'),
+        ('TEXT-coerces-text-first', sheet,
+         replace_once('elif mode == 1 or (state != null and (type of value) == "str" and (_is_number of value) == 0):',
+                      'elif mode == 1:'), ['0'], 'text-arg'),
     ]
     # Literal COLOR05 refusal is already correct. Demonstrate the exact
     # amendment mutation as a control rather than claiming that it went red.
@@ -105,7 +108,9 @@ def main():
         mutated = mutate(text)
         assert mutated != text, name
         destination.write_text(mutated)
-        if checker == 'bar':
+        if checker == 'text-arg':
+            command = [sys.executable, str(TESTS / 'format_code_text_args.py'), '--sheet', str(destination)]
+        elif checker == 'bar':
             command = [sys.executable, str(TESTS / 'diff_vs_format.py'), '--bar-only', str(destination)]
         else:
             command = witness(codes, destination if is_sheet else sheet) if codes else classes
@@ -122,7 +127,9 @@ def main():
         finally:
             if not is_sheet:
                 target.write_bytes(original)
-        if checker == 'bar':
+        if checker == 'text-arg':
+            restored = [sys.executable, str(TESTS / 'format_code_text_args.py'), '--sheet', str(sheet)]
+        elif checker == 'bar':
             restored = [sys.executable, str(TESTS / 'diff_vs_format.py'), '--bar-only', str(sheet)]
         else:
             restored = witness(codes, sheet) if codes else classes
