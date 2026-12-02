@@ -104,3 +104,12 @@ The past findings are: `0 0`, blank-only sections, terminal `\;` `_;` `*;`, TAB 
 - the empty-fourth-separator port regression the builder found.
 
 Criteria 1, 2, 4, 7 and 8 stand. Criterion 7's critic rerun covers 3(a) and 3(b).
+
+
+## CLARIFICATION (referee, 2026-12-02 07:35 CST): criterion 6
+
+The plant "status refuses `[COLOR05]0`" is REMOVED: refusing that code is correct behaviour (section C). It was the referee's writing error. Two plants replace it:
+- status accepts `[COLOR05]0`: red by 3(a), because `verdict` returns REFUSE;
+- status refuses `[COLOR5]0`: red by 3(a), because `verdict` returns SUPPORT.
+
+The old `status-refuses-COLOR05` run is kept as a negative control. It is not a plant.
