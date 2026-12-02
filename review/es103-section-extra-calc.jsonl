@@ -1,0 +1,117 @@
+{"code": "[$-] 0", "value": "1234.5", "calc": "1235"}
+{"code": "[$-] 0", "value": "-1234.5", "calc": "-1235"}
+{"code": "[$-] 0", "value": "0", "calc": "0"}
+{"code": "[$-] 0", "value": "45000.75", "calc": "45001"}
+{"code": "[$-] 0", "value": "\"each\"", "calc": "each"}
+{"code": "[$-00000409] 0", "value": "1234.5", "calc": "1235"}
+{"code": "[$-00000409] 0", "value": "-1234.5", "calc": "-1235"}
+{"code": "[$-00000409] 0", "value": "0", "calc": "0"}
+{"code": "[$-00000409] 0", "value": "45000.75", "calc": "45001"}
+{"code": "[$-00000409] 0", "value": "\"each\"", "calc": "each"}
+{"code": "[$-000000409]0", "value": "1234.5", "calc": null}
+{"code": "[$-000000409]0", "value": "-1234.5", "calc": null}
+{"code": "[$-000000409]0", "value": "0", "calc": null}
+{"code": "[$-000000409]0", "value": "45000.75", "calc": null}
+{"code": "[$-000000409]0", "value": "\"each\"", "calc": null}
+{"code": "[<] 0", "value": "1234.5", "calc": "1234.5"}
+{"code": "[<] 0", "value": "-1234.5", "calc": "1235"}
+{"code": "[<] 0", "value": "0", "calc": "0"}
+{"code": "[<] 0", "value": "45000.75", "calc": "45000.75"}
+{"code": "[<] 0", "value": "\"each\"", "calc": "each"}
+{"code": "[<0]0", "value": "1234.5", "calc": "1234.5"}
+{"code": "[<0]0", "value": "-1234.5", "calc": "1235"}
+{"code": "[<0]0", "value": "0", "calc": "0"}
+{"code": "[<0]0", "value": "45000.75", "calc": "45000.75"}
+{"code": "[<0]0", "value": "\"each\"", "calc": "each"}
+{"code": "[ß]0", "value": "1234.5", "calc": null}
+{"code": "[ß]0", "value": "-1234.5", "calc": null}
+{"code": "[ß]0", "value": "0", "calc": null}
+{"code": "[ß]0", "value": "45000.75", "calc": null}
+{"code": "[ß]0", "value": "\"each\"", "calc": null}
+{"code": "[S]0", "value": "1234.5", "calc": null}
+{"code": "[S]0", "value": "-1234.5", "calc": null}
+{"code": "[S]0", "value": "0", "calc": null}
+{"code": "[S]0", "value": "45000.75", "calc": null}
+{"code": "[S]0", "value": "\"each\"", "calc": null}
+{"code": "[NatNum12] 0", "value": "1234.5", "calc": "one thousand two hundred thirty-five"}
+{"code": "[NatNum12] 0", "value": "-1234.5", "calc": "negative one thousand two hundred thirty-five"}
+{"code": "[NatNum12] 0", "value": "0", "calc": "zero"}
+{"code": "[NatNum12] 0", "value": "45000.75", "calc": "forty-five thousand and one"}
+{"code": "[NatNum12] 0", "value": "\"each\"", "calc": "each"}
+{"code": "[NatNum12]0", "value": "1234.5", "calc": "one thousand two hundred thirty-five"}
+{"code": "[NatNum12]0", "value": "-1234.5", "calc": "negative one thousand two hundred thirty-five"}
+{"code": "[NatNum12]0", "value": "0", "calc": "zero"}
+{"code": "[NatNum12]0", "value": "45000.75", "calc": "forty-five thousand and one"}
+{"code": "[NatNum12]0", "value": "\"each\"", "calc": "each"}
+{"code": "[DBNum1] 0", "value": "1234.5", "calc": "1235"}
+{"code": "[DBNum1] 0", "value": "-1234.5", "calc": "-1235"}
+{"code": "[DBNum1] 0", "value": "0", "calc": "0"}
+{"code": "[DBNum1] 0", "value": "45000.75", "calc": "45001"}
+{"code": "[DBNum1] 0", "value": "\"each\"", "calc": "each"}
+{"code": "[DBNum1]0", "value": "1234.5", "calc": "1235"}
+{"code": "[DBNum1]0", "value": "-1234.5", "calc": "-1235"}
+{"code": "[DBNum1]0", "value": "0", "calc": "0"}
+{"code": "[DBNum1]0", "value": "45000.75", "calc": "45001"}
+{"code": "[DBNum1]0", "value": "\"each\"", "calc": "each"}
+{"code": "[~gengou] 0", "value": "1234.5", "calc": null}
+{"code": "[~gengou] 0", "value": "-1234.5", "calc": null}
+{"code": "[~gengou] 0", "value": "0", "calc": null}
+{"code": "[~gengou] 0", "value": "45000.75", "calc": null}
+{"code": "[~gengou] 0", "value": "\"each\"", "calc": null}
+{"code": "[~gengou]0", "value": "1234.5", "calc": null}
+{"code": "[~gengou]0", "value": "-1234.5", "calc": null}
+{"code": "[~gengou]0", "value": "0", "calc": null}
+{"code": "[~gengou]0", "value": "45000.75", "calc": null}
+{"code": "[~gengou]0", "value": "\"each\"", "calc": null}
+{"code": "[RED] [>0] 0;0", "value": "1234.5", "calc": "1235"}
+{"code": "[RED] [>0] 0;0", "value": "-1234.5", "calc": "1235"}
+{"code": "[RED] [>0] 0;0", "value": "0", "calc": "0"}
+{"code": "[RED] [>0] 0;0", "value": "45000.75", "calc": "45001"}
+{"code": "[RED] [>0] 0;0", "value": "\"each\"", "calc": "each"}
+{"code": "[RED][>0]0;0", "value": "1234.5", "calc": "1235"}
+{"code": "[RED][>0]0;0", "value": "-1234.5", "calc": "1235"}
+{"code": "[RED][>0]0;0", "value": "0", "calc": "0"}
+{"code": "[RED][>0]0;0", "value": "45000.75", "calc": "45001"}
+{"code": "[RED][>0]0;0", "value": "\"each\"", "calc": "each"}
+{"code": " 0", "value": "1234.5", "calc": " 1235"}
+{"code": " 0", "value": "-1234.5", "calc": "- 1235"}
+{"code": " 0", "value": "0", "calc": " 0"}
+{"code": " 0", "value": "45000.75", "calc": " 45001"}
+{"code": " 0", "value": "\"each\"", "calc": "each"}
+{"code": "[$EUR] [RED]0", "value": "1234.5", "calc": null}
+{"code": "[$EUR] [RED]0", "value": "-1234.5", "calc": null}
+{"code": "[$EUR] [RED]0", "value": "0", "calc": null}
+{"code": "[$EUR] [RED]0", "value": "45000.75", "calc": null}
+{"code": "[$EUR] [RED]0", "value": "\"each\"", "calc": null}
+{"codes": 17, "cells": 85}
+{"code": "[$-3FF]0", "value": "1234.5", "calc": null}
+{"code": "[$-3FF]0", "value": "-1234.5", "calc": null}
+{"code": "[$-3FF]0", "value": "0", "calc": null}
+{"code": "[$-3FF]0", "value": "45000.75", "calc": null}
+{"code": "[$-3FF]0", "value": "\"each\"", "calc": null}
+{"code": "0;[$-3FF]0", "value": "1234.5", "calc": null}
+{"code": "0;[$-3FF]0", "value": "-1234.5", "calc": null}
+{"code": "0;[$-3FF]0", "value": "0", "calc": null}
+{"code": "0;[$-3FF]0", "value": "45000.75", "calc": null}
+{"code": "0;[$-3FF]0", "value": "\"each\"", "calc": null}
+{"code": "[$-103FF]0", "value": "1234.5", "calc": null}
+{"code": "[$-103FF]0", "value": "-1234.5", "calc": null}
+{"code": "[$-103FF]0", "value": "0", "calc": null}
+{"code": "[$-103FF]0", "value": "45000.75", "calc": null}
+{"code": "[$-103FF]0", "value": "\"each\"", "calc": null}
+{"code": "[DBNum 1]0", "value": "1234.5", "calc": null}
+{"code": "[DBNum 1]0", "value": "-1234.5", "calc": null}
+{"code": "[DBNum 1]0", "value": "0", "calc": null}
+{"code": "[DBNum 1]0", "value": "45000.75", "calc": null}
+{"code": "[DBNum 1]0", "value": "\"each\"", "calc": null}
+{"code": "[NatNum1  ]0", "value": "1234.5", "calc": null}
+{"code": "[NatNum1  ]0", "value": "-1234.5", "calc": null}
+{"code": "[NatNum1  ]0", "value": "0", "calc": null}
+{"code": "[NatNum1  ]0", "value": "45000.75", "calc": null}
+{"code": "[NatNum1  ]0", "value": "\"each\"", "calc": null}
+{"code": "[DBNum​1]0", "value": "1234.5", "calc": "1235"}
+{"code": "[DBNum​1]0", "value": "-1234.5", "calc": "-1235"}
+{"code": "[DBNum​1]0", "value": "0", "calc": "0"}
+{"code": "[DBNum​1]0", "value": "45000.75", "calc": "45001"}
+{"code": "[DBNum​1]0", "value": "\"each\"", "calc": "each"}
+{"codes": 6, "cells": 30}

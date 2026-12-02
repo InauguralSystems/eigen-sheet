@@ -283,3 +283,20 @@ extended LCID calendar/numeral insertion as dependencies; it does not port
 `ScanFormat`, display rendering, conversion mode, installed-locale data,
 or the post-ScanFormat string rewrites. Calc, measured through the recording
 path, remains the authority on acceptance and displayed text.
+
+The source-local caller checks also pin missing condition-number insertion,
+colour spelling, the default `NatNum12 cardinal` prefix, plain en-US locale
+removal, the eight-digit LCID bound and unknown-language sentinel. Numeral
+integer parsing and parameter trimming use the source's whitespace predicate:
+NBSP is retained, U+200B is whitespace. These helper witnesses are source tests;
+the additional Calc probes are saved in `review/es103-section-extra-calc.jsonl`
+and are not added to the generated TSV population. The finite scanner coverage
+is branch coverage, not all combinations of prefixes or all locale data.
+
+To reproduce the cheap checks, run `python3 tests/format_code_classes.py`
+and `python3 tests/format_code_sections.py --self-test`. To inspect a handoff,
+run `python3 tests/format_code_sections.py '0;[RED] -0'`. The JSON's `drops`
+have original Unicode code-point offsets; `rewrites` records caller buffer
+edits; `prefixes` records consumed brackets; `leftover` is the per-section
+input. Positions are not UTF-16 code-unit indices. A nonempty `dependencies`
+list explicitly bounds what the lexical port can decide without Calc services.

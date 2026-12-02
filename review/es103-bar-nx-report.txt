@@ -1,0 +1,92 @@
+eigen-sheet PR #103 BAR amendment; no push; formatter unchanged.
+
+OUTCOME 1 — independent section scanner/caller port
+format_code_sections: caller buffers=4
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+
+OUTCOME 2 — source-derived coverage and literal meaning
+ImpNextSymbol table: examined=74 derived=74
+ImpNextSymbol port: examined=74 derived=74
+ImpNextSymbol reached by BAR codes: examined=74 derived=74
+format_code_classes: all sets examined
+All 34 existing verdicts unchanged; new section-edge row is REFUSE.
+
+OUTCOME 3 — generated Calc population
+609 distinct codes; 2655 ledger rows; 44 blank/control pairs x five values.
+All original 2180 rows byte-identical; 475 rows added. One fresh document per code.
+format_code_calc: twins=8 cells=36 differ=0
+format_code_calc: rows=2655 rejected=72 SAME
+
+OUTCOME 4 — final source plants (full record in review/es103-section-plants.txt)
+
+Port plants at 1bd6a42; original SHA256 1f3db578709178b3c7b9417db6d2d42d4e5a7f14a4f172782e7f16c89be937a8
+plant-delete-transition: rc=1 seconds=1.771
+FAIL: ImpNextSymbol port missing if@1693:else
+FAIL: ImpNextSymbol port missing if@1693:then
+ImpNextSymbol port: examined=72 derived=74  <-- MISMATCH
+FAIL: ImpNextSymbol port: examined 72 of 74
+format_code_classes: FAIL (6)
+restore-after-delete: rc=0 seconds=1.724
+format_code_classes: all sets examined
+plant-keep-leading-blank: rc=1 seconds=0.269
+FAIL TSV section ' 0' vs '0' | 1234.5 | handoff=[' 0']/['0'] | calc="1235"/"1235"
+FAIL TSV section ' 0' vs '0' | -1234.5 | handoff=[' 0']/['0'] | calc="-1235"/"-1235"
+format_code_sections: caller buffers=4
+format_code_sections: handoffs=15 failed=11
+format_code_sections: TSV pairs=44 cells=220 failed=160
+restore-after-keep: rc=0 seconds=0.187
+format_code_sections: caller buffers=4
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+restore-final-classes: rc=0 seconds=1.561
+format_code_classes: all sets examined
+RESTORED byte-identical SHA256 1f3db578709178b3c7b9417db6d2d42d4e5a7f14a4f172782e7f16c89be937a8
+
+OUTCOME 5 — expected formatter differential red
+review/es103-format-diff-before-r4.txt
+examined=119379
+differ=11096
+DIFF lines by channel/class:
+
+bar:colour=10
+bar:section-edge=9
+bar:sections=117
+cross:protected:sections=6576
+cross:sample:sections=4384
+
+Aggregate class totals: sections=11077, colour=10, section-edge=9.
+
+DIFF bar:sections | " 0" | -1234.5 | cell-format | eigen="- 1235" | calc="-1235"
+DIFF bar:sections | "0;[RED] -0" | -1234.5 | cell-format | eigen=" -1235" | calc="-1235"
+DIFF bar:sections | "0.00;  (0.00)" | -1234.5 | cell-format | eigen="  (1234.50)" | calc="(1234.50)"
+
+GATE TIMES / TOOLING / RETRIES
+Python 3.12 + installed UNO; LibreOffice 24.2.7.2 420(Build:2), headless, fresh profiles under /tmp/es103-nx; serial LO only. EIGENSCRIPT=/home/jon/src/wt/es-pc3/src/eigenscript, never rebuilt. No GUI windows, push, runtime change or full runtime suite.
+
+Calc recording 109.04s; full --check 102.83s. Final classes 1.63s. Formatter differential 231.30s (expected exit 1). One failed differential attempt, 34.86s: parent hard ulimit prevented behaviour_table.run_capped from setting its child limit; retry used ulimit -S -v 1500000, preserving the Calc soft cap. No Calc recording retries. Positional probe 26 codes x five values (time not captured); extra probes 17 codes/85 cells in 25.32s and six codes/30 cells in 3.86s. Final plant/restore times are pasted above. The build-loop edit hook prompted once despite prior file reads; the skill was read again and its independent-review requirement followed.
+
+Four independent source-review passes are saved in review/es103-section-reviews.txt. They found caller buffer rewrites, LCID validation and whitespace fidelity; the final bounded helper review is clean. A large COLOR integer exception was reproduced and repaired with bounded source conversion.
+
+CAVEATS
+All finite ImpNextSymbol states/decision arms/exits have a generated BAR witness. This does not cover every composition of prefixes or every Unicode/locale service behavior. The lexical port does not implement ScanFormat, display rendering, conversion mode, installed locale services, extended-LCID calendar insertion, non-simple condition-number validation, or post-ScanFormat rewrites; it exposes dependencies for those. Its original offsets count code points, not UTF-16 units. Later lexical sections after a time-to-prefix fallback are conditional on ScanFormat accepting the prior handoff.
+
+Additional Calc probes outside the TSV: on -1234.5, [$-] 0 and [$-00000409] 0 give -1235; the nine-digit LCID and low-16-bit 03FF (including second-section/extended forms) are REJECTED. [NatNum12] 0 equals its unspaced control (negative one thousand two hundred thirty-five), and [DBNum1] 0 gives -1235. A NBSP before DBNum digits or as NatNum1 parameters is REJECTED; U+200B before DBNum1 is accepted. A bare leading NBSP is kept: negative output is minus + NBSP + 1235. [ß]0 and numeric [~gengou] 0 / [~gengou]0 are REJECTED. [RED] [>0] 0;0 equals its unspaced control, while a colour bracket after [$EUR] is REJECTED. Full displayed text for all five values is in review/es103-section-extra-calc.jsonl; null there means Calc rejected the format.
+
+The expected differences also expose retained interior spaces, escaped semicolons, blanks inside colour brackets and REFUSE endpoint handling. This round leaves all formatter differences for the later repair.
+
+DISTILLATION
+The earlier parser must be enumerated before the downstream scanner: now retained as the source-derived section table, actual BAR reachability check and TSV-pair self-test in the repo. No global memory or skill file was modified.
+
+IMPLEMENTATION COMMITS (the final evidence commit follows this report)
+
+1bd6a42 bar: share bounded integer conversion with indexed colours
+3590bb6 bar: port the source whitespace predicate for numeral prefixes
+4b7a579 bar: reject the locale scanner unknown-language sentinel
+b4af97d bar: retain both requested red and restored-clean port plants
+ce56ac9 bar: preserve caller prefix rewrites and locale syntax bounds
+b353171 bar: record section-leading blanks and scanner endpoints in Calc
+da87c54 bar: derive ImpNextSymbol state and branch coverage from C++
+45f35cf bar: port the section scanner before ScanFormat
+
+OUT.

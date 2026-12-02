@@ -1,22 +1,22 @@
-Port plants at ce56ac9; original SHA256 5e94f523ead1eeee7b4a12469e8eba7899f432bea37710edb983bfda022a7c90
-plant-delete-transition: rc=1 seconds=4.576
+Port plants at 1bd6a42; original SHA256 1f3db578709178b3c7b9417db6d2d42d4e5a7f14a4f172782e7f16c89be937a8
+plant-delete-transition: rc=1 seconds=1.771
 FAIL: ImpNextSymbol port missing if@1693:else
 FAIL: ImpNextSymbol port missing if@1693:then
 ImpNextSymbol port: examined=72 derived=74  <-- MISMATCH
 FAIL: ImpNextSymbol port: examined 72 of 74
 format_code_classes: FAIL (6)
-restore-after-delete: rc=0 seconds=1.541
+restore-after-delete: rc=0 seconds=1.724
 format_code_classes: all sets examined
-plant-keep-leading-blank: rc=1 seconds=0.207
+plant-keep-leading-blank: rc=1 seconds=0.269
 FAIL TSV section ' 0' vs '0' | 1234.5 | handoff=[' 0']/['0'] | calc="1235"/"1235"
 FAIL TSV section ' 0' vs '0' | -1234.5 | handoff=[' 0']/['0'] | calc="-1235"/"-1235"
 format_code_sections: caller buffers=4
 format_code_sections: handoffs=15 failed=11
 format_code_sections: TSV pairs=44 cells=220 failed=160
-restore-after-keep: rc=0 seconds=0.161
+restore-after-keep: rc=0 seconds=0.187
 format_code_sections: caller buffers=4
 format_code_sections: handoffs=15 failed=0
 format_code_sections: TSV pairs=44 cells=220 failed=0
-restore-final-classes: rc=0 seconds=1.733
+restore-final-classes: rc=0 seconds=1.561
 format_code_classes: all sets examined
-RESTORED byte-identical SHA256 5e94f523ead1eeee7b4a12469e8eba7899f432bea37710edb983bfda022a7c90
+RESTORED byte-identical SHA256 1f3db578709178b3c7b9417db6d2d42d4e5a7f14a4f172782e7f16c89be937a8
