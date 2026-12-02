@@ -38,6 +38,23 @@ def lo_trim(text):
     return text[start:end]
 
 
+def lo_int32(text):
+    # o3tl::toInt32, string_view.hxx:459-465; sal/rtl/strtmpl.hxx:664-710.
+    # Scan rather than int(huge_string), which has Python-specific limits.
+    digits = lo_trim(text)
+    negative = digits.startswith("-")
+    if digits.startswith(("+", "-")):
+        digits = digits[1:]
+    n = 0
+    for digit in digits:
+        if not "0" <= digit <= "9":
+            break
+        n = n * 10 + ord(digit) - ord("0")
+        if n > 2**31 - (not negative):
+            return 0
+    return -n if negative else n
+
+
 class SectionScan:
     def __init__(self, code):
         self.code = code
@@ -87,20 +104,7 @@ class SectionScan:
         tail = "".join(self.buf[self.pos - 1:])
         if len(tail) <= len(word) or tail[:len(word)].upper() != word:
             return None
-        # o3tl::toInt32, string_view.hxx:459-465; sal/rtl/strtmpl.hxx:664-710.
-        # Scan rather than int(huge_string), which has Python-specific limits.
-        digits = lo_trim(tail[len(word):])
-        negative = digits.startswith("-")
-        if digits.startswith(("+", "-")):
-            digits = digits[1:]
-        n = 0
-        for digit in digits:
-            if not "0" <= digit <= "9":
-                break
-            n = n * 10 + ord(digit) - ord("0")
-            if n > 2**31 - (not negative):
-                return 0
-        return -n if negative else n
+        return lo_int32(tail[len(word):])
 
     def next_symbol(self):
         kind, letter, state, symbol = "FORMAT", " ", "SsStart", ""
@@ -308,7 +312,7 @@ class SectionScan:
                     indexed = re.fullmatch(r"COLOR *([0-9]+) *", name)
                     valid = name in ("BLACK", "BLUE", "GREEN", "CYAN", "RED", "MAGENTA",
                                      "BROWN", "GREY", "YELLOW", "WHITE")
-                    valid |= bool(indexed and 1 <= int(indexed[1]) <= 64)
+                    valid |= bool(indexed and 1 <= lo_int32(indexed[1]) <= 64)
                     if color or not valid:
                         error = "color prefix"
                         break
@@ -408,6 +412,9 @@ def self_test():
         if not scan(code)["error"]:
             print("FAIL source whitespace: %r must cancel" % code)
             failures += 1
+    if scan("[COLOR" + "1" * 5000 + "]0")["error"] != "color prefix":
+        print("FAIL source integer overflow: oversized COLOR must cancel")
+        failures += 1
     caller_cases = {
         "[<] 0": ("[<0]0", 4),
         "[$-409] 0": ("0", 0),
