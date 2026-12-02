@@ -217,7 +217,7 @@ def calc_answers(cells, group=lambda code: code):
         p = PropertyValue(); p.Name = n; p.Value = v
         return p
 
-    base = "/tmp/es103-bar" if os.path.isdir("/tmp/es103-bar") else None
+    base = os.environ.get("TMPDIR") or ("/tmp/es103-bar" if os.path.isdir("/tmp/es103-bar") else None)
     tmp = tempfile.mkdtemp(prefix="format-code-calc-", dir=base)
     pipe = "fcc%d" % os.getpid()
     env = dict(os.environ, LC_ALL="C.UTF-8", LANG="C.UTF-8")

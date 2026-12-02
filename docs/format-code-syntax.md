@@ -39,7 +39,8 @@ its `SOURCE` file:
 `tests/format_code_classes.py` derives its populations from those files
 (the two enums; every `case '<c>':` group with the `default:` arm of every
 switch on a character in `zforscan.cxx`; the bracket enum, the comparison
-operators and the section count of `zformat.cxx`) and requires each member
+operators, section count, and every state/decision arm of `ImpNextSymbol`
+in `zformat.cxx`) and requires each member
 to have exactly one owner below.
 
 ## Scanner's `NfSymbolType` enumeration
@@ -78,7 +79,7 @@ NF_SYMBOLTYPE_FRAC_FDIV
 <!-- classes-begin -->
 | Key | Class | Scanner tokens / keywords | Meaning | Codes | Values | Verdict | Answer |
 |---|---|---|---|---|---|---|---|
-| `literal` | Literal text | `NF_SYMBOLTYPE_STRING` | Quoted text, a backslash plus the next character, and the unquoted characters `$ + - ( )` and space, as a prefix (before the first placeholder) or a suffix (after the last). Quotes and backslash keep letters such as `e`/`E` from being keywords. Generated: each affix of a fixed list (quoted words with `e`, `E`, `each`, `Each`, `EACH`; escapes `\E \e \x \0 \- \ `; bare `$ + - ( )`) before and after `0`, plus four combined codes. | generated (40 codes), e.g. `0"each"`; `\E0`; `"E"0`; `0" each e"` | `num` | **SUPPORT** | `tests/format_code_calc.tsv`, key `literal` |
+| `literal` | Literal text | `NF_SYMBOLTYPE_STRING` | Quoted text, a backslash plus the next character, and the unquoted characters `$ + - ( )` as a prefix (before the first placeholder) or a suffix (after the last). A bare U+0020 blank is retained inside a format body and as a suffix, but deleted in `SsStart` before the body, including after a section separator, colour, condition or plain locale prefix. Currency `[$symbol]` and calendar `[~id]` enter the body themselves, so blanks after them remain. Quoted or backslash-escaped prefix blanks remain. The `sections` row owns bare leading blanks. Quotes and backslash keep letters such as `e`/`E` from being keywords. Generated: each affix of a fixed list (quoted words with `e`, `E`, `each`, `Each`, `EACH`; escapes `\E \e \x \0 \- \ `; bare `$ + - ( )`) before and after `0`, plus four combined codes. | generated (40 codes), e.g. `0"each"`; `\E0`; `"E"0`; `0" each e"` | `num` | **SUPPORT** | `tests/format_code_calc.tsv`, key `literal` |
 | `bare` | Other unquoted characters | (characters; no type of their own) | Every unquoted character in a section that is not one of: a digit placeholder `0 # ?`; the decimal point or comma in the places the `decsep`, `thsep` and `dash` rows state; `%`; an exponent `E`/`e`; a keyword of a keyword row; a bracket of the `colour`, `condition`, `currency`, `calendar`, `elapsed` or `numeral` rows; `@`; `*`, `_`, `\` or `"` with what follows; `;` between sections; `/` of a fraction; or `$ + - ( )` and space as a prefix or suffix. This covers such a character in any position, including inside a digit run, a literal digit `1`..`9`, `'`, `:`, `!`, `~` and a letter that is not a keyword. | `0-0`; `0'e'`; `0 (E)`; `0x`; `0:0`; `0 0`; `0'0`; `0!`; `!0`; `10`; `01`; `0~`; `x0` | `num` | **REFUSE** | `tests/format_code_calc.tsv`, key `bare` |
 | `internal` | Scanner-internal tokens | `NF_SYMBOLTYPE_DEL`, `NF_SYMBOLTYPE_EMPTY` | `DEL` is the tokenizer's provisional type for the characters of `Next_Symbol`'s first case group; later passes give each such token one of the other types (see the character table). `EMPTY` marks a token merged into its neighbour during a rewrite. | (none) | `num` | **OUT OF SCOPE** | Neither type survives scanning as a class of its own: every source character that starts as `DEL` is owned by the row the character table names, and no spelling creates `EMPTY` directly. There is no code to ask Calc about. |
 | `sentinels` | Keyword enum bounds and aliases | `NF_KEY_NONE`, `NF_KEY_LASTKEYWORD`, `NF_KEY_FIRSTCOLOR`, `NF_KEY_LASTCOLOR`, `NF_KEYWORD_ENTRIES_COUNT` | The no-keyword value, the aliases that mark the ends of the keyword and colour ranges, and the table size. | (none) | `num` | **OUT OF SCOPE** | These enum members are not tokens: the scanner never returns them for a spelling (the aliases equal `NF_KEY_GENERAL`, `NF_KEY_BLACK` and `NF_KEY_WHITE`, which their own rows own). There is no code to ask Calc about. |
@@ -162,3 +163,113 @@ own what the group decides.
 | `lcl_extractStandardGeneralName(*p)#1` | `[` | `general` |
 | `lcl_extractStandardGeneralName(*p)#1` | `]` | `general` |
 <!-- chars-end -->
+
+## Section scanner before the character table
+
+`ImpNextSymbol` runs before `zforscan`. The table below extends the branch
+mapping to every state, every `if` arm (including false continuations),
+and every reachable switch arm in vendored `zformat.cxx:1658-1937`.
+The `@` numbers are source lines. The state enum is at 1420-1430.
+The default at 1931 is unreachable: all assignments use the enum,
+`SsStart` initializes it, and the loop excludes `SsStop`. Character-switch
+defaults at 1760 and 1915 are reachable and included.
+
+`tests/format_code_classes.py` derives these identities from the C++ and
+requires both this table and executable branch calls in
+`tests/format_code_sections.py` to equal that set. The port reports original
+offsets of deletions, consumed prefix brackets, scanner calls and the string
+left for each per-section scan. It never reads the formatter.
+
+<!-- section-scan-begin -->
+| Site | State / transition in zformat.cxx | Rows |
+|---|---|---|
+| `case@1676` | dispatch SsStart | `sections`, `literal` |
+| `case@1711` | dispatch SsGetBracketed | `colour`, `condition`, `currency`, `calendar`, `elapsed`, `numeral`, `locale-only` |
+| `case@1714` | SsGetBracketed: < > = → SsGetCon; strip [ | `condition` |
+| `case@1723` | SsGetBracketed: < → LT | `condition` |
+| `case@1726` | SsGetBracketed: > → GT | `condition` |
+| `case@1729` | SsGetBracketed: = → EQ | `condition` |
+| `case@1734` | SsGetBracketed: U+0020 → delete, stay | `colour`, `condition` |
+| `case@1739` | SsGetBracketed: $ → locale/currency decision | `currency`, `locale-only` |
+| `case@1754` | SsGetBracketed: ~ → FORMAT, SsGetString | `calendar` |
+| `case@1760` | SsGetBracketed: default → numeral/time/colour decision | `numeral`, `locale-only`, `elapsed`, `colour`, `bracket-error` |
+| `case@1809` | dispatch SsGetString | `literal`, `sections` |
+| `case@1824` | dispatch SsGetQuoted | `literal` |
+| `case@1835` | dispatch SsGetTime | `elapsed`, `bracket-error` |
+| `case@1870` | dispatch SsGetCon | `condition`, `bracket-error` |
+| `case@1873` | SsGetCon: < → ERROR, SsStop | `bracket-error` |
+| `case@1877` | SsGetCon: > → NE/error decision | `condition`, `bracket-error` |
+| `case@1891` | SsGetCon: = → LE/GE/error decision | `condition`, `bracket-error` |
+| `case@1910` | SsGetCon: U+0020 → delete, stay | `condition` |
+| `case@1915` | SsGetCon: default → SsStop; re-read number | `condition` |
+| `case@1921` | dispatch SsGetPrefix | `colour`, `numeral`, `locale-only`, `bracket-error` |
+| `if@1677:else` | SsStart: test bracket next | `literal` |
+| `if@1677:then` | SsStart: quote → SsGetQuoted; append | `literal` |
+| `if@1682:else` | SsStart: test separator next | `sections` |
+| `if@1682:then` | SsStart: [ → SsGetBracketed; append | `sections` |
+| `if@1687:else` | SsStart: test unmatched ] next | `sections` |
+| `if@1687:then` | SsStart: ; → SsGetString; re-read separator | `sections` |
+| `if@1693:else` | SsStart: test blank next | `bracket-error` |
+| `if@1693:then` | SsStart: ] → SsStop, ERROR | `bracket-error` |
+| `if@1698:else` | SsStart: append ordinary character → SsGetString | `sections` |
+| `if@1698:then` | SsStart: U+0020 → delete, stay SsStart | `sections` |
+| `if@1740:else` | SsGetBracketed: currency $ → FORMAT, SsGetString | `currency`, `locale-only` |
+| `if@1740:then` | SsGetBracketed: $ followed by - → LOCALE, SsGetPrefix | `currency`, `locale-only` |
+| `if@1767:else` | SsGetBracketed: test DBNum next | `numeral`, `locale-only` |
+| `if@1767:then` | SsGetBracketed: NatNum0..19 → SsGetPrefix | `numeral`, `locale-only` |
+| `if@1777:else` | SsGetBracketed: test H/M/S next | `locale-only` |
+| `if@1777:then` | SsGetBracketed: DBNum1..9 → SsGetPrefix | `locale-only` |
+| `if@1790:else` | SsGetBracketed: other → COLOR, SsGetPrefix | `elapsed`, `colour`, `bracket-error` |
+| `if@1790:then` | SsGetBracketed: H/M/S → SsGetTime | `elapsed`, `colour`, `bracket-error` |
+| `if@1810:else` | SsGetString: test separator next | `literal` |
+| `if@1810:then` | SsGetString: quote → SsGetQuoted; append | `literal` |
+| `if@1815:else` | SsGetString: append, stay (including blanks and combined ;) | `sections`, `literal`, `blank`, `fill` |
+| `if@1815:then` | SsGetString: uncombined ; → SsStop; omit separator | `sections`, `literal`, `blank`, `fill` |
+| `if@1825:else` | SsGetQuoted: append, stay (including ; and blanks) | `literal` |
+| `if@1825:then` | SsGetQuoted: quote → SsGetString; append | `literal` |
+| `if@1836:else` | SsGetTime: test H/M/S next | `elapsed` |
+| `if@1836:then` | SsGetTime: ] → FORMAT, SsGetString; append | `elapsed` |
+| `if@1845:else` | SsGetTime: other → COLOR, SsGetPrefix; strip [ | `elapsed`, `bracket-error` |
+| `if@1845:then` | SsGetTime: H/M/S → test exact repetition | `elapsed`, `bracket-error` |
+| `if@1849:else` | SsGetTime: different case/letter or third repeat → SsGetPrefix; strip [; keep FORMAT | `elapsed`, `bracket-error` |
+| `if@1849:then` | SsGetTime: exact repeat → stay, reset letter to blank | `elapsed`, `bracket-error` |
+| `if@1878:else` | SsGetCon: > otherwise → ERROR, SsStop | `condition`, `bracket-error` |
+| `if@1878:then` | SsGetCon: > after < → NE, SsStop; append | `condition`, `bracket-error` |
+| `if@1892:else` | SsGetCon: test > next | `condition`, `bracket-error` |
+| `if@1892:then` | SsGetCon: = after < → LE; reset letter; stay | `condition`, `bracket-error` |
+| `if@1898:else` | SsGetCon: = otherwise → ERROR, SsStop | `condition`, `bracket-error` |
+| `if@1898:then` | SsGetCon: = after > → GE; reset letter; stay | `condition`, `bracket-error` |
+| `if@1922:else` | SsGetPrefix: append, stay (including blanks) | `colour`, `numeral`, `locale-only`, `bracket-error` |
+| `if@1922:then` | SsGetPrefix: ] → SsStop; omit ] from symbol | `colour`, `numeral`, `locale-only`, `bracket-error` |
+| `state:SsGetBracketed` | SsGetBracketed state | `condition`, `colour`, `currency`, `calendar`, `elapsed`, `numeral`, `locale-only` |
+| `state:SsGetCon` | SsGetCon state | `condition` |
+| `state:SsGetPrefix` | SsGetPrefix state | `colour`, `numeral`, `locale-only` |
+| `state:SsGetQuoted` | SsGetQuoted state | `literal` |
+| `state:SsGetString` | SsGetString state | `literal`, `sections` |
+| `state:SsGetTime` | SsGetTime state | `elapsed` |
+| `state:SsStart` | SsStart state | `sections` |
+| `state:SsStop` | SsStop state | `sections` |
+<!-- section-scan-end -->
+
+The calling loop (`zformat.cxx:809-1142`) starts each section in `SsStart`,
+consumes conditions (823-895, `condition`), colour (902-918, `colour`),
+numeral modifiers (919-995, `numeral` / `locale-only`) and locale prefixes
+(997-1091, `locale-only`), then repeats at 1116. Duplicate or invalid prefixes
+stop there (`bracket-error`). A FORMAT result, empty or nonempty, is the
+per-section input at 1121-1142 (`sections`); ERROR stops at 1227-1230
+(`bracket-error`). The bound is four (809, `sections-extra` owns overflow),
+and a trailing separator creates an empty section (1250-1277, `sections`).
+
+Only U+0020 is skipped by these states. After a colour or condition bracket,
+one or two blanks disappear before the next scanner call reaches the body.
+A plain locale prefix `[$-409]` behaves the same way. Currency `[$EUR]`
+instead enters `SsGetString`, so blanks following it remain; inside a body
+and at its end they remain too. No new verdict row is required: `sections`
+owns the skip, `literal` the retained blanks, and `condition` / `currency`
+keep their REFUSE verdicts for the compound cases.
+
+The port stops at the handoff boundary. It reports locale services and
+extended LCID calendar/numeral insertion as dependencies; it does not port
+`ScanFormat`, display rendering, conversion mode, installed-locale data,
+or the post-ScanFormat string rewrites. Calc, measured through the recording
+path, remains the authority on acceptance and displayed text.

@@ -23,12 +23,13 @@ tests/format_code_calc.tsv must hold exactly the row's codes x values.
 
 Prints one `examined=N derived=N` line per set and exits 1 on any failure.
 """
-import hashlib, os, re, sys
+import ast, hashlib, os, re, sys
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import format_code_calc as fcc  # noqa: E402
+import format_code_sections as fcs  # noqa: E402
 
 VENDOR = os.path.join(HERE, "vendor", "libreoffice-d1b4743f")
 VAGUE = ("depends", "usually", "where applicable", "subject to", "according to")
@@ -180,6 +181,61 @@ def sections(code):
     return n
 
 
+def section_source_sites(text):
+    """Derive every state and decision arm of ImpNextSymbol, from C++.
+
+    Include false continuations as well as state-changing arms and self loops.
+    The state switch's default is unreachable: initialization and every state
+    assignment are in ScanState, and SsStop is excluded by the while guard.
+    All character-switch defaults ARE included. No population comes from the
+    port, its probes, or the document.
+    """
+    code = strip_comments(text)
+    start = code.index("short SvNumberformat::ImpNextSymbol(")
+    bs = code.index("{", start)
+    end = closing(code, bs, "{", "}")
+    body = code[bs + 1:end]
+    sites = {"state:" + s for s in enum_members(text, "ScanState")}
+    assert set(re.findall(r"eState\s*=\s*(Ss\w+)", body)) <= {s[6:] for s in sites}
+    assert "eState != SsStop" in body
+    for m in re.finditer(r"\bif\s*\(", body):
+        line = code.count("\n", 0, bs + 1 + m.start()) + 1
+        sites.update("if@%d:%s" % (line, arm) for arm in ("then", "else"))
+    # Each contiguous run of case labels is one fall-through arm.
+    labels = r"(?:case\s+(?:Ss\w+|'(?:\\.|[^'\\])')\s*:\s*)+|default\s*:"
+    defaults = 0
+    for m in re.finditer(labels, body):
+        line = code.count("\n", 0, bs + 1 + m.start()) + 1
+        if m[0].startswith("default") and not body[m.end():].lstrip().startswith("{"):
+            # Of the three defaults, the two character defaults do work;
+            # only the state-switch default has a bare break.
+            if body[m.end():].lstrip().startswith("break;"):
+                defaults += 1
+                continue
+        sites.add("case@%d" % line)
+    assert defaults == 1, "unreachable state default changed"
+    return sites
+
+
+def section_port_sites():
+    """Actual branch call sites in the port (not comments/claimed markers)."""
+    tree = ast.parse(open(fcs.__file__, encoding="utf-8").read())
+    func = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "next_symbol")
+    sites = set()
+    for n in ast.walk(func):
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and re.fullmatch(r"Ss\w+", n.value):
+            sites.add("state:" + n.value)
+        if not isinstance(n, ast.Call) or not isinstance(n.func, ast.Attribute):
+            continue
+        if n.func.attr == "branch":
+            sites.update("if@%d:%s" % (ast.literal_eval(n.args[0]), arm) for arm in ("then", "else"))
+        elif n.func.attr == "case":
+            arg = n.args[0]
+            nums = ast.literal_eval(arg.value).values() if isinstance(arg, ast.Subscript) else [ast.literal_eval(arg)]
+            sites.update("case@%d" % number for number in nums)
+    return sites
+
+
 def report(name, examined, derived):
     ok = examined == derived > 0
     print("%s: examined=%d derived=%d%s" % (name, examined, derived, "" if ok else "  <-- MISMATCH"))
@@ -275,6 +331,25 @@ def main():
         else:
             examined += 1
     report("zforscan.cxx character groups", examined, len(derived))
+
+    # The earlier scanner has its own independently derived population. Both
+    # the document and the executable port must equal it in BOTH directions.
+    sites = section_source_sites(zformat)
+    documented = {}
+    for cells in fcc.table(text, "section-scan"):
+        site = fcc.spans(cells[0])[0]
+        if site in documented:
+            fail("section scan site %s listed twice" % site)
+        documented[site] = fcc.spans(cells[2])
+    for label, examined_sites in (("table", set(documented)), ("port", section_port_sites())):
+        for site in sorted(sites - examined_sites):
+            fail("ImpNextSymbol %s missing %s" % (label, site))
+        for site in sorted(examined_sites - sites):
+            fail("ImpNextSymbol %s has non-source site %s" % (label, site))
+        report("ImpNextSymbol " + label, len(sites & examined_sites), len(sites))
+    for site, owners in documented.items():
+        if not owners or set(owners) - set(keys):
+            fail("section scan %s names unknown rows %s" % (site, owners))
 
     # locale-only: each code's answers equal its control's
     answers = {}
