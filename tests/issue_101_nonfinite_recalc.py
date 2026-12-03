@@ -100,9 +100,11 @@ TARGETS = [
     ('=IF(ISERROR(1/0+1+1),"e","n")', "e"),
     ("=IFERROR(1/0+1+1,7)+1", "8"),
     ("=IFERROR(MOD(7,0)+1+1,9)", "9"),
-    # #103 review (Codex): a MOD quotient past the double range reached floor
-    # as an infinity and raised past IFERROR. LibreOffice Calc 24.2.7.2:
-    # MOD(1E308,1E-300) and MOD(1E300,1E-10) are #VALUE!, and IFERROR,
+    # #103 review (Codex): a MOD quotient past the double range reaches floor
+    # as an infinity. In the runtime's default arithmetic mode floor(inf) does
+    # not raise and IFERROR already gave 7; under EIGS_STRICT=1 it raised past
+    # IFERROR. What these rows pin is Calc's error: LibreOffice Calc 24.2.7.2
+    # gives #VALUE! for MOD(1E308,1E-300) and MOD(1E300,1E-10), and IFERROR,
     # ISERROR catch them while IFNA does not.
     ("=MOD(1E308,1E-300)", "#VALUE!"),
     ("=IFERROR(MOD(1E308,1E-300),7)", "7"),
