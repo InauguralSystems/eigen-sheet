@@ -100,6 +100,15 @@ TARGETS = [
     ('=IF(ISERROR(1/0+1+1),"e","n")', "e"),
     ("=IFERROR(1/0+1+1,7)+1", "8"),
     ("=IFERROR(MOD(7,0)+1+1,9)", "9"),
+    # #103 review (Codex): a MOD quotient past the double range reached floor
+    # as an infinity and raised past IFERROR. LibreOffice Calc 24.2.7.2:
+    # MOD(1E308,1E-300) and MOD(1E300,1E-10) are #VALUE!, and IFERROR,
+    # ISERROR catch them while IFNA does not.
+    ("=MOD(1E308,1E-300)", "#VALUE!"),
+    ("=IFERROR(MOD(1E308,1E-300),7)", "7"),
+    ("=ISERROR(MOD(1E300,1E-10))", "TRUE"),
+    ("=IFNA(MOD(1E308,1E-300),7)", "#VALUE!"),
+    ("=IFERROR(MOD(1E308,1E-300)+1,7)", "7"),
     ("=IFERROR(SQRT(-1)+1+1,9)", "9"),
     ("=IFERROR(NA()/2/3,7)", "7"),
     ("=ROUND(1E308,2)", "1e+308"),
