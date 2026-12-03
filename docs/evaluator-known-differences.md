@@ -16,7 +16,11 @@ with headless LibreOffice Calc 24.2.7.2, and exported to CSV. The XLSX
 formulas used `_xlfn.IFNA`, `_xlfn.IFS` and `_xlfn.SWITCH` for those functions.
 The **Calc raw** column preserves the recorded CSV answers, including
 `Err:504`, `Err:508` and `Err:517`, without translating error codes.
-Calc was not rerun for this document.
+The rows of "Implicit intersection of a scalar range", and the VLOOKUP rows
+with an exact numeric key or an approximate text key, were measured again for
+this document on 2026-12-03, by the same method and Calc version, with the
+formula in the cell each row states. The other Calc answers are as first
+recorded.
 
 The **Main** column was rechecked on 2026-12-03 against
 [`sheet.eigs`](../sheet.eigs) at commit
@@ -27,9 +31,9 @@ with `EIGS_STRICT` unset. For reproducibility, the SHA256 hashes are:
 - `sheet.eigs`: `c9fc72f7da91f436460eee17dd03b7872f922fd9f4b97931f3e6ebcce07198be`
 - Runtime binary: `fd35fd8a0188b782c15b28dd9213bb26b36a42b59d347537ec377a44806aabc9`
 
-The recheck ran the 66 formulas below, each in D1 on a fresh sheet with its
-fixture. It corrected **0** previously recorded Main answers and supplied
-the six previously unrecorded Main entries.
+The recheck ran each formula below on a fresh sheet with its fixture, in D1
+unless its row states another cell. It corrected **0** previously recorded
+Main answers and supplied the six previously unrecorded Main entries.
 
 For the first table, C1 is `=1/0`, C2 is `=SQRT(-1)`, C4 is `=NA()`,
 and C6 is `=MOD(1E308,1E-300)`.
@@ -123,11 +127,16 @@ The compound row also illustrates its interaction with operand precedence.
 
 ## VLOOKUP text versus number
 
-The text key differs: Calc matches the text "2" against the number 2, and eigen-sheet does not. The two numeric approximate lookups are controls, which show that the difference is in the key's type, not in approximate matching.
+The key's type is what differs. With an exact match, a numeric key gives the
+same answer in both, and a text key that looks like a number finds the number in
+Calc but not in eigen-sheet. With an approximate match, the text key differs in
+the other direction.
 
 | Formula | Main | Calc raw |
 |---|---|---|
+| `=VLOOKUP(2,A1:B3,2,0)` | 20 | 20 |
 | `=VLOOKUP("2",A1:B3,2,0)` | #N/A | 20 |
+| `=VLOOKUP("2",A1:B3,2,1)` | 30 | #N/A |
 | `=VLOOKUP(7,A1:B3,2,1)` | 30 | 30 |
 | `=VLOOKUP(7,A1:B3,2)` | 30 | 30 |
 
