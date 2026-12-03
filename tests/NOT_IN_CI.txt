@@ -12,3 +12,4 @@ tests/format_code_sections.py  # section-port self-test called by format_code_cl
 tests/format_code_bindings.py  # metadata/body helper checked by format_code_sections.py through format_code_classes.py; recording requires the pinned local LibreOffice
 tests/format_code_support_sample.py  # run by hand against LibreOffice 24.2.7.2 with a fixed builder seed and an independent critic seed; hosted Calc versions vary
 tests/format_code_plants.py  # one-time red/restored calibration when the formatter grammar or its checks change; serial mutation of the working tree
+tests/issue_112_error_exit_bar.py  # records #112's Calc measurements (--record needs LibreOffice 24.2.7.2) and replays the sheet's CURRENT answers against the bar's counts; run by hand when the bar changes. The acceptance oracle for the fix is tests/issue_112_error_exit.py, a CI step once it exists
