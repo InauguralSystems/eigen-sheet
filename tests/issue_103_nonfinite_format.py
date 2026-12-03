@@ -21,6 +21,9 @@ CASES += [("1E308", "0.00E+00", "1.00E+308"), ("-1E308", "0.00E+00", "-1.00E+308
 CASES += [("1.7976931348623157E308", "0.00E+00", "1.80E+308"),
           ("-1.7976931348623157E308", "0.00E+00", "-1.80E+308"),
           ("1E-300", "0." + "0" * 309, "#FMT")]
+# #107: decimal-place counts whose 10^n scale overflows a double. They used to
+# show NaN digits ("nan.000..."); a section over 64 characters is now refused.
+CASES += [(v, "0." + "0" * n, "#FMT") for v in ("1E-78", "1E300") for n in (309, 400)]
 
 
 def quote(s):
@@ -38,7 +41,7 @@ def main():
         for f in ("pdf.eigs", "eigs.json"):
             shutil.copy(os.path.join(ROOT, f), module)
         for i, (raw, code, want) in enumerate(CASES):
-            positions = ("cell-format", "text-format") if raw == "1E-300" else ("cell-format",)
+            positions = ("cell-format", "text-format") if want == "#FMT" else ("cell-format",)
             for position in positions:
                 examined += 1
                 failures += check_case(tmp, i, raw, code, want, position)
