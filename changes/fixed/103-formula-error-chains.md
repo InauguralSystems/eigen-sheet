@@ -1,0 +1,1 @@
+- Formula errors remain catchable after chained operators, and rounding, aggregates, and repetition preserve spreadsheet numeric semantics (#103).

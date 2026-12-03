@@ -1,0 +1,40 @@
+{
+  "final_gates": [
+    {
+      "name": "classes",
+      "rc": 0,
+      "seconds": 3.14,
+      "last": "format_code_classes: all sets examined"
+    },
+    {
+      "name": "sections",
+      "rc": 0,
+      "seconds": 0.98,
+      "last": "format_code_sections: failed=0"
+    },
+    {
+      "name": "calc",
+      "rc": 0,
+      "seconds": 128.77,
+      "last": "format_code_calc: rows=4004 rejected=294 SAME",
+      "path": "es103-bar-r3-calc.txt"
+    },
+    {
+      "name": "diff",
+      "rc": 1,
+      "seconds": 176.67,
+      "last": "differ=9823"
+    }
+  ],
+  "first_diff_attempt": {
+    "rc": 1,
+    "seconds": 0.72,
+    "last": "KeyError: 'sections'"
+  },
+  "plants": {
+    "red": 18,
+    "restored": 18,
+    "train_seconds": 109.13,
+    "additional_seconds": 6.62
+  }
+}

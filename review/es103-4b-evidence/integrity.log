@@ -1,0 +1,11 @@
+old Calc rows: 40bc0c20 rows=2180 byte-identical-subsequence PASS
+old Calc rows: 5365f52f rows=2940 byte-identical-subsequence PASS
+old Calc rows: e41868f rows=4004 byte-identical-subsequence PASS
+old Calc rows: 4087485 rows=4419 byte-identical-subsequence PASS
+old Calc rows: d7adcbc rows=4459 byte-identical-subsequence PASS
+known differences: codes=422 unchanged PASS
+support-generator=candidate seed=10320261203 proposals=1732 drawn-atoms=0 forced-held-out=0
+support-generator=alphabet seed=10320261204 proposals=75367 drawn-atoms=691 forced-held-out=0
+samples: both original seeds reproduce exact 750-code lists PASS
+4b population: codes=2007 text-arg=12042 number-arg=16056 PASS
+criterion 2 / 4b integrity: PASS

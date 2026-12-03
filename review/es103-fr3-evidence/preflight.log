@@ -1,0 +1,33 @@
+{"name": "record-new-fourth", "command": ["/usr/bin/python3", "/tmp/es103-fr3/record_missing.py"], "rc": 0, "seconds": 1.025}
+record-missing: old=34212 appended=0 preserved-byte-identical=True
+{"name": "metadata-fourth", "command": ["/usr/bin/python3", "tests/format_code_bindings.py", "--extend"], "rc": 0, "seconds": 0.624}
+format_code_bindings: recorded inputs=1054 controls=988 measured=0 cache=1145
+{"name": "body-metadata", "command": ["/usr/bin/python3", "tests/format_code_bindings.py", "--extend-bodies"], "rc": 0, "seconds": 0.673}
+format_code_bindings: recorded bodies=642 cells=0
+{"name": "classes", "command": ["/usr/bin/python3", "tests/format_code_classes.py"], "rc": 0, "seconds": 4.297}
+format_code_bindings: verdicts=1054 waivers=13 handoffs=1970 selections=938 bodies=2803 failed=0
+format_code_sections: failed=0
+locale-only codes equal to their control: examined=38 derived=38
+protected contexts with e and E: examined=3 derived=3
+class rows with one verdict: examined=36 derived=36
+SUPPORT rows generated: examined=9 derived=9
+Calc answers (codes x values): examined=34212 derived=34212
+format_code_classes: all sets examined
+{"name": "sections", "command": ["/usr/bin/python3", "tests/format_code_sections.py"], "rc": 0, "seconds": 1.325}
+format_code_sections: blank-only codes=22 failed=0
+format_code_sections: raw terminal codes=21 failed=0
+format_code_sections: retained whitespace codes=18 cells=90 failed=0
+format_code_sections: bracket whitespace codes=36 failed=0
+format_code_sections: TSV transport cases=6 failed=0
+format_code_bindings: arm outputs examined=159 derived=159
+format_code_bindings: verdicts=1054 waivers=13 handoffs=1970 selections=938 bodies=2803 failed=0
+format_code_sections: failed=0
+{"name": "status", "command": ["/usr/bin/python3", "tests/format_code_status.py"], "rc": 0, "seconds": 1.024}
+format_code_status: examined=83 differ=0
+{"name": "bar-only", "command": ["/usr/bin/python3", "tests/diff_vs_format.py", "--bar-only"], "rc": 0, "seconds": 56.737}
+bar-only SUPPORT examined=2757 differ=0
+bar-only REFUSE examined=4334 differ=0
+bar-only: examined=7091 status-violations=0 differ=0
+text-arg examined=12552 differ=0
+number-arg examined=16736 differ=0
+PREFLIGHT-DONE

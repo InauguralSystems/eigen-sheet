@@ -1,0 +1,5 @@
+currency quote probe codes=12
+format_code_support_sample: codes=12 cells=60 differ=0
+text-arg examined=72 differ=0
+number-arg examined=96 differ=0
+currency quote probe examined=12 differ=0

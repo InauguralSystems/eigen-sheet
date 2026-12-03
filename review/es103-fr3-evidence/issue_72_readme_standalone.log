@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/jon/src/wt/es103/tests/issue_72_readme_standalone.py", line 50, in <module>
+    test_ci_binary_can_inflate_xlsx_payloads()
+  File "/home/jon/src/wt/es103/tests/issue_72_readme_standalone.py", line 44, in test_ci_binary_can_inflate_xlsx_payloads
+    assert result.returncode == 0, result.stdout + result.stderr
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Error /tmp/es103-fr3/tmpr5ax8k0i/inflate.eigs:1: inflate: compiled without zlib support (rebuild with `make zlib`)
+     1 | print of (str of (len of (inflate of [3,0])))
+       |                                   ^
+  at <module> (/tmp/es103-fr3/tmpr5ax8k0i/inflate.eigs:1)
+

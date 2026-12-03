@@ -18,6 +18,7 @@
 # what "right" looks like for the operations every spreadsheet agrees on.
 
 import pdf
+import utf8
 
 VERSION is "0.2.0"
 
@@ -28,6 +29,19 @@ define _is_alpha(ch) as:
     if c >= 65 and c <= 90:
         return 1
     if c >= 97 and c <= 122:
+        return 1
+    return 0
+
+# A typed number as Calc reads it: every number is a double, so "-0" is a
+# negative zero (num of "-0" is the integer 0, which has no sign).
+define _cell_number(raw) as:
+    local n is num of raw
+    if n == 0 and (char_at of [raw, 0]) == "-":
+        return -0.0
+    return n
+
+define _is_neg_zero(x) as:
+    if x == 0 and (char_at of [str of x, 0]) == "-":
         return 1
     return 0
 
@@ -300,6 +314,31 @@ define _cell_is_num(cells, addr) as:
         return 1
     return 0
 
+# Among equal values (a -0 and a 0), Calc's MIN and MAX answer with the one
+# of the LAST argument, and within a range with its FIRST cell: measured with
+# LibreOffice 24.2.7.2, MIN(-0,0) and MAX(-0,0) are 0, MIN(0,-0) and
+# MAX(0,-0) are -0, MIN(A1:A2) with A1 -0 and A2 0 is -0 (tests/
+# issue_103_negative_zero.py). So the arguments are walked last first, each
+# one's values in order, keeping the first of equal values. `starts` holds
+# the index in vals where each argument's values begin.
+define _extreme(fname, vals, starts) as:
+    local best is 0
+    local have is 0
+    local g is (len of starts) - 1
+    loop while g >= 0:
+        local hi is len of vals
+        if g + 1 < (len of starts):
+            hi is starts[g + 1]
+        local j is starts[g]
+        loop while j < hi:
+            local v is vals[j]
+            if have == 0 or (fname == "MIN" and v < best) or (fname == "MAX" and v > best):
+                best is v
+                have is 1
+            j is j + 1
+        g is g - 1
+    return best
+
 # Reduce a list of range values by function name.
 define _aggregate(fname, vals) as:
     local n is len of vals
@@ -308,7 +347,7 @@ define _aggregate(fname, vals) as:
     if fname == "AVG" or fname == "AVERAGE":
         local t is 0
         for j in range of n:
-            t is t + vals[j]
+            t is t + (vals[j] + 0.0)
         return t / n
     if fname == "MIN":
         local mn is vals[0]
@@ -325,12 +364,12 @@ define _aggregate(fname, vals) as:
     if fname == "PRODUCT":
         local p is 1
         for j in range of n:
-            p is p * vals[j]
+            p is p * (vals[j] + 0.0)
         return p
     # default: SUM
     local total is 0
     for j in range of n:
-        total is total + vals[j]
+        total is total + (vals[j] + 0.0)
     return total
 
 # ---- value coercion + text ops -------------------------------------
@@ -348,8 +387,9 @@ define _is_bool(v) as:
         return 1
     return 0
 
-# Coerce any value to display text — numbers via str (whole numbers lose the
-# decimal), so =5&"x" -> "5x". Matches a spreadsheet's number->text rule.
+# Coerce any value to display text. _number_text is the single numeric-text
+# boundary, shared with display formatting, so runtime spelling changes cannot
+# leak into CONCATENATE, &, LEN, LEFT, TEXTJOIN, or their siblings.
 # NOTE: a boolean coerces to "1"/"0" here (the & concatenation rule —
 # =TRUE()&"!" is "1!" in Calc, NOT "TRUE!"). Its TRUE/FALSE spelling is a
 # DISPLAY concern only, handled in display().
@@ -357,19 +397,47 @@ define _to_text(v) as:
     if (type of v) == "str":
         return v
     if (_is_bool of v) == 1:
-        return str of v.b
+        return _number_text of v.b
+    if (type of v) == "num":
+        return _number_text of v
     return str of v
 
-# Coerce to a number for arithmetic. A boolean is 1/0; a numeric-looking string
-# converts; other text is #VALUE! (like ="a"+1 in a spreadsheet), via st.err.
-define _to_num(st, v) as:
+# Formula numbers have one representation: IEEE binary64. This is the entry
+# boundary for stored cell numbers, literals, text conversions, and numeric
+# function results. Mixed arithmetic is EigenScript's documented int-to-float
+# conversion; the finite check makes the producing expression catchable before
+# any consumer (including a text function) can observe an infinity or NaN.
+define _formula_number(st, v) as:
     if (type of v) == "num":
-        return v
+        if v != v or v > 1.7976931348623157e308 or v < -1.7976931348623157e308:
+            if st.err == "":
+                st.err is "#NUM!"
+            return 0
+        # Times one, not plus zero: -0.0 + 0.0 is +0.0, and Calc keeps the
+        # sign of a negative zero (TEXT(-0,"0.00E+00") is -0.00E+00).
+        return v * 1.0
+    return v
+
+# Coerce to a formula number for arithmetic. The returned value is meaningful
+# only while st.err is empty; callers stop at that single error exit rather than
+# computing with an error placeholder.
+define _to_num(st, v) as:
+    if st.err != "":
+        # The cell already has its error, and its value will not be used. A
+        # number goes on as it is; anything else answers 0, so that the
+        # arithmetic or the `floor` after this call never meets a text (the
+        # runtime's argument guards raise on one).
+        if (type of v) == "num":
+            return v
+        return 0
+    if (type of v) == "num":
+        return _formula_number of [st, v]
     if (_is_bool of v) == 1:
-        return v.b
+        return _formula_number of [st, v.b]
     if (type of v) == "str" and (_is_number of v) == 1:
-        return num of v
-    st.err is "#VALUE!"
+        return _formula_number of [st, num of v]
+    if st.err == "":
+        st.err is "#VALUE!"
     return 0
 
 # Compare two values for a cmp operator, type-aware like a spreadsheet:
@@ -565,11 +633,16 @@ define _replace_str(text, start1, count, new) as:
 
 # Repeat text n times.
 define _rept(text, n) as:
+    # Doubling, not one append per copy: a count in the millions stays fast.
     local out is ""
+    local piece is text
     local k is floor of n
     loop while k > 0:
-        out is out + text
-        k is k - 1
+        if k % 2 == 1:
+            out is out + piece
+        k is floor of (k / 2)
+        if k > 0:
+            piece is piece + piece
     return out
 
 # ---- numeric functions (scalar) ------------------------------------
@@ -585,7 +658,18 @@ define _sign(x) as:
 # from zero (ROUND), 1 = always away from zero (ROUNDUP), 2 = toward zero
 # (ROUNDDOWN/TRUNC). nd may be negative, e.g. ROUND(1234,-2)=1200.
 define _round_dp(x, nd, mode) as:
+    # Calc refuses decimal-place magnitudes whose 10^nd scaling is not a
+    # finite formula number. Check before floor/ceil sees an infinity.
+    if nd > 308 or nd < -308:
+        return {"round_error": 1}
     local factor is pow of [10, floor of nd]
+    local ax is x
+    if ax < 0:
+        ax is 0 - ax
+    # At magnitudes where scaling would overflow, x has no representable
+    # fractional digits left to round, so the value is already rounded.
+    if factor > 1 and ax > 1.7976931348623157e308 / factor:
+        return x
     local y is x * factor
     local ay is y
     if ay < 0:
@@ -762,13 +846,13 @@ define _ref_val(st, col, row) as:
 # reject a scalar first with _ref_arg.
 define _range_values(st, rg) as:
     if rg.r != 1:
-        return [rg.v]
+        return [_formula_number of [st, rg.v]]
     local out is []
     local r is rg.r1
     loop while r <= rg.r2:
         local c is rg.c1
         loop while c <= rg.c2:
-            append of [out, _ref_val of [st, c, r]]
+            append of [out, _formula_number of [st, _ref_val of [st, c, r]]]
             c is c + 1
         r is r + 1
     return out
@@ -915,11 +999,11 @@ define _wild_match(s, p) as:
 
 # a value as a number, or 0 for anything non-numeric (no error — SUMIF etc. just
 # skip text in the sum range).
-define _numor0(v) as:
+define _numor0(st, v) as:
     if (type of v) == "num":
-        return v
+        return _formula_number of [st, v]
     if (_is_bool of v) == 1:
-        return v.b
+        return _formula_number of [st, v.b]
     return 0
 
 # keep only the numeric values of a flat range list (for PERCENTILE / RANK).
@@ -980,14 +1064,14 @@ define _crit_test(cellval, crit) as:
 
 # sum/count/avg of a value list under a single criterion applied to `keys`
 # (keys[i] decides whether vals[i] is included). agg 0=count,1=sum,2=avg.
-define _crit_reduce(keys, vals, crit, agg) as:
+define _crit_reduce(st, keys, vals, crit, agg) as:
     local total is 0
     local count is 0
     for i in range of (len of keys):
         if (_crit_test of [keys[i], crit]) == 1:
             count is count + 1
             if i < (len of vals):
-                total is total + (_numor0 of vals[i])
+                total is total + (_numor0 of [st, vals[i]])
     if agg == 0:
         return count
     if agg == 1:
@@ -1153,7 +1237,7 @@ define _arg_ref_or_val(st) as:
     st.err is pre
     return {"kind": "val", "v": v, "err": e}
 
-define _eval_factor(st) as:
+define _eval_factor_raw(st) as:
     local tk is _peek of st
     if tk == null:
         # an operand was expected but the tokens ran out (e.g. "=A1+")
@@ -1161,7 +1245,13 @@ define _eval_factor(st) as:
         return 0
     if tk.t == "op" and tk.v == "-":
         st.i is st.i + 1
-        return 0 - (_to_num of [st, _eval_factor of st])
+        local negated is _to_num of [st, _eval_factor of st]
+        # Calc negates: -0 is a negative zero (0 - 0 would be +0).
+        if negated == 0:
+            if (_is_neg_zero of negated) == 1:
+                return 0.0
+            return -0.0
+        return 0 - negated
     if tk.t == "op" and tk.v == "+":
         st.i is st.i + 1
         return _to_num of [st, _eval_factor of st]
@@ -1558,7 +1648,7 @@ define _eval_factor(st) as:
                     if fa[ai].r == 1:
                         local rv is _range_values of [st, fa[ai]]
                         for j in range of (len of rv):
-                            append of [cf, _numor0 of rv[j]]
+                            append of [cf, _numor0 of [st, rv[j]]]
                     else:
                         append of [cf, _to_num of [st, fa[ai].v]]
                     ai is ai + 1
@@ -1722,6 +1812,8 @@ define _eval_factor(st) as:
             local ev is _to_num of [st, _eval_cmp of st]
             if (_peek of st) != null and (_peek of st).t == "rp":
                 st.i is st.i + 1
+            if st.err != "":
+                return 0
             local iv is floor of ev
             if ev < 0:
                 iv is 0 - (floor of (0 - ev))
@@ -1808,19 +1900,19 @@ define _eval_factor(st) as:
                         return 0
                     rfi is rfi + 1
             if fname == "COUNTIF":
-                return _crit_reduce of [_range_values of [st, ca[0]], [], _arg_scalar of [st, ca[1]], 0]
+                return _crit_reduce of [st, _range_values of [st, ca[0]], [], _arg_scalar of [st, ca[1]], 0]
             if fname == "SUMIF":
                 local keys is _range_values of [st, ca[0]]
                 local svr is ca[0]
                 if nca >= 3:
                     svr is ca[2]
-                return _crit_reduce of [keys, _range_values of [st, svr], _arg_scalar of [st, ca[1]], 1]
+                return _crit_reduce of [st, keys, _range_values of [st, svr], _arg_scalar of [st, ca[1]], 1]
             if fname == "AVERAGEIF":
                 local akeys is _range_values of [st, ca[0]]
                 local avr is ca[0]
                 if nca >= 3:
                     avr is ca[2]
-                local ar is _crit_reduce of [akeys, _range_values of [st, avr], _arg_scalar of [st, ca[1]], 2]
+                local ar is _crit_reduce of [st, akeys, _range_values of [st, avr], _arg_scalar of [st, ca[1]], 2]
                 if ar.count == 0:
                     st.err is "#DIV/0!"
                     return 0
@@ -1853,7 +1945,7 @@ define _eval_factor(st) as:
                     if ok == 1:
                         cnt is cnt + 1
                         if fname != "COUNTIFS" and ix < (len of vvals):
-                            tot is tot + (_numor0 of vvals[ix])
+                            tot is tot + (_numor0 of [st, vvals[ix]])
                 if fname == "COUNTIFS":
                     return cnt
                 if fname == "SUMIFS":
@@ -1874,7 +1966,7 @@ define _eval_factor(st) as:
                     local prod is 1
                     for li in range of (len of vlists):
                         if ix < (len of vlists[li]):
-                            prod is prod * (_numor0 of vlists[li][ix])
+                            prod is prod * (_numor0 of [st, vlists[li][ix]])
                         else:
                             prod is 0
                     acc is acc + prod
@@ -1925,6 +2017,10 @@ define _eval_factor(st) as:
             if (_peek of st) != null and (_peek of st).t == "rp":
                 st.i is st.i + 1
             local na is len of targs
+            # Nested argument errors leave through the evaluator unchanged;
+            # text consumers must not stringify their placeholder value.
+            if st.err != "":
+                return 0
             if fname == "LEN":
                 if na < 1:
                     st.err is "#ERROR"
@@ -1994,7 +2090,21 @@ define _eval_factor(st) as:
                 if na < 2:
                     st.err is "#ERROR"
                     return ""
-                return _rept of [_to_text of targs[0], _to_num of [st, targs[1]]]
+                local repeat_text is _to_text of targs[0]
+                local repeat_count is floor of (_to_num of [st, targs[1]])
+                # Negative counts are invalid.  Independently of Calc's much
+                # larger 2^31-1 string ceiling, cap a cell at one million
+                # characters so a formula cannot exhaust the sheet process's
+                # address space while constructing its result.
+                if repeat_count < 0:
+                    st.err is "#VALUE!"
+                    return ""
+                if (len of repeat_text) == 0 or repeat_count == 0:
+                    return ""
+                if (repeat_count + 0.0) * (len of repeat_text) > 1000000.0:
+                    st.err is "#VALUE!"
+                    return ""
+                return _rept of [repeat_text, repeat_count]
             if fname == "PROPER":
                 if na < 1:
                     st.err is "#ERROR"
@@ -2042,7 +2152,7 @@ define _eval_factor(st) as:
                 if na < 2:
                     st.err is "#ERROR"
                     return ""
-                return _apply_format of [_to_num of [st, targs[0]], _to_text of targs[1]]
+                return _apply_text_format of [targs[0], _to_text of targs[1], st]
             if fname == "TEXTJOIN":
                 if na < 3:
                     st.err is "#ERROR"
@@ -2077,10 +2187,14 @@ define _eval_factor(st) as:
         if fname == "ABS" or fname == "INT" or fname == "TRUNC" or fname == "ROUND" or fname == "ROUNDUP" or fname == "ROUNDDOWN" or fname == "SIGN" or fname == "SQRT" or fname == "MOD" or fname == "POWER" or fname == "CEILING" or fname == "FLOOR":
             local nargs is _collect_args of st
             local nn is len of nargs
+            if st.err != "":
+                return 0
             if nn < 1:
                 st.err is "#ERROR"
                 return 0
             local x is _to_num of [st, nargs[0]]
+            if st.err != "":
+                return 0
             if fname == "ABS":
                 return abs of x
             if fname == "INT":
@@ -2101,17 +2215,28 @@ define _eval_factor(st) as:
                     mode is 1
                 elif fname == "ROUNDDOWN" or fname == "TRUNC":
                     mode is 2
-                return _round_dp of [x, nd, mode]
+                local rounded is _round_dp of [x, nd, mode]
+                if (type of rounded) == "dict":
+                    st.err is "#NUM!"
+                    return 0
+                return rounded
             if fname == "MOD":
                 if nn < 2:
                     st.err is "#ERROR"
                     return 0
                 local d is _to_num of [st, nargs[1]]
+                if st.err != "":
+                    return 0
                 if d == 0:
                     st.err is "#DIV/0!"
                     return 0
-                # result takes the sign of the divisor, like a spreadsheet
-                return x - d * (floor of (x / d))
+                # result takes the sign of the divisor, like a spreadsheet;
+                # a zero result is +0, as Calc gives it (measured: MOD(-0,3),
+                # MOD(-0,-3) and MOD(0,-3) are 0).
+                local mod_r is x - d * (floor of (x / d))
+                if mod_r == 0:
+                    return abs of mod_r
+                return mod_r
             if fname == "POWER":
                 if nn < 2:
                     st.err is "#ERROR"
@@ -2130,11 +2255,20 @@ define _eval_factor(st) as:
         if fname == "DATE" or fname == "YEAR" or fname == "MONTH" or fname == "DAY" or fname == "WEEKDAY" or fname == "EDATE" or fname == "EOMONTH" or fname == "DATEVALUE" or fname == "DATEDIF" or fname == "TIME" or fname == "HOUR" or fname == "MINUTE" or fname == "SECOND":
             local dargs is _collect_args of st
             local dn is len of dargs
+            if st.err != "":
+                return 0
             if fname == "DATE":
                 if dn < 3:
                     st.err is "#ERROR"
                     return 0
-                return _date_serial of [floor of (_to_num of [st, dargs[0]]), floor of (_to_num of [st, dargs[1]]), floor of (_to_num of [st, dargs[2]])]
+                local date_year is floor of (_to_num of [st, dargs[0]])
+                # The civil-date arithmetic is intentionally bounded to the
+                # four-digit year domain accepted by Calc.  Beyond it a serial
+                # is not a representable spreadsheet date, not a giant number.
+                if date_year > 9999:
+                    st.err is "#NUM!"
+                    return 0
+                return _date_serial of [date_year, floor of (_to_num of [st, dargs[1]]), floor of (_to_num of [st, dargs[2]])]
             if fname == "TIME":
                 if dn < 3:
                     st.err is "#ERROR"
@@ -2223,8 +2357,10 @@ define _eval_factor(st) as:
         local aggregate_args is _parse_args2 of st
         if (len of aggregate_args) == 0 and st.err == "":
             st.err is "#ERROR"
+        local starts is []           # where each argument's values begin
         for ai in range of (len of aggregate_args):
             local aggregate_arg is aggregate_args[ai]
+            append of [starts, len of vals]
             if aggregate_arg.r == 0:
                 n_nonempty is n_nonempty + 1
                 # Calc coerces direct booleans and numeric text, but does not
@@ -2234,7 +2370,14 @@ define _eval_factor(st) as:
                 elif (_is_bool of aggregate_arg.v) == 1:
                     append of [vals, aggregate_arg.v.b]
                 elif (type of aggregate_arg.v) == "str" and (_is_number of aggregate_arg.v) == 1:
-                    append of [vals, num of aggregate_arg.v]
+                    # PRODUCT follows Calc in rejecting direct text operands.
+                    # Other reducers normalize by value rather than spelling;
+                    # adding 0.0 also avoids an overflowing int64 reduction.
+                    if fname == "PRODUCT":
+                        st.err is "#VALUE!"
+                    else:
+                        local text_num is (num of aggregate_arg.v) + 0.0
+                        append of [vals, text_num]
                 elif fname != "COUNT" and fname != "COUNTA" and fname != "COUNTBLANK":
                     st.err is "#VALUE!"
             else:
@@ -2253,9 +2396,16 @@ define _eval_factor(st) as:
                         if (_cell_is_num of [st.cells, ad]) == 1:
                             local cv is _cellval of [st, ad]
                             if (type of cv) == "num":
-                                append of [vals, cv]
+                                # MIN and MAX keep a cell's signed zero
+                                # (Calc: MIN(A1:A2) with A1 -0, A2 0 is -0).
+                                if fname == "MIN" or fname == "MAX":
+                                    append of [vals, cv * 1.0]
+                                else:
+                                    append of [vals, cv + 0.0]
                         ac is ac + 1
                     ar is ar + 1
+        if (fname == "MIN" or fname == "MAX") and (len of vals) > 0:
+            return _extreme of [fname, vals, starts]
         if fname == "SUM" or fname == "AVG" or fname == "AVERAGE" or fname == "MIN" or fname == "MAX" or fname == "PRODUCT":
             return _aggregate of [fname, vals]
         # statistical reducers. COUNT counts numbers; COUNTA counts non-empty
@@ -2282,6 +2432,9 @@ define _eval_factor(st) as:
             local v2 is (_ss of vals) / ((len of vals) - 1)
             if fname == "VAR":
                 return v2
+            v2 is _formula_number of [st, v2]
+            if st.err != "":
+                return 0
             return sqrt of v2
         # population statistics (n)
         if fname == "VARP" or fname == "STDEVP":
@@ -2291,6 +2444,9 @@ define _eval_factor(st) as:
             local v3 is (_ss of vals) / (len of vals)
             if fname == "VARP":
                 return v3
+            v3 is _formula_number of [st, v3]
+            if st.err != "":
+                return 0
             return sqrt of v3
         # unknown function name
         st.err is "#NAME?"
@@ -2315,6 +2471,15 @@ define _eval_factor(st) as:
     st.err is "#ERROR"
     return 0
 
+# Every scalar entering or leaving a factor crosses the formula-number
+# boundary. Because every literal, reference and function call is a factor,
+# this is the evaluator's one numeric entry and non-finite error exit.
+define _eval_factor(st) as:
+    local v is _eval_factor_raw of st
+    if st.err != "":
+        return v
+    return _formula_number of [st, v]
+
 # Exponentiation level: binds tighter than * and /, looser than unary minus
 # (so =-2^2 is 4, matching Excel/LibreOffice), and is left-associative
 # (=2^3^2 is 64, like Calc — NOT the math-convention 512).
@@ -2324,6 +2489,8 @@ define _eval_power(st) as:
         st.i is st.i + 1
         v is _to_num of [st, v]
         local r is _to_num of [st, _eval_factor of st]
+        if st.err != "":
+            continue
         local av is v
         if av < 0:
             av is 0 - av
@@ -2331,7 +2498,11 @@ define _eval_power(st) as:
         # logarithmic comparison keeps the valid boundary 10^308 representable.
         if av > 1 and r > 0 and (log of av) * r > (log of 1.7976931348623157e308):
             st.err is "#NUM!"
-        v is pow of [v, r]
+            v is 0
+        else:
+            # Exponentiation is an operator inside the surrounding factor, so
+            # reject its IEEE non-finite result here where IFERROR can see it.
+            v is _formula_number of [st, pow of [v, r]]
     return v
 
 define _eval_term(st) as:
@@ -2339,8 +2510,21 @@ define _eval_term(st) as:
     loop while (_peek of st) != null and (_peek of st).t == "op" and ((_peek of st).v == "*" or (_peek of st).v == "/"):
         local op is (_peek of st).v
         st.i is st.i + 1
+        # Parse the complete RHS even after a left error. For multiplicative
+        # operators Calc gives either operand's arithmetic error precedence
+        # over a type mismatch (both 1/0*"a" and "a"*(1/0) are #DIV/0!).
+        local left_err is st.err
+        st.err is ""
+        local raw_r is _eval_power of st
+        if st.err != "":
+            continue
+        if left_err != "":
+            st.err is left_err
+            continue
         v is _to_num of [st, v]
-        local r is _to_num of [st, _eval_power of st]
+        local r is _to_num of [st, raw_r]
+        if st.err != "":
+            continue
         if op == "*":
             local av is v
             local ar is r
@@ -2350,7 +2534,9 @@ define _eval_term(st) as:
                 ar is 0 - ar
             if ar != 0 and av > 1.7976931348623157e308 / ar:
                 st.err is "#NUM!"
-            v is v * r
+                v is 0
+            else:
+                v is v * r
         else:
             # check BEFORE dividing — the runtime turns 1/0 into a silent 0
             if r == 0:
@@ -2365,7 +2551,9 @@ define _eval_term(st) as:
                     ard is 0 - ard
                 if ard < avd / 1.7976931348623157e308:
                     st.err is "#NUM!"
-                v is v / r
+                    v is 0
+                else:
+                    v is v / r
     return v
 
 define _eval_expr(st) as:
@@ -2373,16 +2561,35 @@ define _eval_expr(st) as:
     loop while (_peek of st) != null and (_peek of st).t == "op" and ((_peek of st).v == "+" or (_peek of st).v == "-"):
         local op is (_peek of st).v
         st.i is st.i + 1
+        # Parse the RHS with a clean error channel.  Its error happened later
+        # in evaluation order and therefore takes precedence; if it is clean,
+        # coercing this operator may itself replace an earlier LHS error (for
+        # example 1/0+"a" is #VALUE!, while "a"+1/0 is #DIV/0!).
+        local left_err is st.err
+        st.err is ""
+        local raw_r is _eval_term of st
+        local right_err is st.err
+        if right_err != "":
+            continue
+        st.err is ""
         v is _to_num of [st, v]
-        local r is _to_num of [st, _eval_term of st]
+        local r is _to_num of [st, raw_r]
+        if st.err == "" and left_err != "":
+            st.err is left_err
+        if st.err != "":
+            continue
         if op == "+":
             if (v > 0 and r > 0 and v > 1.7976931348623157e308 - r) or (v < 0 and r < 0 and v < -1.7976931348623157e308 - r):
                 st.err is "#NUM!"
-            v is v + r
+                v is 0
+            else:
+                v is v + r
         else:
             if (v > 0 and r < 0 and v > 1.7976931348623157e308 + r) or (v < 0 and r > 0 and v < -1.7976931348623157e308 + r):
                 st.err is "#NUM!"
-            v is v - r
+                v is 0
+            else:
+                v is v - r
     return v
 
 # Concatenation level: expr (& expr)* -> string. Binds looser than arithmetic,
@@ -2393,6 +2600,8 @@ define _eval_concat(st) as:
     loop while (_peek of st) != null and (_peek of st).t == "op" and (_peek of st).v == "&":
         st.i is st.i + 1
         local r is _eval_expr of st
+        if st.err != "":
+            continue
         v is (_to_text of v) + (_to_text of r)
     return v
 
@@ -2406,6 +2615,8 @@ define _eval_cmp(st) as:
         local opv is tk.v
         st.i is st.i + 1
         local r is _eval_concat of st
+        if st.err != "":
+            return l
         return _mk_bool of (_compare of [l, r, opv])
     return l
 
@@ -2442,6 +2653,11 @@ define _eval_st(st, toks, selfaddr) as:
         st.err is "#ERROR"
         return 0
     local v is _eval_cmp of st
+    # No successful cell may retain an IEEE non-finite value. This catches
+    # domain results produced by a runtime builtin even when a dispatcher did
+    # not need a later integer/rounding conversion.
+    if st.err == "" and (type of v) == "num":
+        v is _to_num of [st, v]
     # trailing tokens the parser did not consume mean the formula is malformed
     # (e.g. "=1E5" tokenizes to num 1 then cell E5; "=A1 A2"). The error is left
     # on st.err (no per-formula result dict — fewer allocations in the hot loop).
@@ -2667,7 +2883,7 @@ define recalc(sheet) as:
             dict_set of [formula_deps, addr, _deps of toks]
             append of [pending, addr]
         elif (_is_number of raw) == 1:
-            dict_set of [sheet.vals, addr, num of raw]
+            dict_set of [sheet.vals, addr, _cell_number of raw]
         elif (len of raw) > 0:
             # text literal: its value IS the string (used by & and text fns).
             # Numeric aggregates still skip it via _cell_is_num, so sums are
@@ -2709,7 +2925,20 @@ define recalc(sheet) as:
         local addr is queue[qi]
         qi is qi + 1
         dict_set of [done, addr, 1]
-        local v is _eval_st of [st, formula_toks[addr], addr]
+        local v is 0
+        try:
+            v is _eval_st of [st, formula_toks[addr], addr]
+        catch eval_error:
+            # The last net, and a narrow one. Only an arithmetic failure (the
+            # runtime's `value` kind: an integer overflow, a function that
+            # refuses a value that is not finite, a division by zero) becomes
+            # this cell's #NUM! and lets the other cells be computed. Anything
+            # else (an undefined name, a bad index, a type mismatch) is a fault
+            # in this program and is raised again, so that a test sees it.
+            if (type of eval_error) == "dict" and eval_error.kind == "value":
+                st.err is "#NUM!"
+            else:
+                throw of eval_error
         if st.err != "":
             dict_set of [sheet.err, addr, st.err]
             dict_set of [sheet.vals, addr, 0]
@@ -2768,10 +2997,17 @@ define range_stats(sheet, c0, r0, c1, r1) as:
                     # ignores it (adding a string would be a type error).
                     local gv is get of [sheet, addr]
                     if (type of gv) == "num":
-                        total is total + gv
+                        # Keep overflow as numeric infinity.  The renderer's
+                        # _fmt boundary presents both sum and average as #NUM!.
+                        total is total + (gv + 0.0)
                         count is count + 1
             r is r + 1
         c is c + 1
+    # Keep non-finite totals numeric: _fmt is the presentation boundary that
+    # renders them as #NUM!.  In particular the renderer must still be able to
+    # divide an overflowing total to compute the selection average.
+    if total == total and total <= 1.7976931348623157e308 and total >= -1.7976931348623157e308 and total == floor of total:
+        total is floor of total
     return {"sum": total, "count": count}
 
 # A shallow copy of a cells dict (values are strings) — one undo snapshot.
@@ -2903,138 +3139,1341 @@ define paste_block(sheet, clip, tc, tr) as:
 
 # Format a number for display: whole values as integers, otherwise trimmed to
 # a short decimal (so =A1/A2 shows 1.6667, not a 17-digit float tail).
-define _fmt(n) as:
-    if n == (floor of n):
-        return str of (floor of n)
-    local scaled is floor of (n * 10000 + 0.5)
-    local s is str of (scaled / 10000)
+define _number_text(n) as:
+    # Calc does not expose IEEE's sign bit when zero becomes text.
+    if n == 0:
+        return "0"
+    local s is str of n
+    local l is len of s
+    # EigenScript's numeric spelling deliberately preserves the kind of an
+    # integral double ("1.0").  Spreadsheet display does not: Calc renders a
+    # whole numeric value as "1", irrespective of its internal number kind.
+    if l >= 2 and (substr of [s, l - 2, 2]) == ".0":
+        return substr of [s, 0, l - 2]
     return s
 
-# ---- number-format codes (Calc/Excel mini-language, common subset) --
+define _fmt(n) as:
+    # Arithmetic overflow is an ordinary spreadsheet error.  In particular,
+    # do not pass an IEEE infinity/NaN to floor, which accepts finite values.
+    if n != n or n > 1.7976931348623157e308 or n < -1.7976931348623157e308:
+        return "#NUM!"
+    if n == (floor of n):
+        return _number_text of (floor of n)
+    local scaled is floor of (n * 10000 + 0.5)
+    return _number_text of (scaled / 10000)
 
-define _contains(s, ch) as:
-    for i in range of (len of s):
-        if (char_at of [s, i]) == ch:
-            return 1
-    return 0
+# ---- number-format codes (Calc/Excel mini-language, common subset) --
 
 define _pad2(n) as:
     if n < 10:
         return "0" + (str of n)
     return str of n
 
-# Insert thousands separators into a run of integer digits ("1234" -> "1,234").
-define _group_thousands(s) as:
+# ---- decimal digits as Calc shows them ---------------------------------
+# A positive finite number as a digit string `d` (no leading zeros) and the
+# decimal place `e` of its first digit: 1234.5 -> {d: "12345", e: 3}. The
+# digits are the shortest spelling that reads back as the same double.
+define _spelling(a) as:
+    # An integer-kind number spells every digit; its double's spelling is
+    # the shortest one.
+    local s is str of (a + 0.0)
+    local mant is s
+    local ex is 0
+    local parts is split of [s, "e"]
+    if (len of parts) == 2:
+        mant is parts[0]
+        ex is num of parts[1]
+    local digits is ""
+    local intlen is 0 - 1
+    for i in range of (len of mant):
+        local ch is char_at of [mant, i]
+        if ch == ".":
+            intlen is len of digits
+        else:
+            digits is digits + ch
+    if intlen < 0:
+        intlen is len of digits
+    local lz is 0
+    loop while lz < (len of digits) - 1 and (char_at of [digits, lz]) == "0":
+        lz is lz + 1
+    digits is substr of [digits, lz, (len of digits) - lz]
+    local tz is len of digits
+    loop while tz > 1 and (char_at of [digits, tz - 1]) == "0":
+        tz is tz - 1
+    return {"d": substr of [digits, 0, tz], "e": intlen - 1 - lz + ex}
+
+# Round a digit string half away from zero so that its last digit sits at
+# decimal place `place`. A result of zero has d == "".
+define _round_digits(dg, place) as:
+    local d is dg.d
+    local e is dg.e
+    local keep is e - place + 1
+    if keep >= (len of d):
+        return dg
+    if keep < 0:
+        return {"d": "", "e": place}
+    local up is (num of (char_at of [d, keep])) >= 5
+    local head is substr of [d, 0, keep]
+    if not up:
+        return {"d": head, "e": e}
+    if keep == 0:
+        return {"d": "1", "e": e + 1}
+    # Increment the kept digits; a run of nines carries into a new digit.
+    local i is keep - 1
+    local tail is ""
+    loop while i >= 0 and (char_at of [head, i]) == "9":
+        tail is tail + "0"
+        i is i - 1
+    if i < 0:
+        return {"d": "1" + tail, "e": e + 1}
+    local bumped is str of ((num of (char_at of [head, i])) + 1)
+    return {"d": (substr of [head, 0, i]) + bumped + tail, "e": e}
+
+# The digits Calc writes for a positive finite number (rtl::math's
+# doubleToString): the shortest spelling, rounded half away from zero once,
+# to `decimals` places for a fixed format (fixed == 1) or to decimals + 1
+# significant digits for a scientific one, and never to more than 15
+# significant digits. A whole number below 2^53 is written in full in a fixed
+# format. When the requested places lie wholly below the first digit nothing
+# is rounded and the number is written as zero.
+define _lo_d2s(a, fixed, decimals) as:
+    local dg is _spelling of a
+    if fixed == 1 and dg.e >= (len of dg.d) - 1 and a < 9007199254740992:
+        return dg
+    local ndigits is decimals + 1
+    if fixed == 1:
+        ndigits is ndigits + dg.e
+    if ndigits < 0:
+        return {"d": "", "e": 0}
+    local nround is ndigits
+    if nround > 15:
+        nround is 15
+    if (len of dg.d) > nround:
+        return _round_digits of [dg, dg.e - nround + 1]
+    return dg
+
+# log10 as the C library computes it (glibc's __ieee754_log10, from
+# fdlibm): x = m * 2^k, then k*log10(2) in two parts plus log(m)/ln(10).
+# Calc takes floor(log10(x)) in GetPrecExp and approxValue, and just below a
+# power of ten this log10 rounds up to it (log10(9999999999999.98) is 13.0,
+# log10(9999999999999.979) is 12.999999999999998), so the same arithmetic
+# is done here, on the same doubles.
+define _lo_log10(x) as:
+    local k is 0
+    local m is x
+    loop while m >= 2:
+        m is m / 2
+        k is k + 1
+    loop while m < 1:
+        m is m * 2
+        k is k - 1
+    local y is k * 1.0
+    if k < 0:
+        m is m / 2
+        y is (k + 1) * 1.0
+    local z is y * 3.694239077158931e-13 + 0.4342944819032518 * (log of m)
+    return z + y * 0.30102999566361177
+
+define _lo_floor_log10(a) as:
+    return floor of (_lo_log10 of a)
+
+# Calc's count of integer digits (svl's GetPrecExp): log10 outside
+# [1e-7, 1e7], repeated scaling by ten inside it.
+define _prec_exp(a) as:
+    if a < 0.0000001 or a > 10000000:
+        return (_lo_floor_log10 of a) + 1
+    local n is 1
+    local x is a
+    loop while x < 1:
+        x is x * 10
+        n is n - 1
+    loop while x >= 10:
+        x is x / 10
+        n is n + 1
+    return n
+
+# The places 0..e of a digit string ("0" when it has none) and the places
+# -1..-decimals, padded with zeros.
+define _digits_int(dg) as:
+    if (len of dg.d) == 0 or dg.e < 0:
+        return "0"
     local out is ""
-    local n is len of s
-    for i in range of n:
-        if i > 0 and ((n - i) % 3) == 0:
-            out is out + ","
-        out is out + (char_at of [s, i])
+    for p in range of (dg.e + 1):
+        if p < (len of dg.d):
+            out is out + (char_at of [dg.d, p])
+        else:
+            out is out + "0"
     return out
 
-# Apply a NUMBER format code: prefix + grouped/decimal number + suffix.
-# Decimals = count of '0' after '.'; grouping if the integer part has ','; a '%'
-# anywhere scales by 100. Everything outside the 0/#/,/. run is a literal.
-define _fmt_number(value, code) as:
-    local n is len of code
-    local ns is 0 - 1
-    local ne is 0 - 1
-    for i in range of n:
-        local ch is char_at of [code, i]
-        if ch == "0" or ch == "#" or ch == "," or ch == ".":
-            if ns < 0:
-                ns is i
-            ne is i
-    if ns < 0:
-        return code
-    local prefix is substr of [code, 0, ns]
-    local numtok is substr of [code, ns, ne - ns + 1]
-    local suffix is substr of [code, ne + 1, n - (ne + 1)]
-    local v is value
-    if (_contains of [code, "%"]) == 1:
-        v is v * 100
-    # decimals + grouping from the token
-    local decimals is 0
-    local grouping is 0
-    local seen_dot is 0
-    for k in range of (len of numtok):
-        local c2 is char_at of [numtok, k]
-        if c2 == ".":
-            seen_dot is 1
-        elif c2 == "," and seen_dot == 0:
-            grouping is 1
-        elif c2 == "0" and seen_dot == 1:
-            decimals is decimals + 1
-    local neg is 0
-    if v < 0:
-        neg is 1
-        v is 0 - v
-    local factor is pow of [10, decimals]
-    local scaled is floor of (v * factor + 0.5)
-    local intval is floor of (scaled / factor)
-    local ints is str of intval
-    if grouping == 1:
-        ints is _group_thousands of ints
-    local body is ints
-    if decimals > 0:
-        local fracval is scaled - intval * factor
-        local fs is str of fracval
-        loop while (len of fs) < decimals:
-            fs is "0" + fs
-        body is body + "." + fs
-    if neg == 1:
-        body is "-" + body
-    return prefix + body + suffix
-
-# Apply a DATE format code: Y/M/D token runs -> components, other chars literal.
-define _fmt_date(serial, code) as:
-    local cv is _civil_from_days of serial
+define _digits_frac(dg, decimals) as:
     local out is ""
-    local i is 0
-    local n is len of code
-    loop while i < n:
+    for k in range of decimals:
+        local i is dg.e + k + 1
+        if i >= 0 and i < (len of dg.d):
+            out is out + (char_at of [dg.d, i])
+        else:
+            out is out + "0"
+    return out
+
+# Calc's rounding of a value to `decimals` places before it is shown
+# (rtl::math::round, "corrected" mode): no places rounds the double half away
+# from zero; otherwise the value is scaled by 10^decimals, approximated to 15
+# significant digits, and floored after adding one half. Values whose binary
+# form holds no fraction at that scale are returned unchanged.
+define _approx_value(x) as:
+    if x > 2199023255552 or x == (floor of x):
+        return x
+    local x11 is x * 2048
+    if x11 == (floor of x11):
+        return x
+    local n is 14 - (_lo_floor_log10 of x)
+    local f is pow of [10, abs of n]
+    local y is x * f
+    if n < 0:
+        y is x / f
+    if y > 1.7976931348623157e308:
+        return x
+    y is (round of y) * 1.0
+    if n < 0:
+        return y * f
+    return y / f
+
+define _calc_round(x, decimals) as:
+    if x == 0:
+        return x
+    if decimals == 0:
+        return (round of x) * 1.0
+    if x >= 4503599627370496 or (x == (floor of x) and x < 9007199254740992):
+        return x
+    # Only as many places as the double's binary fraction can carry.
+    local be is 0
+    local t is x
+    loop while t >= 2:
+        t is t / 2
+        be is be + 1
+    loop while t < 1:
+        t is t * 2
+        be is be - 1
+    if 52 - be < decimals:
+        decimals is 52 - be
+    local f is pow of [10, decimals]
+    local y is x * f
+    # Scaled into the integer-only range there is nothing left to round.
+    if y < 4503599627370496:
+        y is (floor of (_approx_value of (y + 0.5))) * 1.0
+    return y / f
+
+# ---- number-format codes, read as LibreOffice's scanner reads them --------
+# A code is split into symbols the way zforscan.cxx's Next_Symbol does
+# (758-1014), each section is typed the way FinalScan's number and date
+# branches type it (1811-2469 and 2470), and a value is written by walking those
+# symbols backwards, as zformat.cxx's ImpGetNumberOutput (4351),
+# ImpDecimalFill (4468), ImpNumberFillWithThousands (4589), ImpDigitFill
+# (4750), ImpNumberFill (4777) and ImpGetScientificOutput (2664) do. Nothing
+# below searches the code's text for a character: every decision reads a
+# symbol. A code holding any symbol outside the SUPPORT classes of
+# docs/format-code-syntax.md is refused whole, and shows _FC_REFUSED.
+_FC_REFUSED is "#FMT"
+_FC_MAX_SECTION_LENGTH is 64
+
+define _fc_sym(t, s) as:
+    return {"t": t, "s": s, "raw": s}
+
+# A bracket that opens a section: a colour name or COLORn (zforscan.cxx
+# GetColor, 541-654: n from 1 to 64). Any other bracket is refused.
+define _fc_colour(word) as:
+    local w is _upper of word
+    # Bracket-start blanks are consumed by ImpNextSymbol (:1734-1738).
+    # Indexed colours deliberately require canonical decimal spelling.
+    local trimmed is w
+    loop while (len of trimmed) > 0 and (char_at of [trimmed, 0]) == " ":
+        trimmed is substr of [trimmed, 1, (len of trimmed) - 1]
+    for name in ["BLACK", "BLUE", "GREEN", "CYAN", "RED", "MAGENTA", "BROWN", "GREY", "YELLOW", "WHITE"]:
+        if trimmed == name:
+            return 1
+    if word != w or (len of w) < 6 or (len of w) > 7 or (substr of [w, 0, 5]) != "COLOR":
+        return 0
+    local nd is substr of [w, 5, (len of w) - 5]
+    for i in range of (len of nd):
+        if (_is_digit of (char_at of [nd, i])) == 0:
+            return 0
+    if (char_at of [nd, 0]) == "0":
+        return 0
+    local k is num of nd
+    if k >= 1 and k <= 64:
+        return 1
+    return 0
+
+# The date keyword at code[i] by longest match (GetKeyWord, 656): YYYY, YY,
+# MM, M, DD, D. "" for any other letter run (MMM, DDD and the rest are
+# classes this code refuses).
+define _fc_date_keyword(code, i) as:
+    local up is _upper of (char_at of [code, i])
+    if up != "Y" and up != "M" and up != "D":
+        return ""
+    local run is 0
+    loop while i + run < (len of code) and (_upper of (char_at of [code, i + run])) == up:
+        run is run + 1
+    if up == "Y":
+        if run >= 4:
+            return "YYYY"
+        if run >= 2:
+            return "YY"
+        return ""
+    if run >= 3:
+        return ""
+    if run == 2:
+        return up + up
+    return up
+
+# ImpNextSymbol's section boundaries are a separate pass from token escapes.
+# EVERY quote toggles (zformat.cxx:1677-1680,1809-1833); only semicolons
+# consult IsCombiningSymbol's odd contiguous run of * / backslash / _
+# (:1480-1497). This is independent of tests/format_code_verdict.py.
+define _fc_split(code) as:
+    local parts is []
+    local start is 0
+    local quoted is 0
+    for i in range of (len of code):
         local ch is char_at of [code, i]
-        if ch == "Y" or ch == "y":
-            local run is 0
-            loop while i < n and ((char_at of [code, i]) == "Y" or (char_at of [code, i]) == "y"):
-                run is run + 1
+        if ch == "\"":
+            quoted is 1 - quoted
+        elif ch == ";" and quoted == 0:
+            local j is i - 1
+            local combining is 0
+            loop while j >= 0:
+                local prev is char_at of [code, j]
+                if prev != "*" and prev != "\\" and prev != "_":
+                    break
+                combining is 1 - combining
+                j is j - 1
+            if combining == 0:
+                append of [parts, substr of [code, start, i - start]]
+                start is i + 1
+    append of [parts, substr of [code, start, (len of code) - start]]
+    if (len of parts) > 4:
+        return null
+    return parts
+
+# Next_Symbol scans each already separated body (zforscan.cxx:758-1014).
+# Quotes end at the next quote; backslashes consume one character ONLY
+# outside quotes (:823-832,933-944). Neither operation moves a boundary.
+define _fc_lex(original) as:
+    if (len of original) == 0:
+        return null
+    local parts is _fc_split of original
+    if parts == null:
+        return null
+    local secs is []
+    local bodies is []
+    local cur is []
+    local mutable_last is ""
+    local hide is 0
+    for k in range of (len of parts):
+        local code is parts[k]
+        local n is len of code
+        # Count code points as written, before removing blanks or prefixes.
+        # ASCII/short sections need no UTF-8 walk. The bound keeps scanning
+        # plus grouping insertion below Calc's 100-symbol section limit.
+        if n > _FC_MAX_SECTION_LENGTH and (utf8.utf8_len of code) > _FC_MAX_SECTION_LENGTH:
+            return null
+        cur is []
+        local i is 0
+        local starting is 1
+        local colour is 0
+        local locale is 0
+        local body_start is n
+        if k > 0:
+            mutable_last is ";"
+        loop while i < n:
+            local ch is char_at of [code, i]
+            # SsStart strips only U+0020 (:1698-1702).
+            if starting == 1 and ch == " ":
                 i is i + 1
-            if run >= 3:
-                out is out + (str of cv.y)
+            elif ch == "[" and starting == 1:
+                local j is i + 1
+                loop while j < n and (char_at of [code, j]) != "]":
+                    j is j + 1
+                if j >= n:
+                    return null
+                local word is substr of [code, i + 1, j - i - 1]
+                if k == 3 or colour == 1 or locale == 1 or j + 1 >= n:
+                    return null
+                if word == "$-409":
+                    if locale == 1:
+                        return null
+                    locale is 1
+                else:
+                    if colour == 1 or (_fc_colour of word) == 0:
+                        return null
+                    # Fourth-section colour fallbacks remain outside the grammar.
+                    if k == 3:
+                        return null
+                    colour is 1
+                mutable_last is "]"
+                i is j + 1
             else:
-                out is out + (_pad2 of (cv.y % 100))
-        elif ch == "M" or ch == "m":
-            local rm is 0
-            loop while i < n and ((char_at of [code, i]) == "M" or (char_at of [code, i]) == "m"):
-                rm is rm + 1
+                if starting == 1:
+                    body_start is i
+                starting is 0
+                hide is 0
+                if ch == "\"":
+                    local j is i + 1
+                    loop while j < n and (char_at of [code, j]) != "\"":
+                        j is j + 1
+                    # Next_Symbol keeps an unclosed quote at EOF; RemoveQuotes
+                    # strips only a pair (zforscan.cxx:938-944,3259-3277).
+                    if j >= n:
+                        append of [cur, _fc_sym of ["str", substr of [code, i, n - i]]]
+                        i is n
+                    else:
+                        local token is _fc_sym of ["str", substr of [code, i + 1, j - i - 1]]
+                        token.raw is substr of [code, i, j - i + 1]
+                        append of [cur, token]
+                        i is j + 1
+                elif ch == "\\":
+                    if i + 1 >= n:
+                        # SsGetChar at EOF leaves the single backslash intact.
+                        append of [cur, _fc_sym of ["str", ch]]
+                        i is n
+                        mutable_last is ch
+                        continue
+                    # Next_Symbol's SsGetChar consumes a character, not a byte
+                    # (zforscan.cxx:828-832,933-936). Carry its UTF-8 continuation
+                    # bytes with it, just as a quoted substring preserves them.
+                    local j is i + 2
+                    loop while j < n:
+                        local byte is ord of (char_at of [code, j])
+                        if byte < 128 or byte >= 192:
+                            break
+                        j is j + 1
+                    local token is _fc_sym of ["str", substr of [code, i + 1, j - i - 1]]
+                    token.raw is substr of [code, i, j - i]
+                    append of [cur, token]
+                    i is j
+                elif ch == "#" or ch == "0" or ch == "?" or ch == "." or ch == "," or ch == "%" or ch == "-" or ch == " " or ch == "/":
+                    append of [cur, _fc_sym of ["del", ch]]
+                    i is i + 1
+                elif (substr of [code, i, 2]) == " " or (substr of [code, i, 3]) == "​":
+                    local width is 2
+                    if (substr of [code, i, 3]) == "​":
+                        width is 3
+                    append of [cur, _fc_sym of ["headspace", substr of [code, i, width]]]
+                    i is i + width
+                elif ch == ";" or ch == "$" or ch == "+" or ch == "(" or ch == ")" or ch == "\t":
+                    local kind is "str"
+                    if ch == "$":
+                        kind is "dollar"
+                    if ch == "\t" or ch == " " or ch == "​":
+                        kind is "headspace"
+                    append of [cur, _fc_sym of [kind, ch]]
+                    i is i + 1
+                elif (_is_alpha of ch) == 1:
+                    local nx is ""
+                    if i + 1 < n:
+                        nx is char_at of [code, i + 1]
+                    if (_upper of ch) == "E":
+                        if nx == "+" or nx == "-":
+                            append of [cur, _fc_sym of ["exp", ch + nx]]
+                            i is i + 2
+                        elif nx == "0" or nx == "#":
+                            append of [cur, _fc_sym of ["exp", ch]]
+                            i is i + 1
+                        else:
+                            return null
+                    else:
+                        local kw is _fc_date_keyword of [code, i]
+                        if kw == "":
+                            return null
+                        append of [cur, _fc_sym of ["date", kw]]
+                        i is i + (len of kw)
+                else:
+                    return null
+                mutable_last is char_at of [code, i - 1]
+        append of [secs, cur]
+        append of [bodies, substr of [code, body_start, n - body_start]]
+    local scanned_index is (len of parts) - 1
+    # :1252 tests the ORIGINAL final character, even if that semicolon
+    # was part of a quoted string or consumed by a combining control.
+    if (len of cur) > 0 and (char_at of [original, (len of original) - 1]) == ";" and (len of secs) < 4:
+        append of [secs, []]
+        append of [bodies, ""]
+    if scanned_index == 3 and parts[3] == "" and (char_at of [original, (len of original) - 1]) == ";":
+        hide is 1
+    # #83510 reads the mutated buffer's final character (:1271).
+    if scanned_index == 2 and mutable_last == ";" and ((char_at of [original, (len of original) - 1]) != ";" or (len of cur) > 0):
+        hide is 1
+    return {"raw": secs, "hide": hide, "bodies": bodies}
+
+define _fc_is_del(sym, chars) as:
+    if sym.t != "del":
+        return 0
+    for i in range of (len of chars):
+        if sym.s == (char_at of [chars, i]):
+            return 1
+    return 0
+
+# A section with no placeholder and no date field: literal text only
+# (FinalScan's TEXT/DEFINED branch, 1787-1809). A - or space is text here.
+define _fc_text_section(syms, start) as:
+    local toks is []
+    for i in range of (len of syms):
+        if i >= start:
+            local sym is syms[i]
+            if sym.t == "str" or sym.t == "headspace" or (_fc_is_del of [sym, "- "]) == 1:
+                append of [toks, _fc_sym of ["str", sym.s]]
+            else:
+                return null
+    local kind is "text"
+    if (len of toks) == 0:
+        kind is "empty"
+    return {"kind": kind, "toks": toks}
+
+# A date section (FinalScan's DATE branch, 2470): Y/M/D fields; a separator
+# - / . , or space and any text are written as they stand.
+define _fc_date_section(syms, start) as:
+    # Positive date production: YMD, DMY or MDY with matching separators.
+    local fields is []
+    for i in range of (len of syms):
+        if syms[i].t == "date":
+            append of [fields, i]
+    if (len of fields) != 3:
+        return null
+    local a is fields[0]
+    local b is fields[1]
+    local c is fields[2]
+    if b != a + 2 or c != b + 2:
+        return null
+    if (_fc_is_del of [syms[a + 1], "-/. "]) == 0 or syms[a + 1].s != syms[b + 1].s or syms[a + 1].s == " ":
+        return null
+    local order is (char_at of [syms[a].s, 0]) + (char_at of [syms[b].s, 0]) + (char_at of [syms[c].s, 0])
+    if order != "YMD" and order != "DMY" and order != "MDY":
+        return null
+    for i in range of (len of syms):
+        if i < a or i > c:
+            if syms[i].t != "str" and syms[i].t != "headspace" and (_fc_is_del of [syms[i], "- "]) == 0:
+                return null
+    local toks is []
+    for i in range of (len of syms):
+        if i >= start:
+            local sym is syms[i]
+            if sym.t == "date":
+                append of [toks, sym]
+            elif sym.t == "str" or sym.t == "headspace" or (_fc_is_del of [sym, "-/., "]) == 1:
+                append of [toks, _fc_sym of ["str", sym.s]]
+            else:
+                return null
+    return {"kind": "date", "toks": toks}
+
+# A number section, typed as FinalScan's NUMBER branch types it
+# (zforscan.cxx 1811-2469): digit runs (1964-1993), the first decimal
+# separator (2165-2203), a comma between placeholders groups (2057-2069)
+# and commas right after a placeholder divide by 1000 each (2070-2147),
+# one percent sign (2341-2345), and the exponent (1849-1868). Text, a - and a
+# space stand only before the first placeholder or after the last.
+define _fc_number_section(syms, start, text_body) as:
+    local out is []
+    local counter is 0
+    local pre is 0
+    local post is 0
+    local nexp is 0
+    local thou is 0
+    local group is 0
+    local decsep is 0
+    local exp is 0
+    local pct is 0
+    local n is len of syms
+    local i is start
+    loop while i < n:
+        local sym is syms[i]
+        if sym.t == "str" or sym.t == "headspace":
+            append of [out, sym]
+        elif sym.t == "exp":
+            # Divisor commas survive E in FinalScan, so the next digit
+            # fails its nThousand check (zforscan.cxx:1964-1969,2137-2147).
+            if exp == 1 or pct > 0 or thou > 0:
+                return null
+            if i + 1 >= n or (_fc_is_del of [syms[i + 1], "0#"]) == 0:
+                return null
+            exp is 1
+            if decsep == 1:
+                post is counter
+            else:
+                pre is counter
+            # A mantissa needs an integer placeholder: E+0 and .0E+0 are
+            # outside the bar's exponent class.
+            if pre == 0:
+                return null
+            counter is 0
+            append of [out, sym]
+        elif sym.t != "del":
+            return null
+        elif (_fc_is_del of [sym, "#0?"]) == 1:
+            # A placeholder after a divisor comma is an error (1967).
+            if (thou > 0 and exp == 0) or (exp == 1 and sym.s == "?"):
+                return null
+            append of [out, _fc_sym of ["digit", sym.s]]
+            counter is counter + 1
+        elif sym.s == "-":
+            # Right after the decimal separator it is the dash placeholder
+            # (1994-2031), a class this code refuses.
+            if text_body == 0 and (len of out) > 0 and out[(len of out) - 1].t == "decsep":
+                return null
+            if text_body == 1:
+                sym.t is "str"
+            append of [out, _fc_sym of ["str", "-"]]
+        elif sym.s == " ":
+            if text_body == 1:
+                sym.t is "str"
+            append of [out, _fc_sym of ["str", " "]]
+        elif sym.s == ".":
+            # A second point, or one after the exponent, is outside the bar.
+            if text_body == 1 and decsep == 1:
+                # FinalScan retains subsequent points as strings (:2180-2192).
+                sym.t is "str"
+                append of [out, sym]
                 i is i + 1
-            if rm >= 2:
+                continue
+            if exp == 1 or decsep == 1:
+                return null
+            decsep is 1
+            pre is counter
+            counter is 0
+            append of [out, _fc_sym of ["decsep", "."]]
+        elif sym.s == ",":
+            local prev_digit is 0
+            if i > start and (_fc_is_del of [syms[i - 1], "#0?"]) == 1:
+                prev_digit is 1
+            local next_digit is 0
+            if i + 1 < n and (_fc_is_del of [syms[i + 1], "#0?"]) == 1:
+                next_digit is 1
+            if exp == 1:
+                return null
+            # PreviousChar/NextChar skip STRING symbols, unlike
+            # PreviousType (zforscan.cxx:1128-1188,2057-2074).
+            local p is i - 1
+            loop while p > start and (syms[p].t == "str" or syms[p].t == "headspace" or syms[p].t == "empty"):
+                p is p - 1
+            local q is i + 1
+            loop while q < n - 1 and (syms[q].t == "str" or syms[q].t == "headspace" or syms[q].t == "empty"):
+                q is q + 1
+            local previous is ""
+            local following is ""
+            if p >= start and (len of syms[p].raw) > 0:
+                previous is char_at of [syms[p].raw, (len of syms[p].raw) - 1]
+            if q < n and (len of syms[q].raw) > 0:
+                following is char_at of [syms[q].raw, 0]
+            local grouping is 0
+            if (previous == "0" or previous == "#" or previous == "?") and (following == "0" or following == "#" or following == "?"):
+                grouping is 1
+            # The positive numeric grammar only admits adjacent grouping
+            # placeholders; the fourth TEXT body has the broader literal
+            # production and needs the full character look-through above.
+            if text_body == 0:
+                grouping is prev_digit * next_digit
+            if grouping == 1:
+                if decsep == 1 and text_body == 0:
+                    return null
+                group is 1
+                if text_body == 1:
+                    sym.t is "empty"
+            elif prev_digit == 1:
+                loop while i < n and (_fc_is_del of [syms[i], ","]) == 1:
+                    thou is thou + 1
+                    append of [out, _fc_sym of ["thsep", ","]]
+                    i is i + 1
+                i is i - 1
+            else:
+                if text_body == 0:
+                    return null
+                # An ordinary comma run is one literal string (:2150-2163).
+                # Consume it together so the next comma cannot become a
+                # grouping comma by looking past a now-STRING predecessor.
+                local begin is i
+                local literal is ""
+                loop while i < n and (_fc_is_del of [syms[i], ","]) == 1:
+                    literal is literal + ","
+                    syms[i].t is "empty"
+                    i is i + 1
+                local token is _fc_sym of ["str", literal]
+                syms[begin] is token
+                append of [out, token]
+                i is i - 1
+        elif sym.s == "%":
+            pct is pct + 1
+            if (pct > 1 and text_body == 0) or exp == 1:
+                return null
+            append of [out, _fc_sym of ["percent", "%"]]
+        else:
+            return null
+        i is i + 1
+    if exp == 1:
+        nexp is counter
+        if nexp == 0:
+            return null
+    elif decsep == 1:
+        post is counter
+    else:
+        pre is counter
+    # Text and the percent sign stand outside the number: before its first
+    # placeholder, separator or exponent, or after its last.
+    local first is 0 - 1
+    local last is 0 - 1
+    for k in range of (len of out):
+        local t is out[k].t
+        if t == "digit" or t == "decsep" or t == "exp":
+            if first < 0:
+                first is k
+            last is k
+    local after_exponent is 0
+    for k in range of (len of out):
+        local t is out[k].t
+        if t == "exp":
+            after_exponent is 1
+        if t == "headspace":
+            if k >= first and text_body == 0:
+                return null
+            out[k].t is "str"
+        if text_body == 0 and (t == "str" or t == "percent") and k > first and k < last:
+            if t != "str" or after_exponent == 1:
+                return null
+            for c in range of (len of out[k].s):
+                local ch is char_at of [out[k].s, c]
+                if ch != " " and ch != ";" and ch != "\\" and ch != "\"" and ch != "-":
+                    return null
+    # Grouping separators go back in at every third integer place from the
+    # right, never before the leftmost symbol, and one left of the first
+    # digit is removed again (2392-2452).
+    if group == 1:
+        local maxpos is len of out
+        for k in range of (len of out):
+            if (out[k].t == "decsep" or out[k].t == "exp") and maxpos == (len of out):
+                maxpos is k
+        local count is 0
+        local gpos is 3
+        local first_digit is maxpos
+        local first_group is maxpos
+        local k is maxpos
+        loop while k > 0:
+            k is k - 1
+            if out[k].t == "digit":
+                first_digit is k
+                count is count + 1
+                if k > 0 and count >= gpos:
+                    local head is []
+                    for h in range of k:
+                        append of [head, out[h]]
+                    append of [head, _fc_sym of ["thsep", ","]]
+                    for h in range of ((len of out) - k):
+                        append of [head, out[k + h]]
+                    out is head
+                    first_digit is k + 1
+                    first_group is k
+                    gpos is gpos + 3
+        if first_group < first_digit:
+            local kept is []
+            for h in range of (len of out):
+                if h != first_group:
+                    append of [kept, out[h]]
+            out is kept
+    # Adjacent placeholders form one digit symbol (2454-2468).
+    local toks is []
+    local run is ""
+    for k in range of (len of out):
+        if out[k].t == "digit":
+            run is run + out[k].s
+        else:
+            if run != "":
+                append of [toks, _fc_sym of ["digit", run]]
+                run is ""
+            append of [toks, out[k]]
+    if run != "":
+        append of [toks, _fc_sym of ["digit", run]]
+    local kind is "number"
+    if exp == 1:
+        kind is "scientific"
+    return {"kind": kind, "toks": toks, "pre": pre, "post": post, "nexp": nexp, "thou": thou, "group": group, "pct": pct}
+
+define _fc_section(syms) as:
+    local start is 0
+    if (len of syms) > 0 and syms[0].t == "colour":
+        start is 1
+        if (len of syms) == 1:
+            return null
+    local has_digit is 0
+    local has_date is 0
+    for i in range of (len of syms):
+        if (_fc_is_del of [syms[i], "#0?"]) == 1:
+            has_digit is 1
+        if syms[i].t == "date":
+            has_date is 1
+    if has_digit == 1 and has_date == 1:
+        return null
+    if has_date == 1:
+        return _fc_date_section of [syms, start]
+    if has_digit == 1:
+        return _fc_number_section of [syms, start, 0]
+    return _fc_text_section of [syms, start]
+
+define _fc_fourth_valid(syms) as:
+    # The caller's later TEXT type does not undo ScanFormat errors:
+    # a digit after a divisor comma fails (zforscan.cxx:1964-1969).
+    local divisor is 0
+    for i in range of (len of syms):
+        if (_fc_is_del of [syms[i], "#0?"]) == 1 and divisor == 1:
+            return 0
+        if (_fc_is_del of [syms[i], ","]) == 1 and i > 0 and (_fc_is_del of [syms[i - 1], "#0?"]) == 1:
+            local j is i + 1
+            loop while j < (len of syms) - 1 and (syms[j].t == "str" or syms[j].t == "headspace"):
+                j is j + 1
+            if j == (len of syms) or (_fc_is_del of [syms[j], "#0?"]) == 0:
+                divisor is 1
+    return 1
+
+# Symbol_Division uses a THIRD quote rule for automatic '$' detection:
+# GetQuoteEnd/IsInQuote ignore an opening quote immediately after ANY
+# backslash, including a doubled backslash (:5819-5898 in zformat.cxx;
+# defaults in pinned zformat.hxx:403-420). Inside quotes, backslash does
+# not escape a closing quote. The '$' itself must not follow quote/backslash
+# (zforscan.cxx:1024-1046). Do not reuse section or token quote state here.
+define _fc_auto_dollar(body) as:
+    local quoted is 0
+    local prev is ""
+    for i in range of (len of body):
+        local ch is char_at of [body, i]
+        if ch == "\"":
+            if i == 0:
+                quoted is 1
+            elif quoted == 1:
+                if (ord of prev) != 0:
+                    quoted is 0
+            elif prev != "\\":
+                quoted is 1
+        elif ch == "$" and quoted == 0 and prev != "\\" and prev != "\"":
+            return 1
+        prev is ch
+    return 0
+
+# The whole code: up to four sections, the fourth for text, and only text in
+# it (zformat.cxx's subformat loop; `@` is a class this code refuses).
+# null when refused.
+define _fc_parse(code) as:
+    local lexed is _fc_lex of code
+    if lexed == null:
+        return null
+    local raw is lexed.raw
+    local secs is []
+    for k in range of (len of raw):
+        # Safe over-refusal of the sampled dollar family, including section
+        # four. Symbol_Division's automatic-format detection is sensitive to
+        # quotes/backslashes (vendored zforscan.cxx:1024-1046,1631-1635).
+        local bare_dollar is 0
+        local placeholder is 0
+        for sym in raw[k]:
+            if sym.t == "dollar":
+                bare_dollar is 1
+                sym.t is "str"
+            if (_fc_is_del of [sym, "#0?"]) == 1:
+                placeholder is 1
+        if bare_dollar == 1 and placeholder == 0:
+            return null
+        local sec is null
+        if k == 3:
+            if (_fc_fourth_valid of raw[k]) == 0:
+                return null
+            # Every recognized fourth body is text (:1217-1219).
+            local toks is []
+            for sym in raw[k]:
+                if sym.t != "str" and sym.t != "headspace" and (_fc_is_del of [sym, "-#0?.,% "]) == 0:
+                    return null
+                append of [toks, _fc_sym of ["str", sym.s]]
+            sec is {"kind": "text", "toks": toks}
+            # ScanFormat canonicalizes grouping before the caller forces
+            # the fourth type to TEXT (zforscan.cxx:2392-2468;
+            # zformat.cxx:1217-1219). Its placeholders then display literally.
+            # ScanFormat normalizes the numeric body BEFORE its fourth
+            # type becomes TEXT. Numeric literal placement restrictions
+            # are irrelevant to the final text, but grouping still runs.
+            local numbered is _fc_number_section of [raw[k], 0, 1]
+            if numbered != null and numbered.kind == "number":
+                sec.toks is numbered.toks
+        else:
+            sec is _fc_section of raw[k]
+            if sec == null:
+                return null
+            if sec.kind == "text" and (_fc_auto_dollar of lexed.bodies[k]) == 1:
+                # With no placeholders, the automatic NUMBER/CURRENCY
+                # path still inserts rounded integer digits before strings
+                # (zforscan.cxx:1631-1635; zformat.cxx:4468-4777). Its zero
+                # disappears: this is an optional '#' rather than '0'.
+                # Bare-dollar no-placeholder sections remain refused above.
+                local numbered is [_fc_sym of ["del", "#"]]
+                for token in sec.toks:
+                    append of [numbered, token]
+                sec is _fc_number_section of [numbered, 0, 0]
+        append of [secs, sec]
+    secs[0].hide_text is lexed.hide
+    secs[0].builtin_e is _fc_builtin_e of code
+    return secs
+
+define _fc_insert(s, k, t) as:
+    return (substr of [s, 0, k]) + t + (substr of [s, k, (len of s) - k])
+
+# ImpDigitFill (zformat.cxx 4750): the digits left of k down to `start`,
+# grouped when the section groups.
+define _fc_digit_fill(sec, st, start) as:
+    if sec.group == 1:
+        loop while st.k > start:
+            if st.count == st.gpos:
+                st.s is _fc_insert of [st.s, st.k, ","]
+                st.gpos is st.gpos + 3
+            st.count is st.count + 1
+            st.k is st.k - 1
+    else:
+        st.k is start
+    return st
+
+# ImpNumberFillWithThousands (zformat.cxx 4589): the integer part, from
+# symbol j backwards; adddec says whether the decimal separator is written.
+define _fc_fill_thousands(sec, s, k, j, adddec) as:
+    local toks is sec.toks
+    local st is {"s": s, "k": k, "count": 0, "gpos": 3}
+    local lead is 0
+    local dothou is 0
+    if sec.thou == 0:
+        dothou is 1
+    local stop is 0
+    loop while stop == 0:
+        if j == 0:
+            stop is 1
+        local t is toks[j].t
+        if t == "decsep" or t == "str" or t == "percent":
+            if t == "decsep":
+                st.gpos is 3
+            if t != "decsep" or adddec == 1:
+                st.s is _fc_insert of [st.s, st.k, toks[j].s]
+                if st.k == 0:
+                    lead is lead + (len of toks[j].s)
+        elif t == "thsep":
+            if dothou == 0 and j < (len of toks) - 1:
+                if j == 0 or (toks[j - 1].t != "digit" and toks[j - 1].t != "thsep") or toks[j + 1].t == "digit":
+                    dothou is 1
+            if dothou == 1:
+                if st.k > 0:
+                    st.s is _fc_insert of [st.s, st.k, ","]
+                elif st.count < sec.pre:
+                    local leader is ""
+                    if j > 0 and toks[j - 1].t == "digit":
+                        leader is char_at of [toks[j - 1].s, (len of toks[j - 1].s) - 1]
+                    if leader == "?":
+                        st.s is _fc_insert of [st.s, st.k, " "]
+                    elif leader != "#":
+                        st.s is _fc_insert of [st.s, st.k, ","]
+                st.gpos is st.gpos + 3
+        elif t == "digit":
+            local d is toks[j].s
+            local p is len of d
+            loop while p > 0:
+                p is p - 1
+                st.count is st.count + 1
+                if st.k > 0:
+                    st.k is st.k - 1
+                else:
+                    local c is char_at of [d, p]
+                    if c == "0":
+                        st.s is "0" + st.s
+                    elif c == "?":
+                        st.s is " " + st.s
+                if st.count == sec.pre and st.k > 0:
+                    st is _fc_digit_fill of [sec, st, 0]
+        j is j - 1
+    st.k is st.k + lead
+    if st.k > lead:
+        st is _fc_digit_fill of [sec, st, lead]
+    return st.s
+
+# ImpDecimalFill (zformat.cxx 4468): the decimal places from the last symbol
+# back to the separator (a trailing zero at a # place is dropped and at a ?
+# place becomes a space), then the integer part.
+define _fc_decimal_fill(sec, s, decpos, j, integer) as:
+    local toks is sec.toks
+    local k is len of s
+    local filled is 0
+    if sec.post > 0:
+        local trailing is 1
+        loop while j > 0 and toks[j].t != "decsep":
+            local t is toks[j].t
+            if t == "str" or t == "percent":
+                s is _fc_insert of [s, k, toks[j].s]
+            elif t == "thsep":
+                if sec.thou == 0:
+                    s is _fc_insert of [s, k, toks[j].s]
+            elif t == "digit":
+                local d is toks[j].s
+                if decpos >= 0 and decpos <= k:
+                    local nappend is (len of d) - (k - decpos)
+                    loop while nappend > 0:
+                        s is _fc_insert of [s, k, "0"]
+                        k is k + 1
+                        nappend is nappend - 1
+                local p is len of d
+                loop while k > 0 and p > 0:
+                    p is p - 1
+                    local c is char_at of [d, p]
+                    k is k - 1
+                    if (char_at of [s, k]) != "0":
+                        trailing is 0
+                        filled is 1
+                    if trailing == 1:
+                        if c == "0":
+                            filled is 1
+                        elif c == "?":
+                            s is (substr of [s, 0, k]) + " " + (substr of [s, k + 1, (len of s) - k - 1])
+                            filled is 1
+                        elif filled == 0:
+                            s is (substr of [s, 0, k]) + (substr of [s, k + 1, (len of s) - k - 1])
+            j is j - 1
+    return _fc_fill_thousands of [sec, s, k, j, filled]
+
+define _fc_all_zero(s) as:
+    for i in range of (len of s):
+        if (char_at of [s, i]) != "0":
+            return 0
+    return 1
+
+# ImpGetNumberOutput (zformat.cxx 4351): percent, the divisor commas, Calc's
+# rounding, at most 15 significant digits, then the fill.
+define _fc_number(sec, value, nix) as:
+    local f is value * 1.0
+    local sign is 0
+    if f < 0:
+        if nix == 0:
+            sign is 1
+        f is 0 - f
+    elif (_is_neg_zero of f) == 1:
+        f is 0.0
+    if sec.pct == 1:
+        if f < 1.7e306:
+            f is f * 100
+        else:
+            return _FC_REFUSED
+    for t in range of sec.thou:
+        if f > 2.3e-305:
+            f is f / 1000
+        else:
+            f is 0.0
+    local prec_exp is 0
+    if f > 0:
+        prec_exp is _prec_exp of f
+    local r is _calc_round of [f, sec.post]
+    local s is ""
+    local decpos is 0 - 1
+    local integer is 0
+    if sec.post > 0:
+        local places is sec.post
+        if sec.post + prec_exp > 15 and prec_exp < 15:
+            places is 15 - prec_exp
+        local ints is "0"
+        local fracs is _digits_frac of [{"d": "", "e": 0}, sec.post]
+        if r != 0:
+            local dg is _lo_d2s of [r, 1, places]
+            ints is _digits_int of dg
+            fracs is _digits_frac of [dg, sec.post]
+        local lz is 0
+        loop while lz < (len of ints) and (char_at of [ints, lz]) == "0":
+            lz is lz + 1
+        ints is substr of [ints, lz, (len of ints) - lz]
+        s is ints + fracs
+        decpos is len of ints
+        integer is _fc_all_zero of fracs
+    elif r != 0:
+        local ints is _digits_int of (_lo_d2s of [r, 1, 0])
+        local lz is 0
+        loop while lz < (len of ints) and (char_at of [ints, lz]) == "0":
+            lz is lz + 1
+        s is substr of [ints, lz, (len of ints) - lz]
+    if sign == 1 and (_fc_all_zero of s) == 1:
+        sign is 0
+    s is _fc_decimal_fill of [sec, s, decpos, (len of sec.toks) - 1, integer]
+    if sign == 1:
+        return "-" + s
+    return s
+
+# rtl::math's doubleToUString in its E format with `decimals` places, as the
+# mantissa text ("1.235", "-0.00" for a negative zero) and the exponent.
+define _fc_e_string(a, decimals) as:
+    local places is decimals
+    if places < 0:
+        places is 0
+    local d is ""
+    local ex is 0
+    if a != 0:
+        local dg is _lo_d2s of [a, 0, places]
+        d is dg.d
+        ex is dg.e
+    if (len of d) == 0:
+        d is "0"
+    loop while (len of d) < places + 1:
+        d is d + "0"
+    local m is char_at of [d, 0]
+    if places > 0:
+        m is m + "." + (substr of [d, 1, places])
+    if (_is_neg_zero of a) == 1:
+        m is "-" + m
+    return {"m": m, "x": ex}
+
+# ImpGetScientificOutput (zformat.cxx 2664): the mantissa with as many
+# significant digits as the code has places, the exponent rescaled to a
+# multiple of the integer places, then ImpNumberFill for the exponent and
+# ImpDecimalFill for the mantissa. `letter` is the exponent letter to write.
+define _fc_scientific(sec, value, nix, upper_e) as:
+    local f is value * 1.0
+    local sign is 0
+    if f < 0:
+        if nix == 0:
+            sign is 1
+        f is 0 - f
+    local es is _fc_e_string of [f, sec.pre + sec.post - 1]
+    local m is es.m
+    local x is es.x
+    if sec.pre != 1:
+        local resc is 0 - 1
+        if sec.pre != 0:
+            if x < 0:
+                resc is 0 - ((0 - x) % sec.pre)
+            else:
+                resc is x % sec.pre
+            if resc < 0:
+                resc is resc + sec.pre
+        x is x - resc
+        local first is char_at of [m, 0]
+        m is (_fc_e_string of [f, resc + sec.post]).m
+        if (char_at of [m, 0]) == "1" and first != "1":
+            m is m + "0"
+    local decpos is 0 - 1
+    local digits is ""
+    for i in range of (len of m):
+        local c is char_at of [m, i]
+        if c == ".":
+            if decpos < 0:
+                decpos is len of digits
+        else:
+            digits is digits + c
+    # ImpNumberFill (4777) for the exponent digits and any text after them.
+    local toks is sec.toks
+    local ax is x
+    if ax < 0:
+        ax is 0 - ax
+    local xs is str of ax
+    local ek is len of xs
+    local j is (len of toks) - 1
+    loop while toks[j].t != "exp":
+        local t is toks[j].t
+        if t == "digit":
+            local d is toks[j].s
+            local p is len of d
+            loop while p > 0:
+                p is p - 1
+                if ek > 0:
+                    ek is ek - 1
+                elif (char_at of [d, p]) == "0":
+                    xs is "0" + xs
+                elif (char_at of [d, p]) == "?":
+                    xs is " " + xs
+        else:
+            xs is _fc_insert of [xs, ek, toks[j].s]
+        j is j - 1
+    local es_sym is toks[j].s
+    if x < 0:
+        xs is "-" + xs
+    elif (len of es_sym) > 1 and (char_at of [es_sym, 1]) == "+":
+        xs is "+" + xs
+    local letter is char_at of [es_sym, 0]
+    if upper_e == 1:
+        letter is "E"
+    xs is letter + xs
+    local body is _fc_decimal_fill of [sec, digits, decpos, j - 1, 0]
+    if sign == 1:
+        body is "-" + body
+    return body + xs
+
+define _fc_join(sec) as:
+    local out is ""
+    for tok in sec.toks:
+        out is out + tok.s
+    return out
+
+# Calc's en-US built-in scientific codes. Calc answers a code that equals
+# one of them in all but letter case with the built-in, so its exponent
+# letter is E: 0.00e+00 shows 1.23E+03 (tests/format_code_calc.tsv). This
+# lookup is SvNumberFormatter's, outside the four vendored files.
+define _fc_builtin_e(code) as:
+    local up is _upper of code
+    if up == "0.00E+00" or up == "0.00E+000" or up == "##0.00E+00":
+        return 1
+    return 0
+
+# The section a number takes (zformat.cxx GetSubformatIndex, 2450, with
+# the default conditions of 1123-1129 and 1361-1367): one section for all;
+# two: >= 0 and < 0; three or four: > 0, < 0 and = 0. A number shown by the
+# second section has its sign removed (2582-2587).
+define _fc_pick(secs, value) as:
+    local m is len of secs
+    if m > 3:
+        m is 3
+    if m == 1:
+        return 0
+    if m == 2:
+        if value >= 0:
+            return 0
+        return 1
+    if value > 0:
+        return 0
+    if value < 0:
+        return 1
+    return 2
+
+# Calc's text for a date field. A serial number outside the years -32768 to
+# 32767 cannot be a date and shows #FMT (zformat.cxx lcl_getValidDate,
+# 3688). Calc's calendar rounds the time to the millisecond and is Julian
+# before 1582-10-15 (i18npool's Calendar_gregorian over ICU, outside the
+# vendored files); a year before 1 is written with a minus and its era
+# year (lcl_isSignedYear, 3680; YY 3868, YYYY 3884 pads to four digits).
+define _fc_date(sec, value) as:
+    local f is value * 1.0
+    if f < -12661860 or f >= 11274307:
+        return _FC_REFUSED
+    local ms is (round of ((f - 25569) * 86400000)) * 1.0
+    local day is (floor of (ms / 86400000)) + 25569
+    local cv is _fc_civil of day
+    local out is ""
+    for tok in sec.toks:
+        if tok.t == "date":
+            if tok.s == "YYYY" or tok.s == "YY":
+                if cv.bc == 1:
+                    out is out + "-"
+                if tok.s == "YY":
+                    out is out + (_pad2 of (cv.y % 100))
+                else:
+                    local ys is str of cv.y
+                    loop while (len of ys) < 4:
+                        ys is "0" + ys
+                    out is out + ys
+            elif tok.s == "MM":
                 out is out + (_pad2 of cv.m)
-            else:
+            elif tok.s == "M":
                 out is out + (str of cv.m)
-        elif ch == "D" or ch == "d":
-            local rd is 0
-            loop while i < n and ((char_at of [code, i]) == "D" or (char_at of [code, i]) == "d"):
-                rd is rd + 1
-                i is i + 1
-            if rd >= 2:
+            elif tok.s == "DD":
                 out is out + (_pad2 of cv.d)
             else:
                 out is out + (str of cv.d)
         else:
-            out is out + ch
-            i is i + 1
+            out is out + tok.s
     return out
 
-# Format a numeric value with a format code — the shared core of TEXT() and
-# per-cell number formats. Number codes use 0/#; date codes use Y/M/D.
+# A serial day as Calc's calendar names it: Gregorian from 1582-10-15
+# (serial -115858), Julian before it; y is the era year, bc 1 before year 1.
+define _fc_civil(day) as:
+    local y is 0
+    local m is 0
+    local d is 0
+    if day >= -115858:
+        local g is _civil_from_days of day
+        y is g.y
+        m is g.m
+        d is g.d
+    else:
+        # Julian day number of the serial, then the Julian calendar.
+        local c is day + 2415019 + 32082
+        local dd is floor of ((4 * c + 3) / 1461)
+        local e is c - (floor of ((1461 * dd) / 4))
+        local mm is floor of ((5 * e + 2) / 153)
+        d is e - (floor of ((153 * mm + 2) / 5)) + 1
+        m is mm + 3 - 12 * (floor of (mm / 10))
+        y is dd - 4800 + (floor of (mm / 10))
+    if y <= 0:
+        return {"y": 1 - y, "m": m, "d": d, "bc": 1}
+    return {"y": y, "m": m, "d": d, "bc": 0}
+
+# The text a format code gives a number (TEXT() when in_text is 1, a
+# formatted cell when 0); _FC_REFUSED for a code outside the bar.
+define _fc_render_number(value, secs) as:
+    # A literal past the double range (1E309) reaches here as an infinity;
+    # the scaling helpers below assume a finite value and loop forever on
+    # one. It shows as the unformatted cell does (_fmt).
+    if value != value or value > 1.7976931348623157e308 or value < -1.7976931348623157e308:
+        return "#NUM!"
+    local nix is _fc_pick of [secs, value]
+    local sec is secs[nix]
+    local v is value
+    if nix == 1 and v < 0:
+        v is 0 - v
+    if sec.kind == "empty":
+        return ""
+    if sec.kind == "text":
+        return _fc_join of sec
+    if sec.kind == "date":
+        return _fc_date of [sec, v]
+    if sec.kind == "scientific":
+        return _fc_scientific of [sec, v, nix, secs[0].builtin_e]
+    return _fc_number of [sec, v, nix]
+
+# The text a format code gives a text cell (zformat.cxx GetOutputString for
+# a string, 2198): a code with a fourth section writes that section's text
+# (empty hides the cell's text); with fewer, the text is shown as it is.
+define _fc_render_text(text, secs) as:
+    if (len of secs) == 4 and (len of secs[3].toks) > 0:
+        return _fc_join of secs[3]
+    if secs[0].hide_text == 1:
+        return ""
+    return text
+
+# The single parse entry point for status, cell display and TEXT(). It
+# returns acceptance and display together. Rendering receives the parsed
+# sections and never scans the code again. The referee amendment separates
+# refusal from valid literal output such as "#FMT".
+# mode 1 is a text cell, mode 3 a Boolean cell. TEXT() converts numeric
+# strings but falls back to text for nonnumeric strings, including "":
+# Calc ScText, vendor/interpr1-text.cxx:23-103 (upstream 9868-9948).
+# state is supplied
+# only by TEXT(), so a refused code is decided before value coercion.
+define _fc_format(value, code, mode, state) as:
+    local secs is _fc_parse of code
+    if secs == null:
+        return {"status": "refused", "display": _FC_REFUSED}
+    local shown is ""
+    if mode == 3:
+        if value.b == 1:
+            shown is "TRUE"
+        else:
+            shown is "FALSE"
+    elif mode == 1 or (state != null and (type of value) == "str" and (_is_number of value) == 0):
+        shown is _fc_render_text of [value, secs]
+    else:
+        local v is value
+        if state != null:
+            v is _to_num of [state, value]
+        shown is _fc_render_number of [v, secs]
+    return {"status": "accepted", "display": shown}
+
+# Acceptance uses the same entry point as every formatted display. No
+# independent lexer, verdict inference from text, or second parse exists.
+define format_status(code) as:
+    return (_fc_format of [0, code, 2, null]).status
+
+define _fc_apply(value, code) as:
+    return (_fc_format of [value, code, 0, null]).display
+
+define _fc_apply_text(text, code) as:
+    return (_fc_format of [text, code, 1, null]).display
+
+# Format a numeric value with a format code: the shared core of TEXT() and
+# per-cell number formats.
 define _apply_format(value, code) as:
-    if (_contains of [code, "0"]) == 1 or (_contains of [code, "#"]) == 1:
-        return _fmt_number of [value, code]
-    if (_contains of [code, "Y"]) == 1 or (_contains of [code, "y"]) == 1 or (_contains of [code, "D"]) == 1 or (_contains of [code, "d"]) == 1:
-        return _fmt_date of [value, code]
-    return _fmt_number of [value, code]
+    return _fc_apply of [value, code]
+
+define _apply_text_format(value, code, state) as:
+    return (_fc_format of [value, code, 0, state]).display
 
 # Display string for a cell: error token, number, text literal, or "".
 define display(sheet, addr) as:
@@ -3047,8 +4486,12 @@ define display(sheet, addr) as:
     if (len of raw) > 0 and (char_at of [raw, 0]) == "=":
         local v is sheet.vals[a]
         if (type of v) == "str":
+            if (has_key of [sheet.formats, a]):
+                return _fc_apply_text of [v, sheet.formats[a]]
             return v
         if (_is_bool of v) == 1:
+            if (has_key of [sheet.formats, a]):
+                return (_fc_format of [v, sheet.formats[a], 3, null]).display
             if v.b == 1:
                 return "TRUE"
             return "FALSE"
@@ -3056,10 +4499,12 @@ define display(sheet, addr) as:
             return _apply_format of [v, sheet.formats[a]]
         return _fmt of v
     if (_is_number of raw) == 1:
-        local nv is num of raw
+        local nv is _cell_number of raw
         if (has_key of [sheet.formats, a]):
             return _apply_format of [nv, sheet.formats[a]]
         return _fmt of nv
+    if (has_key of [sheet.formats, a]):
+        return _fc_apply_text of [raw, sheet.formats[a]]
     return raw
 
 # ---- sort a range --------------------------------------------------
@@ -3232,11 +4677,11 @@ define pivot(sheet, c0, r0, c1, r1, row_col, data_col, aggfn, tc, tr) as:
         local key is keys_order[w]
         local agg is _pivot_agg of [aggfn, groups[_to_text of key]]
         dict_set of [sheet.cells, _cell_addr of [tc + 1, tr + 2 + w], _to_text of key]
-        dict_set of [sheet.cells, _cell_addr of [tc + 2, tr + 2 + w], str of agg]
+        dict_set of [sheet.cells, _cell_addr of [tc + 2, tr + 2 + w], _number_text of agg]
         w is w + 1
     # grand total
     dict_set of [sheet.cells, _cell_addr of [tc + 1, tr + 2 + (len of keys_order)], "Total"]
-    dict_set of [sheet.cells, _cell_addr of [tc + 2, tr + 2 + (len of keys_order)], str of (_pivot_agg of [aggfn, all_vals])]
+    dict_set of [sheet.cells, _cell_addr of [tc + 2, tr + 2 + (len of keys_order)], _number_text of (_pivot_agg of [aggfn, all_vals])]
     recalc of sheet
     return sheet
 

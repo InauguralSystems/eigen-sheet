@@ -1,0 +1,7 @@
+critic seeds=777001,777002 exact-codes=782 sha=0a20bbc9d18768869fd3e18ddbc6a18db0f75971ab8a24e7a7082ce3361e9ed6 SUPPORT=749 REFUSE=33
+refused=["$​+", "$", "$\"#FMT\"$", "$\"x\"​-", "[ RED]\\0$", "\"each\"$", "-$", "\\;$", "\\;\" \"$", "$\"E\"", "$;\t 0.", "$\\ ", "  $", "-$\\E \\ ", "$\"x\";", " \"a;b\"\\x$", ";$", "\"each\"$)", "$;\"\\\"", "\" \"  $", "$\\0\\x\"each\"\"#FMT\"", "[COLOR17]\t$", "\\-\"\\\"$\"E\"", "[COLOR1]$;\"\\\"", "\"E\"$\"#FMT\"", "$\" \"", "$\"\"", "\\0$", "[RED])?;\\ $", "?,,E+0", "[COLOR9]#;$", "; #;[RED]$", "$;\\-?"]
+format_code_one_sided: cells=7820 checked=7820
+format_code_one_sided: seconds=10.498
+examined=782 status-violations=0 refused-display-violations=0
+format_code_support_sample: codes=749 cells=3745 differ=0
+critic exact replay: examined=782 support=749 refused=33 violations=0 differ=0

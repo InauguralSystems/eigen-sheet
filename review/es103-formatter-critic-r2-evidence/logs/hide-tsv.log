@@ -1,0 +1,12 @@
+support-generator=alphabet seed=6620011 proposals=77185 drawn-atoms=691 forced-held-out=24
+format_code_support_sample: seed=6620011 codes=500 sha256=44bd168cd0fd565b6a99af64cf7102ad64a707a93b1d297fcf0076db34f56beb hide-tsv=True
+format_code_calc: documents=100/500
+format_code_calc: documents=200/500
+format_code_calc: documents=300/500
+format_code_calc: documents=400/500
+format_code_support_sample: codes=500 cells=2500 differ=0
+text-arg examined=3000 differ=0
+number-arg examined=4000 differ=0
+format_code_support_sample: seconds=181.958
+examined=500 differ=0 seconds=181.958
+rc=0

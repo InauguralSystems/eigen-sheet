@@ -1,0 +1,23 @@
+STATUS-VIOLATION code="\\ " value=1234.5 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\ " value=1234.5 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\ " value=-1234.5 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\ " value=-1234.5 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\ " value=0 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\ " value=0 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\ " value=45000.75 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\ " value=45000.75 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\ " value="each" position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\ " value="each" position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\​" value=1234.5 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\​" value=1234.5 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\​" value=-1234.5 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\​" value=-1234.5 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\​" value=0 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\​" value=0 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\​" value=45000.75 position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\​" value=45000.75 position=text-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\​" value="each" position=cell-format verdict=SUPPORT status="refused"
+STATUS-VIOLATION code="\\​" value="each" position=text-format verdict=SUPPORT status="refused"
+format_code_one_sided: cells=20 checked=20
+format_code_one_sided: seconds=0.098
+examined=2 status-violations=20 refused-display-violations=0

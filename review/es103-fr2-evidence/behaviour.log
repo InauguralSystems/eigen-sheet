@@ -1,0 +1,10 @@
+PLANT-RED LEDGER-WRONG id=plant-number new=1e+309 calc=1E+308
+PLANT-RED LEDGER-WRONG id=plant-error new=#VALUE! calc=42
+PLANT-RED LEDGER-WRONG id=plant-bound new=answer calc=-
+PLANT-RED LEDGER-WRONG id=plant-rept-in-bound new=#VALUE! calc=x
+PLANT-RED LEDGER-WRONG id=plant-rept-wrong-answer new=definitely-wrong calc=Err:502
+PLANT-RED LEDGER-WRONG id=plant-rept-bound-name new=definitely-wrong calc=Err:502
+PLANT-RED LEDGER-WRONG id=plant-status-overflow new=Sum: 1e+308   Average: #NUM!   Count: 2 calc=-
+PLANT-RED LEDGER-WRONG id=plant-format-exponent new=1.2e+3 calc=1.2E+003
+PLANT-RED LEDGER-WRONG id=plant-format-error new=#VALUE! calc=#FMT
+behaviour_table: rows=2694 same-as-main=2459 listed-changes=235 differ=0

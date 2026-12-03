@@ -1,0 +1,4 @@
+format_code_support_sample: seed=10320261203 codes=50 sha256=d85092303fc7e248da24ac1fcfc5e265062e3f989232590b3b206dc47a556716 hide-tsv=True
+format_code_support_sample: codes=50 cells=250 differ=0
+format_code_support_sample: seconds=12.167
+examined=50 differ=0 seconds=12.167

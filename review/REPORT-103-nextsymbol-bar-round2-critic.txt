@@ -1,0 +1,138 @@
+Independent critic verdict: no actionable findings against the requested four-defect bar.
+
+Artifact reviewed: /tmp/es103-nx2/critic. Read its README.md, CLAUDE.md,
+format-code prose, generators, grading map, pinned C++, lexical/caller port,
+and cheap checks. No builder notes or sibling task files were read. The only
+external reference read was the original immutable ledger blob supplied by
+the parent: 40bc0c209ea68b6c436c1f29959a5047fb597236:tests/format_code_calc.tsv.
+No live LibreOffice, formatter differential, builds or suites were run.
+
+Required behavior inspected directly:
+- Effective grading uses code_verdicts(), including control measurements.
+  Both '0 0' and '0  0' are SUPPORT; the original bare/'0 0' record remains
+  a control. Generator counts agree with the class table.
+- Blank-only generator crosses one/two U+0020 blanks through all four
+  positions, terminal and with following separators; also whole blank codes
+  and empty-section controls. The caller ports the mutated-buffer #83510
+  predicate and sets the implied fourth type TEXT at zformat.cxx:1271-1275.
+- The caller census derives 64 conditions and four grouped case arms from
+  the pinned C++, including both loop guards. C++ token predicates and Python
+  AST predicates are compared, and every arm is PORT, DEPENDENCY or UNREACHABLE.
+- Leading TAB/NBSP/U+200B are crossed through four positions and after colour;
+  the ledger transport decodes tagged JSON and the grader keeps exact strings.
+  '[$ EUR]0' and '[RED ]0' have recorded answers and REFUSE verdicts.
+
+Independent green runs (both exit 0):
+$ PYTHONDONTWRITEBYTECODE=1 python3 tests/format_code_classes.py
+codes with exactly one verdict: examined=666 derived=666
+ImpNextSymbol table: examined=74 derived=74
+ImpNextSymbol port: examined=74 derived=74
+ImpNextSymbol reached by BAR codes: examined=74 derived=74
+section-scan conditions matched: examined=19 derived=19
+caller loop table: examined=132 derived=132
+caller loop executable arms: examined=80 derived=80
+caller loop reached by BAR codes: examined=76 derived=76
+caller loop accounted arms: examined=132 derived=132
+caller loop scope: port=76 dependencies=53 unreachable=3
+caller-scan conditions matched: examined=64 derived=64
+class rows with one verdict: examined=35 derived=35
+SUPPORT rows generated: examined=9 derived=9
+Calc answers (codes x values): examined=2940 derived=2940
+format_code_classes: all sets examined
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 tests/format_code_sections.py --self-test
+format_code_sections: caller buffers=4
+format_code_sections: caller cancellations=8
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+format_code_sections: blank-only codes=22 failed=0
+format_code_sections: retained whitespace codes=18 cells=90 failed=0
+format_code_sections: TSV transport cases=6 failed=0
+
+Original ledger comparison (byte-valued record multiset):
+Original ledger: records=2180 retained=2180 missing_or_changed=0
+
+Direct port + ledger observations (text value is each):
+code             port text_mode    recorded text
+'0;-0; '         hidden            ''
+'0;-0;'          passthrough       'each'
+'0;-0;0; '       passthrough       'each'
+'0;-0;0;'        hidden            ''
+' ' / '  '       passthrough       'each'; all four numeric displays ''
+''               (lexical only)    REJECTED on all five values; REFUSE
+'[$ EUR]0'                         ' EUR1235' on 1234.5
+'[RED ]0'                          REJECTED on all five values
+TAB+'0'                           '\t1235' on 1234.5
+NBSP+'0'                          '\u00a01235' on 1234.5
+U+200B+'0'                        '\u200b1235' on 1234.5
+Escapes above denote the exact retained characters, not normalized spaces.
+
+Four isolated plants, each in /tmp/es103-nx2/critic-plants/<name>:
+1. swap-labels: exchanged 1682/1687 on the executable branch calls only.
+   classes exit=1; standalone sections exit=0 (semantics unchanged).
+   FAIL: section-scan port condition differs at if@1682:else: c == ';' expected c == '['
+   FAIL: section-scan port condition differs at if@1687:else: c == '[' expected c == ';'
+   format_code_classes: FAIL (4)
+2. skip-tab: changed branch 1698 from c == ' ' to c in (' ', '\t').
+   classes exit=1; standalone sections exit=1.
+   FAIL: section-scan port condition differs at if@1698:else: c in (' ', '\t') expected c == ' '
+   format_code_sections: retained whitespace codes=18 cells=90 failed=6
+   format_code_classes: FAIL (3)
+3. duplicate-colour: removed error/cancel assignment under caller decision 903.
+   classes exit=1; standalone sections exit=1.
+   FAIL caller cancel '[RED][BLUE]0': None expected 'color prefix'
+   format_code_sections: handoffs=15 failed=1
+   format_code_classes: FAIL (1)
+4. condition-position: removed the invalid-position error/cancel assignment.
+   classes exit=1; standalone sections exit=1.
+   FAIL: caller loop no BAR code reaches caller@839:else
+   FAIL caller cancel '0;[>0]0': None expected 'condition position'
+   FAIL caller cancel '[>0][<0]0': None expected 'condition position'
+   FAIL caller cancel '0;0;[>0]0': None expected 'condition position'
+   format_code_sections: handoffs=15 failed=3
+   format_code_classes: FAIL (4)
+
+Per-plant full outputs are saved beside each isolated mutant as
+format_code_classes.py.log and format_code_sections.py.log.
+The frozen artifact and authorized worktree were not edited.
+
+Final follow-up on current worktree (read only): no actionable findings.
+Compared only the requested changes in docs/format-code-syntax.md and
+ tests/format_code_sections.py against the frozen snapshot. The prose now
+excludes the covered leading TAB/NBSP/U+200B cases from bare and includes the
+caller-loop census in its provenance. The new section assertions directly pin
+empty-code and [RED ]0 rejection on all five values, [$ EUR]0's retained blank
+on 1234.5, and the source-local trailing-colour-blank cancellation. The final
+failed=N line sums the same failures returned by the self-test.
+
+Independent comparison:
+population identical: True records=2940
+verdict map identical: True codes=666
+ledger bytes identical: True bytes=98594
+ledger SHA256: 82ac65c17746d61b2a30e28788ab4e5d109c9b763c2cedb7ce0d21cb96ab5dc5
+tests/format_code_calc.py bytes identical: True
+tests/format_code_classes.py bytes identical: True
+tests/diff_vs_format.py bytes identical: True
+
+Reran both cheap commands against /home/jon/src/wt/es103, with bytecode writes
+disabled. Both exit 0. Selected pasted output:
+codes with exactly one verdict: examined=666 derived=666
+section-scan conditions matched: examined=19 derived=19
+caller loop table: examined=132 derived=132
+caller loop reached by BAR codes: examined=76 derived=76
+caller loop accounted arms: examined=132 derived=132
+caller-scan conditions matched: examined=64 derived=64
+Calc answers (codes x values): examined=2940 derived=2940
+format_code_classes: all sets examined
+
+Standalone sections run:
+format_code_sections: caller buffers=4
+format_code_sections: caller cancellations=8
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+format_code_sections: blank-only codes=22 failed=0
+format_code_sections: retained whitespace codes=18 cells=90 failed=0
+format_code_sections: TSV transport cases=6 failed=0
+format_code_sections: failed=0
+
+No worktree file was mutated. No live LO/diff/build was run.

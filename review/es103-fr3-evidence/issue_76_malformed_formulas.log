@@ -1,0 +1,17 @@
+PASS: =SUM(A1:) -> #ERROR
+PASS: ="abc -> #NAME?
+PASS: =$$A1 -> #NAME?
+PASS: =A0 -> #NAME?
+PASS: =A1048577 -> #NAME?
+PASS: =XFE1 -> #NAME?
+PASS: =ZZZZZ1 -> #NAME?
+PASS: =2^1024 -> #NUM!
+PASS: =10^308*10 -> #NUM!
+PASS: =10^308 -> 1e+308
+PASS: =1+ -> #ERROR
+PASS: =A1++A2 -> 3
+PASS: copy/paste preserved =XFE1+1
+PASS: copy/paste preserved =A0
+PASS: copy/paste preserved =ZZZZZ1
+PASS: copy/paste preserved =2680922A1
+PASS: malformed formulas stopped with errors and recalc completed

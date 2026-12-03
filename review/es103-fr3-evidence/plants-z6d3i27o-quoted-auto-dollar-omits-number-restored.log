@@ -1,0 +1,10 @@
+structural pairs=121 triples=1331 orders=1452 proposals=42108 eligible=4075
+proposal-families={"comma-before-E": 208, "dollar-no-placeholder": 6933, "escaped-NBSP": 209, "escaped-quote-then-semicolon": 55, "quoted-auto-dollar": 8}
+selected-families={"comma-before-E": 0, "dollar-no-placeholder": 0, "escaped-NBSP": 9, "escaped-quote-then-semicolon": 8, "quoted-auto-dollar": 6}
+format_code_support_sample: seed=10320261215 codes=200 sha256=eefbcd6b16e6a7feae9214b4bcb218b754b41fe5287964bcd2f39c3f93822a4d hide-tsv=False
+format_code_calc: documents=100/200
+format_code_support_sample: codes=200 cells=1000 differ=0
+text-arg examined=1200 differ=0
+number-arg examined=1600 differ=0
+format_code_support_sample: seconds=64.662
+examined=200 differ=0 seconds=64.662

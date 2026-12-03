@@ -1,0 +1,16 @@
+DIFF bar:digits | "0" | 1234.5 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="1235"
+DIFF bar:digits | "0" | -1234.5 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="-1235"
+DIFF bar:digits | "0" | 0 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="0"
+DIFF bar:digits | "0" | 45000.75 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="45001"
+DIFF bar:sections | "0" | 1234.5 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="1235"
+DIFF bar:sections | "0" | -1234.5 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="-1235"
+DIFF bar:sections | "0" | 0 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="0"
+DIFF bar:sections | "0" | 45000.75 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="45001"
+DIFF bar:sections | "0" | "each" | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="each"
+DIFF bar:locale-only | "0" | 1234.5 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="1235"
+DIFF bar:locale-only | "0" | -1234.5 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="-1235"
+DIFF bar:locale-only | "0" | 0 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="0"
+DIFF bar:locale-only | "0" | 45000.75 | cell-format | status=accepted expected-status=accepted eigen="#FMT" calc="45001"
+bar-only SUPPORT examined=2328 differ=13
+bar-only REFUSE examined=4262 differ=0
+bar-only: examined=6590 status-violations=0 differ=13

@@ -1,0 +1,16 @@
+bar-only SUPPORT examined=2333 differ=0
+bar-only REFUSE examined=4252 differ=0
+bar-only: examined=6585 status-violations=0 differ=0
+Traceback (most recent call last):
+  File "/home/jon/src/wt/es103/tests/diff_vs_format.py", line 555, in <module>
+    main()
+  File "/home/jon/src/wt/es103/tests/diff_vs_format.py", line 442, in main
+    bar_differ += check_recorded(sheet_src)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jon/src/wt/es103/tests/format_code_text_args.py", line 70, in check_recorded
+    rows = recorded()
+           ^^^^^^^^^^
+  File "/home/jon/src/wt/es103/tests/format_code_text_args.py", line 65, in recorded
+    assert [row[:3] for row in rows] == population(), "4b TSV population changed or missing"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4b TSV population changed or missing

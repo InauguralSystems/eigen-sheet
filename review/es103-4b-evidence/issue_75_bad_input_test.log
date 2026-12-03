@@ -1,0 +1,10 @@
+PASS: not.xlsx rejected with a filename-bearing error
+PASS: rand.xlsx rejected with a filename-bearing error
+PASS: trunc.xlsx rejected with a filename-bearing error
+PASS: noworksheet.xlsx rejected with a filename-bearing error
+PASS: overrun.xlsx rejected with a filename-bearing error
+PASS: good.xlsx imports A1=5
+PASS: missing.json rejected before mutation
+PASS: list.json rejected before mutation
+PASS: cells.json rejected before mutation
+PASS: legacy save loads with empty optional collections

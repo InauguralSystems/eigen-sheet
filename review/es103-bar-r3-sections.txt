@@ -1,0 +1,12 @@
+format_code_sections: caller buffers=4
+format_code_sections: caller cancellations=8
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+format_code_sections: blank-only codes=22 failed=0
+format_code_sections: raw terminal codes=21 failed=0
+format_code_sections: retained whitespace codes=18 cells=90 failed=0
+format_code_sections: bracket whitespace codes=36 failed=0
+format_code_sections: TSV transport cases=6 failed=0
+format_code_bindings: arm outputs examined=159 derived=159
+format_code_bindings: verdicts=879 waivers=9 handoffs=1634 selections=751 bodies=2308 failed=0
+format_code_sections: failed=0

@@ -1,0 +1,5 @@
+support-generator=alphabet seed=10320261204 proposals=72197 drawn-atoms=691 forced-held-out=24
+format_code_support_sample: seed=10320261204 codes=750 sha256=90de8944e1a144abbb7c81c5c8654c174a09ff8fce638df8049391d50de47ce8 hide-tsv=True
+format_code_support_sample: codes=750 cells=3750 differ=0
+format_code_support_sample: seconds=187.334
+examined=750 differ=0 seconds=187.334

@@ -1,0 +1,5 @@
+baseline c25507ec issue_100_pdf_export rc=1 seconds=0.119 missing qpdf
+baseline c25507ec issue_72_readme_standalone rc=1 seconds=0.371 runtime compiled without zlib support
+baseline c25507ec issue_74_aggregate_args rc=1 seconds=1.534 runtime compiled without zlib support
+baseline c25507ec issue_89_scientific_notation rc=1 seconds=0.449 runtime compiled without zlib support
+baseline environment failures: confirmed=4

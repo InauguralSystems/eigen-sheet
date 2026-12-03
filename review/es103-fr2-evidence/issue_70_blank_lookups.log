@@ -1,0 +1,13 @@
+PASS: =VLOOKUP(6,A1:A4,1) -> 5
+PASS: =MATCH(6,A1:A4,1) -> 3
+PASS: =LOOKUP(6,A1:A4) -> 5
+PASS: =VLOOKUP(6,A1:A5,1) -> 5
+PASS: =MATCH(6,A1:A5,1) -> 3
+PASS: =LOOKUP(6,A1:A5) -> 5
+PASS: =HLOOKUP(6,C1:F1,1) -> 5
+PASS: =MATCH(-1,H1:H4,-1) -> 3
+PASS: =MATCH(6,A1:A4,) stopped with #ERROR
+PASS: =VLOOKUP(6,A1:A4,1,) stopped with #ERROR
+PASS: =LOOKUP(6,A1:A4,) stopped with #ERROR
+PASS: =HLOOKUP(6,C1:F1,1,) stopped with #ERROR
+PASS: all issue #70 regressions

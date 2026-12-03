@@ -1,0 +1,69 @@
+bar-only SUPPORT examined=2328 differ=0
+bar-only REFUSE examined=4262 differ=0
+bar-only: examined=6590 status-violations=0 differ=0
+text-arg examined=12042 differ=0
+number-arg examined=16056 differ=0
+diff_vs_format: seed=103 values=548 cross-codes=107 (builtin=3 legacy=20 protected=29 regression=1 sample=54) per-class=6 refusal=#FMT sheet=sheet.eigs
+skip OUT OF SCOPE fill codes=0: 
+skip OUT OF SCOPE internal codes=0: 
+skip OUT OF SCOPE locale-only codes=0: 
+skip OUT OF SCOPE sentinels codes=0: 
+skip OUT OF SCOPE thai codes=0: 
+bar REFUSE                   examined=4262 differ=0
+bar SUPPORT                  examined=2328 differ=0
+class bare                   examined=100 differ=0
+class blank                  examined=156 differ=0
+class bracket-error          examined=48 differ=0
+class builtin                examined=3288 differ=0
+class calendar               examined=32 differ=0
+class ccc                    examined=24 differ=0
+class colour                 examined=405 differ=0
+class colour-spelling        examined=70 differ=0
+class condition              examined=930 differ=0
+class currency               examined=440 differ=0
+class dash                   examined=32 differ=0
+class date-named             examined=104 differ=0
+class date-numeric           examined=288 differ=0
+class decsep                 examined=32 differ=0
+class digits                 examined=304 differ=0
+class elapsed                examined=40 differ=0
+class era                    examined=88 differ=0
+class exponent               examined=304 differ=0
+class fdiv                   examined=32 differ=0
+class fill                   examined=260 differ=0
+class fraction               examined=32 differ=0
+class general                examined=70 differ=0
+class legacy                 examined=21920 differ=0
+class literal                examined=220 differ=0
+class locale-only            examined=336 differ=0
+class numeral                examined=40 differ=0
+class percent                examined=32 differ=0
+class percent-repeat         examined=32 differ=0
+class protected:literal      examined=20824 differ=0
+class protected:sections     examined=10960 differ=0
+class regression             examined=1096 differ=0
+class sample:colour          examined=6576 differ=0
+class sample:date-numeric    examined=6576 differ=0
+class sample:decsep          examined=6576 differ=0
+class sample:digits          examined=6576 differ=0
+class sample:exponent        examined=6576 differ=0
+class sample:literal         examined=6576 differ=0
+class sample:percent         examined=6576 differ=0
+class sample:sections        examined=6576 differ=0
+class sample:thsep           examined=6576 differ=0
+class section-edge           examined=1025 differ=0
+class sections               examined=730 differ=0
+class sections-extra         examined=60 differ=0
+class text                   examined=120 differ=0
+class thai                   examined=32 differ=0
+class thsep                  examined=52 differ=0
+class time                   examined=80 differ=0
+class time100                examined=40 differ=0
+cross builtin                examined=3288 differ=0
+cross legacy                 examined=21920 differ=0
+cross protected              examined=31784 differ=0
+cross regression             examined=1096 differ=0
+cross sample                 examined=59184 differ=0
+live (bar codes on the live channel) examined=448 differ=0
+examined=123862
+differ=0

@@ -1,0 +1,41 @@
+PASS: =SUM(1,2) -> 3
+PASS: =SUM(A1,A2) -> 3
+PASS: =SUM(A1:A2,5) -> 8
+PASS: =SUM(A1:A2,B1:B1) -> 7
+PASS: =SUM(5) -> 5
+PASS: =MAX(1,2) -> 2
+PASS: =MIN(A1,B1) -> 1
+PASS: =PRODUCT(A1,B1) -> 4
+PASS: =AVERAGE(A1,B1) -> 2.5
+PASS: =COUNT(A1,B1) -> 2
+PASS: =COUNTA(A1,B1) -> 2
+PASS: =MEDIAN(A1,A2,B1) -> 2
+PASS: =STDEV(A1,A2,B1) -> 1.5275
+PASS: =VAR(A1:A2,3+1) -> 2.3333
+PASS: =STDEVP(A1:A2,3+1) -> 1.2472
+PASS: =SUM(A1+1,2) -> 4
+PASS: =SUM("5",15,TRUE()) -> 21
+PASS: =AVERAGE(1>0,3) -> 2
+PASS: =COUNTBLANK(A1:A2,B1:B1) -> 0
+PASS: =SUM(A1:) -> #ERROR
+PASS: =SUM(A1::A2) -> #ERROR
+PASS: =SUM(,) -> #ERROR
+PASS: =SUM(A1,) -> #ERROR
+PASS: =AVERAGE(:) -> #ERROR
+PASS: =SUM() -> #ERROR
+PASS: =SUM("abc",1) -> #VALUE!
+Traceback (most recent call last):
+  File "/tmp/es103-fr2/baseline-c25507ec/tests/issue_74_aggregate_args.py", line 159, in <module>
+    main()
+  File "/tmp/es103-fr2/baseline-c25507ec/tests/issue_74_aggregate_args.py", line 138, in main
+    imported = run_program(
+               ^^^^^^^^^^^^
+  File "/tmp/es103-fr2/baseline-c25507ec/tests/issue_74_aggregate_args.py", line 63, in run_program
+    raise RuntimeError(result.stdout + result.stderr)
+RuntimeError: Error /tmp/es103-fr2/tmpptptui9r/eigs_modules/sheet/sheet.eigs:5164: inflate: compiled without zlib support (rebuild with `make zlib`)
+  5164 |             data is inflate of comp
+       |                             ^
+  at _unzip (/tmp/es103-fr2/tmpptptui9r/eigs_modules/sheet/sheet.eigs:5164)
+  at from_xlsx (/tmp/es103-fr2/tmpptptui9r/eigs_modules/sheet/sheet.eigs:5299)
+  at <module> (/tmp/es103-fr2/tmpptptui9r/issue_74.eigs:3)
+

@@ -1,0 +1,5 @@
+baseline d7adcbc issue_100_pdf_export rc=1 seconds=0.120
+baseline d7adcbc issue_72_readme_standalone rc=1 seconds=0.370
+baseline d7adcbc issue_74_aggregate_args rc=1 seconds=1.347
+baseline d7adcbc issue_89_scientific_notation rc=1 seconds=0.447
+baseline environment failures: reproduced=4

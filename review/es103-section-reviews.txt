@@ -1,0 +1,206 @@
+
+===== critic-report =====
+Independent BAR critic — commit b353171a56ed8176fa1663ea77759b75028e41bf
+Worktree /home/jon/src/wt/es103. Review in progress.
+Read-only artifact review; no LibreOffice, full suite, build, gfx, or fault plants run by this critic.
+vendored files: examined=4 derived=4
+NfSymbolType: examined=21 derived=21
+NfKeywordIndex: examined=57 derived=57
+BracketFormatSymbolType: examined=33 derived=33
+zformat.cxx condition operators: examined=6 derived=6
+zformat.cxx section bound: examined=1 derived=1
+zforscan.cxx character groups: examined=37 derived=37
+ImpNextSymbol table: examined=74 derived=74
+ImpNextSymbol port: examined=74 derived=74
+ImpNextSymbol reached by BAR codes: examined=74 derived=74
+format_code_sections: handoffs=13 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+locale-only codes equal to their control: examined=38 derived=38
+protected contexts with e and E: examined=3 derived=3
+class rows with one verdict: examined=35 derived=35
+SUPPORT rows generated: examined=9 derived=9
+Calc answers (codes x values): examined=2655 derived=2655
+format_code_classes: all sets examined
+format_code_sections: handoffs=13 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+
+FINDING (medium, static reproducer): Locale prefix syntax has no eight-hex-digit bound.
+Committed tests/format_code_sections.py:271-277 accepts any nonempty run of hex digits and records an extended-LCID dependency. In vendored zformat.cxx:1613, ImpGetLocaleType reads at most eight characters; at 1640 it returns LANGUAGE_DONTKNOW when more input remains. The caller cancels at 1011-1015 before scanning a body.
+Reproducer code: [$-000000409]0 (nine hex digits). The port accepts the prefix and hands off "0" with an extended-LCID dependency. Source rejects before handoff, independently of installed locale data or ScanFormat. This is a deterministic caller transition, not a locale-service dependency. Add a nine-digit witness and preserve the source rejection.
+
+FINDING (medium, static reproducer): The caller omits deterministic missing-condition-number insertion before the next scan.
+Committed tests/format_code_sections.py:239-240 sets limit=0.0 for an empty number, but never executes source zformat.cxx:872-875's sBuff.insert(nPos++, '0').
+Reproducer code: [<] 0. The source buffer becomes [<0] 0 before consuming ']' and then [<0]0 after SsStart drops the following blank; the next scanner call starts at buffer offset 4. The port reports mutated=[<]0 and next scanner start=3 (and no dependency). This makes its claimed buffer/call state differ at the lexical handoff even though this example's leftover body remains "0". Missing-number insertion is source-local and does not require IsNumberFormat or locale services. Implement insertions with suitable original-offset provenance, or explicitly narrow the output claim and report this as a dependency; the user's requested state-for-state caller requires the former.
+The same caller-buffer omission also covers prefix canonicalization before the next scan (zformat.cxx:960-971 and 1093-1111). For example, [NatNum12] 0 deterministically becomes [NatNum12 cardinal] 0 before dropping the blank; the port keeps the original prefix and reports the shorter next-call coordinates. [red] 0 is likewise canonicalized through GetColor and the caller replacement. These are pre-ScanFormat rewrites, so the document's exclusion of post-ScanFormat rewrites does not describe them.
+
+UNVERIFIED SOURCE-LEVEL CONCERN (not counted as a validated defect):
+Port :129 and :151 test the entire c.upper() result for H/M/S; C++ :1789-1792 and :1844-1847 tests uppercase(...)[0]. Unicode sharp s (ß -> SS) is a candidate reproducer: [ß]0 may enter SsGetTime in source but COLOR/error in port. This critic did not run LibreOffice or directly measure its en-US CharClass uppercase mapping. Parent notified for a probe; retain as unverified unless confirmed.
+
+Checked scope:
+- Read committed next_symbol and sections caller against vendored ImpNextSymbol (1658-1937), ImpGetNumber (1434-1461), IsCombiningSymbol (1480-1497), lcl_matchKeywordAndGetNumber (1643-1655), prefix dispatch/caller loop (803-1142), subsequent loop boundary (1142-1283), ImpGetLocaleType (1607-1641), and en-US color validation in zforscan.cxx (541-653).
+- Read format_code_classes.py source/AST/reached-population logic, format_code_calc.py generators/recording/check path, and the changed documentation/table and relevant blank/currency/numeral/endpoint TSV rows. Existing verdicts are unchanged in this commit's document diff. Commit diffstat contains only docs/tests; formatter is untouched.
+- The 74-site source population covers ImpNextSymbol's states, if arms, grouped cases and exits. The classes check actually executes the port on the BAR code population and unions its trace, instead of accepting static marker presence alone. I found no unrepresented reachable ImpNextSymbol ASCII state/case/if arm in that population. This check does not derive caller-loop transitions, which is why the locale/insertion omissions are not detected.
+- Generated positional pairs (44, 220 cells) compare both port handoffs and byte-exact serialized TSV answers; accepted differences of retained literal-space syntax are canonicalized only on handoffs. Calc recording/check code does not trim shown strings.
+
+Unverified scope:
+- No fresh LibreOffice run or validation of all TSV displays; parent owns those.
+- No fault plants were run or graded by this critic; parent owns the required plants.
+- No full differential suite, builds, GUI or formatter execution by this critic.
+- Locale installation data, extended-LCID calendar/numeral insertion, nontrivial IsNumberFormat behavior, conversion mode and post-ScanFormat rewrites remain the artifact's explicitly documented external dependencies. The two findings above are source-local behavior before those boundaries.
+
+Critic review complete. Both permitted executable checks exited 0 before parent fault plants. Last lines:
+format_code_classes: all sets examined
+format_code_sections: handoffs=13 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+
+Final assessment of committed b353171: two medium source-local caller fidelity findings; no additional validated ASCII ImpNextSymbol transition defect found. Unicode uppercase concern remains explicitly unverified. No repository files edited by this critic.
+
+===== critic-recheck =====
+Independent BAR critic recheck — commit ce56ac9
+Review in progress. Original b353171 report preserved in critic-report.txt.
+No repository edits, LibreOffice, full differential suite, build, GUI or fault plants run by this critic.
+vendored files: examined=4 derived=4
+NfSymbolType: examined=21 derived=21
+NfKeywordIndex: examined=57 derived=57
+BracketFormatSymbolType: examined=33 derived=33
+zformat.cxx condition operators: examined=6 derived=6
+zformat.cxx section bound: examined=1 derived=1
+zforscan.cxx character groups: examined=37 derived=37
+ImpNextSymbol table: examined=74 derived=74
+ImpNextSymbol port: examined=74 derived=74
+ImpNextSymbol reached by BAR codes: examined=74 derived=74
+format_code_sections: caller buffers=4
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+locale-only codes equal to their control: examined=38 derived=38
+protected contexts with e and E: examined=3 derived=3
+class rows with one verdict: examined=35 derived=35
+SUPPORT rows generated: examined=9 derived=9
+Calc answers (codes x values): examined=2655 derived=2655
+format_code_classes: all sets examined
+format_code_sections: caller buffers=4
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+
+Earlier findings: RESOLVED for the exact reproducers. The locale regex now has a 0..8-digit bound, missing condition numbers insert zero, and the four caller-buffer witnesses check the repaired rewrite coordinates. The prior unverified Unicode expansion concern is syntactically repaired by comparing c.upper()[0], matching the C++ expression shape; LibreOffice's Unicode case table was not measured here.
+
+NEW MEDIUM FINDING: Reserved LANGUAGE_DONTKNOW LCID is accepted instead of cancelling.
+Committed tests/format_code_sections.py:302-310 treats every 0..FFFF raw LCID as either a locale dependency (section 0) or canonicalizable locale (later sections). It never performs source zformat.cxx:1011's meLanguage == LANGUAGE_DONTKNOW rejection. The source constructor at :1584 assigns raw & 0xFFFF to meLanguage. The same pinned LibreOffice commit's include/i18nlangtag/lang.h:101 defines LANGUAGE_DONTKNOW as 0x03FF (downloaded primary source in /tmp/es103-nx/lo-lang.h).
+Reproducer: 0;[$-3FF]0. Source cancels in the second section at :1011-1015 before ScanFormat; the port accepts prefix $-3FF and hands off 0 with no dependency. The first-section variant [$-3FF]0 also hands off a body, but incorrectly labels the known error as locale services. Check the low 16 bits before any installed-locale/extended-LCID dependency handling.
+Primary source: https://raw.githubusercontent.com/LibreOffice/core/d1b4743f59aa401b340bb1d2c7993af8f266e9e2/include/i18nlangtag/lang.h
+
+NEW MEDIUM FINDING: Python Unicode whitespace differs from the source integer/parameter whitespace predicate.
+Committed tests/format_code_sections.py:74 uses regex \s* and :264 uses str.strip(). The source lcl_matchKeywordAndGetNumber calls o3tl::toInt32 (:1648), and parameter parsing uses o3tl::trim (:950). At the same pinned LibreOffice commit, include/o3tl/string_view.hxx:416-430 defines its whitespace predicate as nonzero U+0001..0020, U+2000..200B, U+2028..2029; U+00A0 is NOT whitespace. o3tl::toInt32 :460-464 calls rtl_ustr_toInt64_WithLength; sal/rtl/ustring.cxx:1128-1131 delegates to rtl::str::toInt; sal/rtl/strtmpl.hxx:674-676 skips exactly that predicate.
+Reproducer 1, where \u00a0 denotes an actual NBSP: [DBNum\u00a01]0. Source parses the number as 0, fails DBNum1..9, falls into COLOR and cancels; Python \s* skips NBSP, parses 1, and accepts DBNUM1 with handoff 0.
+Reproducer 2: [NatNum1 \u00a0]0. Source preserves NBSP as a nonempty NatNum1 parameter and cancels at :954-958; Python .strip() deletes it and accepts the prefix. The same helper must implement source whitespace for both integer-prefix reading and NatNum parameter trim. This is a deterministic lexical/caller transition, not locale service data.
+Pinned primary-source copies are /tmp/es103-nx/lo-string-view.hxx, lo-strtmpl.hxx and lo-ustring.cxx.
+Primary sources:
+https://raw.githubusercontent.com/LibreOffice/core/d1b4743f59aa401b340bb1d2c7993af8f266e9e2/include/o3tl/string_view.hxx
+https://raw.githubusercontent.com/LibreOffice/core/d1b4743f59aa401b340bb1d2c7993af8f266e9e2/sal/rtl/strtmpl.hxx
+https://raw.githubusercontent.com/LibreOffice/core/d1b4743f59aa401b340bb1d2c7993af8f266e9e2/sal/rtl/ustring.cxx
+
+Exact bounded verdict:
+- Rechecked committed ce56ac9f7d2fc8f1fe0baaa3d5087afd4b8932ec only. Although HEAD was b4af97d when checks ran, git diff --stat against ce56ac9 was empty for all docs/tests/vendor files read by the two permitted checks, so those results correspond to the requested artifact.
+- Earlier concrete reproducers are resolved. Two additional medium deterministic source mismatches remain, detailed above. This is not an all-input-equivalence approval.
+- Read the complete changed port and the same primary scanner/caller/helper scope described in critic-report.txt, plus the pinned upstream helper/header sources required to resolve integer whitespace and LANGUAGE_DONTKNOW. No builder reports were read.
+- The prior 74-site scanner coverage table/AST/reached population remains green. It establishes marker/branch coverage over the BAR population, not equivalence on every parameter value or derivation of caller-helper decisions.
+- Ledger pairs still compare byte-exact serialized answers; formatter and existing verdicts are unchanged in the requested commit. No fresh Calc result was independently measured by this critic.
+- No fault plants were graded, no LibreOffice was launched, and no full suite, build or GUI was run. The documented locale installation, extended-LCID insertion, numeric-validation, conversion and post-ScanFormat dependencies remain outside this recheck's executable verification. The new findings are source-local before those boundaries.
+
+Pasted final oracle lines (both commands exited 0):
+ImpNextSymbol table: examined=74 derived=74
+ImpNextSymbol port: examined=74 derived=74
+ImpNextSymbol reached by BAR codes: examined=74 derived=74
+format_code_sections: caller buffers=4
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+Calc answers (codes x values): examined=2655 derived=2655
+format_code_classes: all sets examined
+format_code_sections: caller buffers=4
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+
+Recheck complete. Original critic-report.txt preserved. No repository edits by this critic.
+
+===== critic-final =====
+Independent BAR critic final recheck — commit 3590bb6
+Review in progress. Previous reports preserved. No repository edits or LibreOffice/formatter/full-suite/build/GUI runs by this critic.
+
+Previously reported findings/reproducers:
+- Nine-digit locale payload [$-000000409]0: fixed; self-test now requires cancellation.
+- Missing condition number [<] 0 and prefix rewrites [red] 0, [NatNum12] 0, [$-409] 0: fixed; caller-buffer witnesses check buffer text and next-call coordinates.
+- Reserved LANGUAGE_DONTKNOW low bits (including 0;[$-3FF]0 and [$-103ff]0): fixed before locale service/extended-LCID handling.
+- NBSP integer and parameter cases [DBNum\u00a01]0 and [NatNum1 \u00a0]0: fixed; self-test requires cancellation. New lo_space/lo_trim matches the pinned source predicate. The bounded keyword-number scan preserves the source 32-bit result for digit prefixes and avoids Python's decimal conversion limit.
+- Prior unverified Unicode uppercase concern: the port compares c.upper()[0] in both H/M/S decisions, matching the C++ expression shape. No fresh LibreOffice Unicode table measurement was made here.
+
+Current findings: no additional confirmed deterministic scanner/caller transition mismatch found within the reviewed scope.
+One unverified robustness concern was sent to the parent: :311 still calls int(indexed[1]) for COLOR while GetColor uses bounded toInt32. A code formed as '[COLOR' + 5000 decimal '1' digits + ']0' can exceed Python's usual 4300-digit conversion limit instead of producing a color-prefix error. This critic did not execute that input because its executable scope was limited to the two permitted checks. The same Python-specific limit is explicitly avoided in the new keyword-number parser.
+
+Exact bounded verdict:
+- Reviewed committed 3590bb6a2f3f19b24525326d5372299b5afdb675. HEAD was exactly that commit; all files used by the checks had no diff against it. No builder reports were read.
+- The precise earlier concrete reproducers are repaired, with cheap oracle checks green. No all-input-equivalence claim is made: the finite BAR population and 74 source branch identities do not prove equivalence for every possible parameter string.
+- Read the changed port and compared its helpers against the same pinned primary source/header/function chain recorded in prior reports. Source local locale syntax, reserved-value handling, numeral integer prefixes, parameter trim and caller normalization were reviewed. Formatter and ledger were not changed by this critic.
+- No LibreOffice, formatter differential, full suite, build, GUI, or fault plants run or graded by this critic. Fresh Calc outputs, installed locale services, extended-LCID insertion, nontrivial IsNumberFormat, conversion mode and post-ScanFormat rewriting remain outside this executable recheck.
+
+Pasted oracle output (both commands exited 0):
+vendored files: examined=4 derived=4
+NfSymbolType: examined=21 derived=21
+NfKeywordIndex: examined=57 derived=57
+BracketFormatSymbolType: examined=33 derived=33
+zformat.cxx condition operators: examined=6 derived=6
+zformat.cxx section bound: examined=1 derived=1
+zforscan.cxx character groups: examined=37 derived=37
+ImpNextSymbol table: examined=74 derived=74
+ImpNextSymbol port: examined=74 derived=74
+ImpNextSymbol reached by BAR codes: examined=74 derived=74
+format_code_sections: caller buffers=4
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+locale-only codes equal to their control: examined=38 derived=38
+protected contexts with e and E: examined=3 derived=3
+class rows with one verdict: examined=35 derived=35
+SUPPORT rows generated: examined=9 derived=9
+Calc answers (codes x values): examined=2655 derived=2655
+format_code_classes: all sets examined
+format_code_sections: caller buffers=4
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+
+Final recheck complete. Previous reports preserved; no repository edits by this critic.
+
+===== critic-last =====
+Independent BAR critic bounded helper review — commit 1bd6a42
+Scope: only bounded integer helper and its changed call sites in 3590bb6..1bd6a42, against the same pinned source. Previous reports preserved. No new broad audit, repository edits, LibreOffice, formatter, full suite, builds, GUI or fault plants by this critic.
+
+Verdict within this bounded scope: no findings.
+Reviewed commit 1bd6a42180400a885b9e18d1b1f1776a8389fa17; HEAD was that commit and all files used by the two checks had no diff against it.
+
+Source comparison:
+- lo_int32 preserves source leading-whitespace/sign/digit-prefix behavior. Trimming trailing whitespace does not change a prefix integer result. Zero/absent digits return 0; the asymmetric positive/negative bounds correctly include 2147483647 and -2147483648 and return 0 outside that range.
+- Returning 0 as soon as the scanned magnitude exceeds int32 range yields the same result as o3tl's int64 parse followed by int32 range checking. Longer decimal prefixes cannot reenter range; leading zeroes remain accepted without Python's string-to-int limit.
+- keyword_number now delegates to this helper with the same substring it previously parsed; extraction introduces no changed transition.
+- The COLOR call still gates on the ASCII-digit regex, then uses bounded conversion and the original 1..64 acceptance bound, matching GetColor's isAsciiNumeric/toInt32/range path (zforscan.cxx:623-631).
+- The new 5000-digit COLOR witness runs through scan(), requires color-prefix error and passed. The previously unverified large-COLOR concern in critic-final.txt is therefore resolved by this bounded change and its executable witness.
+
+Primary source compared: pinned include/o3tl/string_view.hxx:416-430,459-465; sal/rtl/strtmpl.hxx:640-704; sal/rtl/ustring.cxx:1128-1131; vendored zforscan.cxx:623-631. Copies from the same source pin remain under /tmp/es103-nx/.
+
+Limits: this review covers only the helper extraction, its two changed call sites, and the large-COLOR repair. It is not a new broad audit or an all-input-equivalence proof. The earlier source-level review scope and documented external dependencies remain as recorded in the prior reports. No fresh Calc data or fault plants were run or graded by this critic.
+
+Copied last check lines; both commands exited 0:
+ImpNextSymbol table: examined=74 derived=74
+ImpNextSymbol port: examined=74 derived=74
+ImpNextSymbol reached by BAR codes: examined=74 derived=74
+format_code_sections: caller buffers=4
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+locale-only codes equal to their control: examined=38 derived=38
+protected contexts with e and E: examined=3 derived=3
+class rows with one verdict: examined=35 derived=35
+SUPPORT rows generated: examined=9 derived=9
+Calc answers (codes x values): examined=2655 derived=2655
+format_code_classes: all sets examined
+format_code_sections: caller buffers=4
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+
+Bounded review complete. Previous reports preserved; no repository edits by this critic.

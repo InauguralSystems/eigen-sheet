@@ -1,0 +1,4 @@
+[('\\\xa0', ('accepted', '\xa0')), ('\\\u200b', ('accepted', '\u200b')), ('\\é0', ('accepted', 'é1235')), ('0\\€', ('accepted', '1235€'))]
+format_code_one_sided: cells=76 checked=76
+format_code_one_sided: seconds=0.154
+examined=4 status-violations=0 refused-display-violations=0

@@ -1,0 +1,165 @@
+{"name": "issue_100_pdf_export", "rc": 1, "seconds": 0.131, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_100_pdf_export.py"]}
+FAIL: required oracle tool missing: qpdf
+{"name": "issue_100_pdf_library", "rc": 0, "seconds": 0.139, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_100_pdf_library.py"]}
+PASS: pure core contains no filesystem, gfx, random, clock, or shell calls
+PASS: control characters counted once; cp1252 extension widths; clip descent scales with size
+PASS: freestanding in-memory render loads and returns identical bytes
+PASS: backslash/parentheses escape; unsupported character becomes '?' and is counted
+PASS: embedded Helvetica AFM metrics measure Hello at 22.78pt/10pt
+PASS: negative fractions, negative zero, and large coordinates serialize exactly
+{"name": "issue_101_nonfinite_recalc", "rc": 0, "seconds": 4.049, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_101_nonfinite_recalc.py"]}
+PASS: examined == derived == 115 dispatcher names; 236 clauses
+PASS: 32/32 evaluator boundary targets
+PASS: 28/28 derived numeric dispatchers reject overflow without aborting recalc
+PASS: 28/28 CSV rows preserve the same error and number text
+PASS: 28/28 derived numeric dispatcher errors agree with LibreOffice IFERROR
+{"name": "issue_103_negative_zero", "rc": 0, "seconds": 0.251, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_103_negative_zero.py"]}
+PASS: =MAX(A1:B2) with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+PASS: =-0 with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+PASS: -0 with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+PASS: =0*-1 with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+PASS: =-0+0 with 0.0E+0 -> 0.0E+0 (Calc: 0.0E+0)
+PASS: =A1 with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+PASS: =B2 with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+issue_103_negative_zero: examined=23 failed=0
+{"name": "issue_70_blank_lookups", "rc": 0, "seconds": 0.525, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_70_blank_lookups.py"]}
+PASS: =LOOKUP(6,A1:A5) -> 5
+PASS: =HLOOKUP(6,C1:F1,1) -> 5
+PASS: =MATCH(-1,H1:H4,-1) -> 3
+PASS: =MATCH(6,A1:A4,) stopped with #ERROR
+PASS: =VLOOKUP(6,A1:A4,1,) stopped with #ERROR
+PASS: =LOOKUP(6,A1:A4,) stopped with #ERROR
+PASS: =HLOOKUP(6,C1:F1,1,) stopped with #ERROR
+PASS: all issue #70 regressions
+{"name": "issue_71_irr_no_root", "rc": 0, "seconds": 0.262, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_71_irr_no_root.py"]}
+PASS: same-sign IRR -> #NUM!
+PASS: ordinary IRR converges -> 0.2489
+PASS: large-rate IRR converges -> 9999
+PASS: damped IRR converges -> -0.5
+PASS: ordinary two-return IRR converges -> 0.1307
+PASS: malformed IRR is a cell error -> #ERROR, recalc completed (sentinel C1=42)
+{"name": "issue_72_readme_standalone", "rc": 1, "seconds": 0.478, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_72_readme_standalone.py"]}
+  File "/home/jon/src/wt/es103/tests/issue_72_readme_standalone.py", line 44, in test_ci_binary_can_inflate_xlsx_payloads
+    assert result.returncode == 0, result.stdout + result.stderr
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Error /tmp/es103-4b/tmpsr4f6_p1/inflate.eigs:1: inflate: compiled without zlib support (rebuild with `make zlib`)
+     1 | print of (str of (len of (inflate of [3,0])))
+       |                                   ^
+  at <module> (/tmp/es103-4b/tmpsr4f6_p1/inflate.eigs:1)
+
+{"name": "issue_74_aggregate_args", "rc": 1, "seconds": 1.487, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_74_aggregate_args.py"]}
+    raise RuntimeError(result.stdout + result.stderr)
+RuntimeError: Error /tmp/es103-4b/tmpf97cd7kb/eigs_modules/sheet/sheet.eigs:5192: inflate: compiled without zlib support (rebuild with `make zlib`)
+  5192 |             data is inflate of comp
+       |                             ^
+  at _unzip (/tmp/es103-4b/tmpf97cd7kb/eigs_modules/sheet/sheet.eigs:5192)
+  at from_xlsx (/tmp/es103-4b/tmpf97cd7kb/eigs_modules/sheet/sheet.eigs:5327)
+  at <module> (/tmp/es103-4b/tmpf97cd7kb/issue_74.eigs:3)
+
+{"name": "issue_75_bad_input_test", "rc": 0, "seconds": 1.152, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_75_bad_input_test.py"]}
+PASS: trunc.xlsx rejected with a filename-bearing error
+PASS: noworksheet.xlsx rejected with a filename-bearing error
+PASS: overrun.xlsx rejected with a filename-bearing error
+PASS: good.xlsx imports A1=5
+PASS: missing.json rejected before mutation
+PASS: list.json rejected before mutation
+PASS: cells.json rejected before mutation
+PASS: legacy save loads with empty optional collections
+{"name": "issue_76_malformed_formulas", "rc": 0, "seconds": 0.214, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_76_malformed_formulas.py"]}
+PASS: =10^308 -> 1e+308
+PASS: =1+ -> #ERROR
+PASS: =A1++A2 -> 3
+PASS: copy/paste preserved =XFE1+1
+PASS: copy/paste preserved =A0
+PASS: copy/paste preserved =ZZZZZ1
+PASS: copy/paste preserved =2680922A1
+PASS: malformed formulas stopped with errors and recalc completed
+{"name": "issue_78_error_paths_test", "rc": 0, "seconds": 0.323, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_78_error_paths_test.py"]}
+PASS: =SQRT(-1) -> #NUM!
+PASS: =1/0 -> #DIV/0!
+PASS: =NA() -> #N/A
+PASS: =RATE(10,100,800) -> #NUM!
+PASS: =PERCENTILE(A1:A2,2) -> #NUM!
+PASS: =FOO(1) -> #NAME?
+PASS: =1+ -> #ERROR
+PASS: recalc completed and every error-provoking function displayed an error token
+{"name": "issue_88_truncated_xlsx_xml", "rc": 0, "seconds": 1.491, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_88_truncated_xlsx_xml.py"]}
+PASS: truncated-sheet.xlsx rejected atomically with filename
+PASS: truncated-shared-strings.xlsx rejected atomically with filename
+PASS: truncated-cell-tag.xlsx rejected atomically with filename
+PASS: truncated-cell-attribute.xlsx rejected atomically with filename
+PASS: truncated-cell-value.xlsx rejected atomically with filename
+PASS: truncated-shared-item.xlsx rejected atomically with filename
+PASS: truncated-formula.xlsx rejected atomically with filename
+PASS: truncated-inline-string.xlsx rejected atomically with filename
+{"name": "issue_89_scientific_notation", "rc": 1, "seconds": 0.557, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_89_scientific_notation.py"]}
+    raise RuntimeError(result.stdout + result.stderr)
+RuntimeError: Error /tmp/es103-4b/tmpo85hwvz9/eigs_modules/sheet/sheet.eigs:5192: inflate: compiled without zlib support (rebuild with `make zlib`)
+  5192 |             data is inflate of comp
+       |                             ^
+  at _unzip (/tmp/es103-4b/tmpo85hwvz9/eigs_modules/sheet/sheet.eigs:5192)
+  at from_xlsx (/tmp/es103-4b/tmpo85hwvz9/eigs_modules/sheet/sheet.eigs:5327)
+  at <module> (/tmp/es103-4b/tmpo85hwvz9/test.eigs:4)
+
+{"name": "issue_90_exact_blank_lookups", "rc": 0, "seconds": 0.535, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_90_exact_blank_lookups.py"]}
+PASS: =VLOOKUP("",J1:K3,2,0) -> 22
+PASS: =HLOOKUP("",M1:O2,2,0) -> 22
+PASS: =XLOOKUP("",J1:J3,K1:K3) -> 22
+PASS: =MATCH(0,A1:A3,) stopped with #ERROR
+PASS: =VLOOKUP(0,A1:B3,2,) stopped with #CYCLE
+PASS: =HLOOKUP(0,D1:F2,2,) stopped with #ERROR
+PASS: =XLOOKUP(0,A1:A3,B1:B3,) stopped with #CYCLE
+PASS: all issue #90 regressions
+{"name": "issue_98_malformed_args_recalc", "rc": 0, "seconds": 0.773, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_98_malformed_args_recalc.py"]}
+PASS: derived 115 dispatcher functions (floor 115)
+PASS: 1071 formulas over 9 shapes recalced, sentinels C1=42 C2=42
+PASS: 1071/1071 cells displayed their expected class
+All issue #98 malformed-argument recalc checks passed
+{"name": "diff", "rc": 0, "seconds": 236.533, "command": ["python3", "/home/jon/src/wt/es103/tests/diff_vs_format.py"]}
+cross builtin                examined=3288 differ=0
+cross legacy                 examined=21920 differ=0
+cross protected              examined=31784 differ=0
+cross regression             examined=1096 differ=0
+cross sample                 examined=59184 differ=0
+live (bar codes on the live channel) examined=448 differ=0
+examined=123862
+differ=0
+{"name": "calc", "rc": 0, "seconds": 815.33, "command": ["python3", "/home/jon/src/wt/es103/tests/format_code_calc.py", "--check"]}
+format_code_calc: documents=2000/2462
+format_code_calc: documents=2100/2462
+format_code_calc: documents=2200/2462
+format_code_calc: documents=2300/2462
+format_code_calc: documents=2400/2462
+format_code_calc: twins=8 cells=36 differ=0
+format_code_calc: metadata codes=2462 differ=0
+format_code_calc: rows=32557 rejected=309 SAME
+{"name": "support-candidate", "rc": 0, "seconds": 322.806, "command": ["python3", "/home/jon/src/wt/es103/tests/format_code_support_sample.py", "--save", "/tmp/es103-4b/support-candidate.jsonl"]}
+format_code_calc: documents=500/750
+format_code_calc: documents=600/750
+format_code_calc: documents=700/750
+format_code_support_sample: codes=750 cells=3750 differ=0
+text-arg examined=4500 differ=0
+number-arg examined=6000 differ=0
+format_code_support_sample: seconds=322.528
+examined=750 differ=0 seconds=322.528
+{"name": "support-alphabet", "rc": 0, "seconds": 296.43, "command": ["python3", "/home/jon/src/wt/es103/tests/format_code_support_sample.py", "--generator", "alphabet", "--save", "/tmp/es103-4b/support-alphabet.jsonl"]}
+format_code_calc: documents=500/750
+format_code_calc: documents=600/750
+format_code_calc: documents=700/750
+format_code_support_sample: codes=750 cells=3750 differ=0
+text-arg examined=4500 differ=0
+number-arg examined=6000 differ=0
+format_code_support_sample: seconds=296.154
+examined=750 differ=0 seconds=296.154
+TRAIN failures=['issue_100_pdf_export', 'issue_72_readme_standalone', 'issue_74_aggregate_args', 'issue_89_scientific_notation']
+{"name": "baseline-failures", "rc": 0, "seconds": 2.385, "command": ["python3", "/tmp/es103-4b/baseline_failures.py"]}
+baseline d7adcbc issue_100_pdf_export rc=1 seconds=0.120
+baseline d7adcbc issue_72_readme_standalone rc=1 seconds=0.370
+baseline d7adcbc issue_74_aggregate_args rc=1 seconds=1.347
+baseline d7adcbc issue_89_scientific_notation rc=1 seconds=0.447
+baseline environment failures: reproduced=4
+{"name": "final-identity", "rc": 0, "seconds": 0.14, "command": ["python3", "/tmp/es103-4b/check_identity.py"]}
+final non-review source identity: files=109 changed=0
+{"name": "final-diff-check", "rc": 0, "seconds": 0.01, "command": ["git", "-C", "/home/jon/src/wt/es103", "diff", "--check"]}
+
+FINAL gates: unexpected-failures=0 known-environment-failures=4 baseline-reproduced=4

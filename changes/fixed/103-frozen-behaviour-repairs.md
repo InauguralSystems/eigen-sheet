@@ -1,0 +1,1 @@
+- Repair aggregate coercion, overflow handling, status totals, repetition bounds, and huge fixed-point formatting against the frozen spreadsheet behaviour table (#103).

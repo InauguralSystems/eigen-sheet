@@ -1,0 +1,1 @@
+- Preserve signs and finite magnitudes across huge fixed-decimal and percent formats, cover every number-format shape through `TEXT` and cell display, and keep status-bar totals of large integer cells from crashing (#103).

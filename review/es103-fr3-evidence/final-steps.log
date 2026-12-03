@@ -1,0 +1,34 @@
+{"name": "critic-fresh", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "alphabet", "--seed", "73310977", "--count", "750", "--save", "/tmp/es103-fr3/critic-fresh.jsonl"], "rc": 0, "seconds": 204.919}
+format_code_calc: documents=500/750
+format_code_calc: documents=600/750
+format_code_calc: documents=700/750
+format_code_support_sample: codes=750 cells=3750 differ=0
+text-arg examined=4500 differ=0
+number-arg examined=6000 differ=0
+format_code_support_sample: seconds=204.592
+examined=750 differ=0 seconds=204.592
+{"name": "issues", "command": ["/usr/bin/python3", "/tmp/es103-fr3/issues.py"], "rc": 0, "seconds": 22.979}
+{"name": "issue_89_scientific_notation", "rc": 1, "seconds": 0.519, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_89_scientific_notation.py"]}
+{"name": "issue_90_exact_blank_lookups", "rc": 0, "seconds": 0.573, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_90_exact_blank_lookups.py"]}
+{"name": "issue_98_malformed_args_recalc", "rc": 0, "seconds": 0.872, "command": ["/usr/bin/python3", "/home/jon/src/wt/es103/tests/issue_98_malformed_args_recalc.py"]}
+{"name": "baseline-issue_100_pdf_export", "rc": 1, "seconds": 0.168, "command": ["/usr/bin/python3", "/tmp/es103-fr3/baseline-ba065b2/tests/issue_100_pdf_export.py"]}
+{"name": "baseline-issue_72_readme_standalone", "rc": 1, "seconds": 0.681, "command": ["/usr/bin/python3", "/tmp/es103-fr3/baseline-ba065b2/tests/issue_72_readme_standalone.py"]}
+{"name": "baseline-issue_74_aggregate_args", "rc": 1, "seconds": 1.579, "command": ["/usr/bin/python3", "/tmp/es103-fr3/baseline-ba065b2/tests/issue_74_aggregate_args.py"]}
+{"name": "baseline-issue_89_scientific_notation", "rc": 1, "seconds": 0.468, "command": ["/usr/bin/python3", "/tmp/es103-fr3/baseline-ba065b2/tests/issue_89_scientific_notation.py"]}
+issue regressions: total=15 passed=11 baseline-environment-failures=4 new-failures=0
+{"name": "immutability", "command": ["/usr/bin/python3", "/tmp/es103-fr3/immutability.py"], "rc": 0, "seconds": 1.906}
+old rows ba065b2: rows=32557 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows c840034: rows=34041 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows cf30120: rows=34212 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows 034088f: rows=34560 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old Calc normalized: entries=1047 changed=0
+old Calc body_answers: entries=625 changed=0
+critic report/evidence files=47 changed=0
+current TSV rows=35776 sha256=688c118397e03f9ad8953e417789487cdbbc5c38028a38d04260591cbffb3fb8
+{"name": "claims", "command": ["/usr/bin/python3", "/tmp/es103-fr3/claims.py"], "rc": 0, "seconds": 0.422}
+claims: three seeds/sizes, 4b scope, refusal/status wording, known-difference link PASS
+claims: forbidden population claims=0 README currency mentions=0
+shared parse: parse-call-sites=1 lex-call-sites=1 split-call-sites=1 independent-split-imports=0
+known differences: total=425 quote-overflow=5 critic-dollar=32 all-refused=True
+criterion 8 audit: PASS
+FINAL-STEPS-DONE

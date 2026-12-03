@@ -18,7 +18,7 @@ edits in the same order reconstruct the same grid.
 ## Run it standalone
 
 ```sh
-git clone --depth 1 --branch v0.48.0 https://github.com/InauguralSystems/EigenScript.git
+git clone --depth 1 --branch phase2-consumers-3 https://github.com/InauguralSystems/EigenScript.git
 make -C EigenScript zlib
 EigenScript/build/zlib/eigenscript main.eigs  # opens the grid (demo sheet); Escape quits
 ```
@@ -228,9 +228,21 @@ observer model run backward, by the secant method). **User functions:**
 list). The host language *is* EigenScript, so this needs no separate macro
 layer, and a UDF's argument cells are captured as dependencies, so it recalcs
 in order and updates when its inputs change.
-**Number formats:** `set_format` / `TEXT` — decimals, thousands grouping,
-percent, currency, and `Y`/`M`/`D` date codes (`#,##0.00`, `0%`,
-`$#,##0.00`, `YYYY-MM-DD`). **Cell styling:** `set_style` — background fill,
+**Number formats:** `set_format` / `TEXT`. For codes that
+[`verdict()`](tests/format_code_verdict.py) marks SUPPORT, eigen-sheet shows
+Calc's displayed text byte for byte. This was measured on the TSV population
+plus three samples of 750 codes each (seeds 10320261213, 10320261214 and
+10320261215) against LibreOffice 24.2.7.2, en-US: in a formatted cell, with
+1234.5, -1234.5, 0, 45000.75 and the text `each`; and in `TEXT()`, with those
+numbers and the text arguments `each`, the empty text and `12`, both as a
+literal and from a cell. Other text arguments to `TEXT()` are not claimed.
+Every code that `verdict()` does
+not mark SUPPORT is refused: `format_status` reports it as refused, and the
+formatted cell and TEXT() show `#FMT`. `#FMT` can also be the correct display
+of a SUPPORT code, for example the literal `"#FMT"`. `format_status`, not the
+displayed text, says whether a code was refused.
+See the [known differences](docs/format-known-differences.md).
+**Cell styling:** `set_style` — background fill,
 text color, alignment (left/right/center), bold; applied in `draw_grid` and
 saved with the sheet. **Conditional formatting:** `set_conditional` — rules
 (`= <> > < >= <=`, `between`, `contains`) whose style applies when the cell's

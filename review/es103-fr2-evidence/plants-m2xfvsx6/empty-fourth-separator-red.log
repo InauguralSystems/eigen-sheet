@@ -1,0 +1,39 @@
+vendored files: examined=4 derived=4
+codes with exactly one verdict: examined=962 derived=962
+raw-code reads with Calc witnesses: examined=39 derived=39
+NfSymbolType: examined=21 derived=21
+NfKeywordIndex: examined=57 derived=57
+BracketFormatSymbolType: examined=33 derived=33
+zformat.cxx condition operators: examined=6 derived=6
+zformat.cxx section bound: examined=1 derived=1
+zforscan.cxx character groups: examined=37 derived=37
+ImpNextSymbol table: examined=74 derived=74
+ImpNextSymbol port: examined=74 derived=74
+ImpNextSymbol reached by BAR codes: examined=74 derived=74
+section-scan conditions matched: examined=33 derived=33
+caller loop table: examined=132 derived=132
+caller loop executable arms: examined=82 derived=82
+caller loop reached by BAR codes: examined=79 derived=79
+caller loop accounted arms: examined=132 derived=132
+caller loop scope: port=79 dependencies=50 unreachable=3
+caller-scan conditions matched: examined=64 derived=64
+format_code_sections: caller buffers=4
+format_code_sections: caller cancellations=8
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+format_code_sections: blank-only codes=22 failed=0
+format_code_sections: raw terminal codes=21 failed=0
+format_code_sections: retained whitespace codes=18 cells=90 failed=0
+format_code_sections: bracket whitespace codes=36 failed=0
+format_code_sections: TSV transport cases=6 failed=0
+FAIL Calc handoff '0;-0;0;;' -> '0;-0;0;': canonical='0;-0;0;' expected='0;-0;0;;'
+format_code_bindings: arm outputs examined=159 derived=159
+format_code_bindings: verdicts=962 waivers=9 handoffs=1794 selections=880 bodies=2544 failed=1
+format_code_sections: failed=1
+FAIL: section port self-test against Calc TSV
+locale-only codes equal to their control: examined=38 derived=38
+protected contexts with e and E: examined=3 derived=3
+class rows with one verdict: examined=36 derived=36
+SUPPORT rows generated: examined=9 derived=9
+Calc answers (codes x values): examined=4459 derived=4459
+format_code_classes: FAIL (1)

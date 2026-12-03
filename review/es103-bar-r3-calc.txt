@@ -1,0 +1,4 @@
+format_code_calc: LibreOffice 24.2.7.2 420(Build:2)
+format_code_calc: twins=8 cells=36 differ=0
+format_code_calc: metadata codes=879 differ=0
+format_code_calc: rows=4004 rejected=294 SAME

@@ -1,0 +1,35 @@
+structural pairs=121 triples=1331 orders=1452 proposals=30492 eligible=3179
+proposal-families={"comma-before-E": 198, "dollar-no-placeholder": 2435, "escaped-NBSP": 209, "escaped-quote-then-semicolon": 47}
+selected-families={"comma-before-E": 0, "dollar-no-placeholder": 0, "escaped-NBSP": 8, "escaped-quote-then-semicolon": 2}
+format_code_support_sample: seed=10320261215 codes=750 sha256=dc065d98ea8b6200e2692220f4e2088b6fb8c43f2d6dff5e940ab7a9147806b6 hide-tsv=False
+format_code_calc: documents=100/750
+format_code_calc: documents=200/750
+format_code_calc: documents=300/750
+format_code_calc: documents=400/750
+format_code_calc: documents=500/750
+format_code_calc: documents=600/750
+format_code_calc: documents=700/750
+DIFF SUPPORT code="0;-0;0;#,,,#" value=1234.5 eigen="1235" calc=null
+DIFF SUPPORT code="0;-0;0;#,,,#" value=-1234.5 eigen="-1235" calc=null
+DIFF SUPPORT code="0;-0;0;#,,,#" value=0 eigen="0" calc=null
+DIFF SUPPORT code="0;-0;0;#,,,#" value=45000.75 eigen="45001" calc=null
+DIFF SUPPORT code="0;-0;0;#,,,#" value="each" eigen="#,,,#" calc=null
+format_code_support_sample: codes=750 cells=3750 differ=5
+DIFF text-arg code="0;-0;0;#,,,#" value=text-arg:literal:"each" eigen="#,,,#" calc=null
+DIFF text-arg code="0;-0;0;#,,,#" value=text-arg:literal:"" eigen="#,,,#" calc=null
+DIFF text-arg code="0;-0;0;#,,,#" value=text-arg:literal:"12" eigen="12" calc=null
+DIFF text-arg code="0;-0;0;#,,,#" value=text-arg:cell:"each" eigen="#,,,#" calc=null
+DIFF text-arg code="0;-0;0;#,,,#" value=text-arg:cell:"" eigen="#,,,#" calc=null
+DIFF text-arg code="0;-0;0;#,,,#" value=text-arg:cell:"12" eigen="12" calc=null
+DIFF number-arg code="0;-0;0;#,,,#" value=number-arg:literal:1234.5 eigen="1235" calc=null
+DIFF number-arg code="0;-0;0;#,,,#" value=number-arg:literal:-1234.5 eigen="-1235" calc=null
+DIFF number-arg code="0;-0;0;#,,,#" value=number-arg:literal:0 eigen="0" calc=null
+DIFF number-arg code="0;-0;0;#,,,#" value=number-arg:literal:45000.75 eigen="45001" calc=null
+DIFF number-arg code="0;-0;0;#,,,#" value=number-arg:cell:1234.5 eigen="1235" calc=null
+DIFF number-arg code="0;-0;0;#,,,#" value=number-arg:cell:-1234.5 eigen="-1235" calc=null
+DIFF number-arg code="0;-0;0;#,,,#" value=number-arg:cell:0 eigen="0" calc=null
+DIFF number-arg code="0;-0;0;#,,,#" value=number-arg:cell:45000.75 eigen="45001" calc=null
+text-arg examined=4500 differ=6
+number-arg examined=6000 differ=8
+format_code_support_sample: seconds=243.631
+examined=750 differ=19 seconds=243.631

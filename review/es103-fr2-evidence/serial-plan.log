@@ -1,0 +1,293 @@
+START support-alphabet-restored
+{"name": "support-alphabet-restored", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/format_code_support_sample.py", "--generator", "alphabet", "--hide-tsv", "--save", "/tmp/es103-fr2/support-alphabet-restored.jsonl"], "rc": 0, "seconds": 187.645, "log": "/tmp/es103-fr2/support-alphabet-restored.log"}
+support-generator=alphabet seed=10320261204 proposals=72197 drawn-atoms=691 forced-held-out=24
+format_code_support_sample: seed=10320261204 codes=750 sha256=90de8944e1a144abbb7c81c5c8654c174a09ff8fce638df8049391d50de47ce8 hide-tsv=True
+format_code_support_sample: codes=750 cells=3750 differ=0
+format_code_support_sample: seconds=187.334
+examined=750 differ=0 seconds=187.334
+START support-candidate
+{"name": "support-candidate", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/format_code_support_sample.py", "--generator", "candidate", "--hide-tsv", "--save", "/tmp/es103-fr2/support-candidate.jsonl"], "rc": 0, "seconds": 202.461, "log": "/tmp/es103-fr2/support-candidate.log"}
+support-generator=candidate seed=10320261203 proposals=1663 drawn-atoms=0 forced-held-out=24
+format_code_support_sample: seed=10320261203 codes=750 sha256=d84c87aaa66fd98efd1532111359cafcc27fe7dd597ed8a8707387255bdabed2 hide-tsv=True
+format_code_support_sample: codes=750 cells=3750 differ=0
+format_code_support_sample: seconds=201.910
+examined=750 differ=0 seconds=201.910
+START critic-replay
+{"name": "critic-replay", "command": ["timeout", "600", "python3", "/tmp/es103-fr2/critic_replay.py"], "rc": 0, "seconds": 206.713, "log": "/tmp/es103-fr2/critic-replay.log"}
+critic seeds=777001,777002 exact-codes=782 sha=0a20bbc9d18768869fd3e18ddbc6a18db0f75971ab8a24e7a7082ce3361e9ed6 SUPPORT=749 REFUSE=33
+refused=["$​+", "$", "$\"#FMT\"$", "$\"x\"​-", "[ RED]\\0$", "\"each\"$", "-$", "\\;$", "\\;\" \"$", "$\"E\"", "$;\t 0.", "$\\ ", "  $", "-$\\E \\ ", "$\"x\";", " \"a;b\"\\x$", ";$", "\"each\"$)", "$;\"\\\"", "\" \"  $", "$\\0\\x\"each\"\"#FMT\"", "[COLOR17]\t$", "\\-\"\\\"$\"E\"", "[COLOR1]$;\"\\\"", "\"E\"$\"#FMT\"", "$\" \"", "$\"\"", "\\0$", "[RED])?;\\ $", "?,,E+0", "[COLOR9]#;$", "; #;[RED]$", "$;\\-?"]
+format_code_one_sided: cells=7820 checked=7820
+format_code_one_sided: seconds=10.498
+examined=782 status-violations=0 refused-display-violations=0
+format_code_support_sample: codes=749 cells=3745 differ=0
+critic exact replay: examined=782 support=749 refused=33 violations=0 differ=0
+START classes
+{"name": "classes", "command": ["timeout", "180", "python3", "/home/jon/src/wt/es103/tests/format_code_classes.py"], "rc": 0, "seconds": 3.785, "log": "/tmp/es103-fr2/classes.log"}
+format_code_sections: retained whitespace codes=18 cells=90 failed=0
+format_code_sections: bracket whitespace codes=36 failed=0
+format_code_sections: TSV transport cases=6 failed=0
+format_code_bindings: arm outputs examined=159 derived=159
+format_code_bindings: verdicts=962 waivers=9 handoffs=1794 selections=880 bodies=2544 failed=0
+format_code_sections: failed=0
+locale-only codes equal to their control: examined=38 derived=38
+protected contexts with e and E: examined=3 derived=3
+class rows with one verdict: examined=36 derived=36
+SUPPORT rows generated: examined=9 derived=9
+Calc answers (codes x values): examined=4459 derived=4459
+format_code_classes: all sets examined
+START sections
+{"name": "sections", "command": ["timeout", "120", "python3", "/home/jon/src/wt/es103/tests/format_code_sections.py"], "rc": 0, "seconds": 1.222, "log": "/tmp/es103-fr2/sections.log"}
+format_code_sections: caller buffers=4
+format_code_sections: caller cancellations=8
+format_code_sections: handoffs=15 failed=0
+format_code_sections: TSV pairs=44 cells=220 failed=0
+format_code_sections: blank-only codes=22 failed=0
+format_code_sections: raw terminal codes=21 failed=0
+format_code_sections: retained whitespace codes=18 cells=90 failed=0
+format_code_sections: bracket whitespace codes=36 failed=0
+format_code_sections: TSV transport cases=6 failed=0
+format_code_bindings: arm outputs examined=159 derived=159
+format_code_bindings: verdicts=962 waivers=9 handoffs=1794 selections=880 bodies=2544 failed=0
+format_code_sections: failed=0
+START status
+{"name": "status", "command": ["timeout", "120", "python3", "/home/jon/src/wt/es103/tests/format_code_status.py"], "rc": 0, "seconds": 0.418, "log": "/tmp/es103-fr2/status.log"}
+format_code_status: examined=83 differ=0
+START smoke
+{"name": "smoke", "command": ["timeout", "120", "bash", "/home/jon/src/wt/es103/tests/test_smoke.sh"], "rc": 0, "seconds": 0.672, "log": "/tmp/es103-fr2/smoke.log"}
+PASS: recalc model (chain, SUM, precedence, cycle, topo order) byte-exact
+PASS: private helpers stay out of the import surface
+START behaviour
+{"name": "behaviour", "command": ["timeout", "180", "python3", "/home/jon/src/wt/es103/tests/behaviour_table.py", "--check"], "rc": 0, "seconds": 16.02, "log": "/tmp/es103-fr2/behaviour.log"}
+PLANT-RED LEDGER-WRONG id=plant-number new=1e+309 calc=1E+308
+PLANT-RED LEDGER-WRONG id=plant-error new=#VALUE! calc=42
+PLANT-RED LEDGER-WRONG id=plant-bound new=answer calc=-
+PLANT-RED LEDGER-WRONG id=plant-rept-in-bound new=#VALUE! calc=x
+PLANT-RED LEDGER-WRONG id=plant-rept-wrong-answer new=definitely-wrong calc=Err:502
+PLANT-RED LEDGER-WRONG id=plant-rept-bound-name new=definitely-wrong calc=Err:502
+PLANT-RED LEDGER-WRONG id=plant-status-overflow new=Sum: 1e+308   Average: #NUM!   Count: 2 calc=-
+PLANT-RED LEDGER-WRONG id=plant-format-exponent new=1.2e+3 calc=1.2E+003
+PLANT-RED LEDGER-WRONG id=plant-format-error new=#VALUE! calc=#FMT
+behaviour_table: rows=2694 same-as-main=2459 listed-changes=235 differ=0
+START one-sided
+{"name": "one-sided", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/format_code_one_sided.py", "--hide-tsv"], "rc": 0, "seconds": 303.098, "log": "/tmp/es103-fr2/one-sided.log"}
+format_code_one_sided: seed=10320261202 codes=20000 sha256=d1fda464ebcb677e0bcbcdec4c0c3c23264ff07100089fc213414fda62725950 held-out=44
+format_code_one_sided: cells=200000 checked=200000
+format_code_one_sided: seconds=301.684
+examined=20000 status-violations=0 refused-display-violations=0
+START critic-sweep
+{"name": "critic-sweep", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/format_code_one_sided.py", "--seed", "4242424", "--count", "25000", "--hide-tsv"], "rc": 0, "seconds": 378.201, "log": "/tmp/es103-fr2/critic-sweep.log"}
+format_code_one_sided: seed=4242424 codes=25000 sha256=181725cc4aa7bec6cd866ae78c686ed579466293c7cb3975ae22dcd6bfc556b7 held-out=44
+format_code_one_sided: cells=250000 checked=250000
+format_code_one_sided: seconds=376.408
+examined=25000 status-violations=0 refused-display-violations=0
+START diff
+{"name": "diff", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/diff_vs_format.py"], "rc": 0, "seconds": 222.452, "log": "/tmp/es103-fr2/diff.log"}
+class thai                   examined=32 differ=0
+class thsep                  examined=52 differ=0
+class time                   examined=80 differ=0
+class time100                examined=40 differ=0
+cross builtin                examined=3288 differ=0
+cross legacy                 examined=21920 differ=0
+cross protected              examined=31784 differ=0
+cross regression             examined=1096 differ=0
+cross sample                 examined=59184 differ=0
+live (bar codes on the live channel) examined=448 differ=0
+examined=123862
+differ=0
+START calc
+{"name": "calc", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/format_code_calc.py", "--check"], "rc": 0, "seconds": 253.778, "log": "/tmp/es103-fr2/calc.log"}
+format_code_calc: LibreOffice 24.2.7.2 420(Build:2)
+format_code_calc: twins=8 cells=36 differ=0
+format_code_calc: metadata codes=962 differ=0
+format_code_calc: rows=4459 rejected=309 SAME
+START old-rows
+{"name": "old-rows", "command": ["timeout", "60", "python3", "/tmp/es103-fr2/old_rows.py"], "rc": 0, "seconds": 0.721, "log": "/tmp/es103-fr2/old-rows.log"}
+old rows 40bc0c20: rows=2180 changed=0 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows 5365f52f: rows=2940 changed=0 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows e41868f: rows=4004 changed=0 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+old rows c25507ec: rows=4419 changed=0 in-order-byte-identical=True one-byte-plant=RED restored=PASS
+original Calc rows: changed=0
+START plants
+{"name": "plants", "command": ["timeout", "180", "python3", "/home/jon/src/wt/es103/tests/format_code_plants.py"], "rc": 0, "seconds": 64.379, "log": "/tmp/es103-fr2/plants.log"}
+PLANT sweep-infers-refusal-from-display RED rc=1 seconds=0.389 STATUS-VIOLATION code="\"#FMT\"" value=1234.5 position=cell-format verdict=SUPPORT status="refused"
+RESTORED sweep-infers-refusal-from-display rc=0 seconds=0.390 examined=4 status-violations=0 refused-display-violations=0
+PLANT empty-fourth-separator RED rc=1 seconds=3.616 FAIL Calc handoff '0;-0;0;;' -> '0;-0;0;': canonical='0;-0;0;' expected='0;-0;0;;'
+RESTORED empty-fourth-separator rc=0 seconds=3.565 format_code_classes: all sets examined
+PLANT dollar-accepted-wrong-text RED rc=1 seconds=0.363 STATUS-VIOLATION code="$" value=1234.5 position=cell-format verdict=REFUSE status="accepted"
+RESTORED dollar-accepted-wrong-text rc=0 seconds=0.356 examined=1 status-violations=0 refused-display-violations=0
+PLANT comma-before-E-accepted RED rc=1 seconds=0.369 STATUS-VIOLATION code="0,E+0" value=1234.5 position=cell-format verdict=REFUSE status="accepted"
+RESTORED comma-before-E-accepted rc=0 seconds=0.366 examined=1 status-violations=0 refused-display-violations=0
+PLANT escape-consumes-one-byte RED rc=1 seconds=0.368 STATUS-VIOLATION code="\\ " value=1234.5 position=cell-format verdict=SUPPORT status="refused"
+RESTORED escape-consumes-one-byte rc=0 seconds=0.376 examined=2 status-violations=0 refused-display-violations=0
+format_code_plants: plants=16 red=16 restored=16 failed=0
+evidence=/tmp/es103-fr2/plants-m2xfvsx6
+START issue_100_pdf_export
+{"name": "issue_100_pdf_export", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_100_pdf_export.py"], "rc": 1, "seconds": 0.22, "log": "/tmp/es103-fr2/issue_100_pdf_export.log"}
+FAIL: required oracle tool missing: qpdf
+START issue_100_pdf_library
+{"name": "issue_100_pdf_library", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_100_pdf_library.py"], "rc": 0, "seconds": 0.17, "log": "/tmp/es103-fr2/issue_100_pdf_library.log"}
+PASS: pure core contains no filesystem, gfx, random, clock, or shell calls
+PASS: control characters counted once; cp1252 extension widths; clip descent scales with size
+PASS: freestanding in-memory render loads and returns identical bytes
+PASS: backslash/parentheses escape; unsupported character becomes '?' and is counted
+PASS: embedded Helvetica AFM metrics measure Hello at 22.78pt/10pt
+PASS: negative fractions, negative zero, and large coordinates serialize exactly
+START issue_101_nonfinite_recalc
+{"name": "issue_101_nonfinite_recalc", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_101_nonfinite_recalc.py"], "rc": 0, "seconds": 14.373, "log": "/tmp/es103-fr2/issue_101_nonfinite_recalc.log"}
+PASS: examined == derived == 115 dispatcher names; 236 clauses
+PASS: 32/32 evaluator boundary targets
+PASS: 28/28 derived numeric dispatchers reject overflow without aborting recalc
+PASS: 28/28 CSV rows preserve the same error and number text
+PASS: 28/28 derived numeric dispatcher errors agree with LibreOffice IFERROR
+START issue_103_negative_zero
+{"name": "issue_103_negative_zero", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_103_negative_zero.py"], "rc": 0, "seconds": 0.37, "log": "/tmp/es103-fr2/issue_103_negative_zero.log"}
+PASS: =MAX(A1:A2) with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+PASS: =MIN(B1:B2) with 0.0E+0 -> 0.0E+0 (Calc: 0.0E+0)
+PASS: =MAX(B1:B2) with 0.0E+0 -> 0.0E+0 (Calc: 0.0E+0)
+PASS: =MIN(A1:B2) with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+PASS: =MAX(A1:B2) with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+PASS: =-0 with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+PASS: -0 with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+PASS: =0*-1 with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+PASS: =-0+0 with 0.0E+0 -> 0.0E+0 (Calc: 0.0E+0)
+PASS: =A1 with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+PASS: =B2 with 0.0E+0 -> -0.0E+0 (Calc: -0.0E+0)
+issue_103_negative_zero: examined=23 failed=0
+START issue_70_blank_lookups
+{"name": "issue_70_blank_lookups", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_70_blank_lookups.py"], "rc": 0, "seconds": 0.775, "log": "/tmp/es103-fr2/issue_70_blank_lookups.log"}
+PASS: =MATCH(6,A1:A4,1) -> 3
+PASS: =LOOKUP(6,A1:A4) -> 5
+PASS: =VLOOKUP(6,A1:A5,1) -> 5
+PASS: =MATCH(6,A1:A5,1) -> 3
+PASS: =LOOKUP(6,A1:A5) -> 5
+PASS: =HLOOKUP(6,C1:F1,1) -> 5
+PASS: =MATCH(-1,H1:H4,-1) -> 3
+PASS: =MATCH(6,A1:A4,) stopped with #ERROR
+PASS: =VLOOKUP(6,A1:A4,1,) stopped with #ERROR
+PASS: =LOOKUP(6,A1:A4,) stopped with #ERROR
+PASS: =HLOOKUP(6,C1:F1,1,) stopped with #ERROR
+PASS: all issue #70 regressions
+START issue_71_irr_no_root
+{"name": "issue_71_irr_no_root", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_71_irr_no_root.py"], "rc": 0, "seconds": 0.37, "log": "/tmp/es103-fr2/issue_71_irr_no_root.log"}
+PASS: same-sign IRR -> #NUM!
+PASS: ordinary IRR converges -> 0.2489
+PASS: large-rate IRR converges -> 9999
+PASS: damped IRR converges -> -0.5
+PASS: ordinary two-return IRR converges -> 0.1307
+PASS: malformed IRR is a cell error -> #ERROR, recalc completed (sentinel C1=42)
+START issue_72_readme_standalone
+{"name": "issue_72_readme_standalone", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_72_readme_standalone.py"], "rc": 1, "seconds": 5.252, "log": "/tmp/es103-fr2/issue_72_readme_standalone.log"}
+Traceback (most recent call last):
+  File "/home/jon/src/wt/es103/tests/issue_72_readme_standalone.py", line 50, in <module>
+    test_ci_binary_can_inflate_xlsx_payloads()
+  File "/home/jon/src/wt/es103/tests/issue_72_readme_standalone.py", line 44, in test_ci_binary_can_inflate_xlsx_payloads
+    assert result.returncode == 0, result.stdout + result.stderr
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Error /tmp/es103-fr2/tmp9ca0qjjb/inflate.eigs:1: inflate: compiled without zlib support (rebuild with `make zlib`)
+     1 | print of (str of (len of (inflate of [3,0])))
+       |                                   ^
+  at <module> (/tmp/es103-fr2/tmp9ca0qjjb/inflate.eigs:1)
+
+START issue_74_aggregate_args
+{"name": "issue_74_aggregate_args", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_74_aggregate_args.py"], "rc": 1, "seconds": 4.197, "log": "/tmp/es103-fr2/issue_74_aggregate_args.log"}
+  File "/home/jon/src/wt/es103/tests/issue_74_aggregate_args.py", line 138, in main
+    imported = run_program(
+               ^^^^^^^^^^^^
+  File "/home/jon/src/wt/es103/tests/issue_74_aggregate_args.py", line 63, in run_program
+    raise RuntimeError(result.stdout + result.stderr)
+RuntimeError: Error /tmp/es103-fr2/tmpqtsb_wal/eigs_modules/sheet/sheet.eigs:5190: inflate: compiled without zlib support (rebuild with `make zlib`)
+  5190 |             data is inflate of comp
+       |                             ^
+  at _unzip (/tmp/es103-fr2/tmpqtsb_wal/eigs_modules/sheet/sheet.eigs:5190)
+  at from_xlsx (/tmp/es103-fr2/tmpqtsb_wal/eigs_modules/sheet/sheet.eigs:5325)
+  at <module> (/tmp/es103-fr2/tmpqtsb_wal/issue_74.eigs:3)
+
+START issue_75_bad_input_test
+{"name": "issue_75_bad_input_test", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_75_bad_input_test.py"], "rc": 0, "seconds": 1.323, "log": "/tmp/es103-fr2/issue_75_bad_input_test.log"}
+PASS: not.xlsx rejected with a filename-bearing error
+PASS: rand.xlsx rejected with a filename-bearing error
+PASS: trunc.xlsx rejected with a filename-bearing error
+PASS: noworksheet.xlsx rejected with a filename-bearing error
+PASS: overrun.xlsx rejected with a filename-bearing error
+PASS: good.xlsx imports A1=5
+PASS: missing.json rejected before mutation
+PASS: list.json rejected before mutation
+PASS: cells.json rejected before mutation
+PASS: legacy save loads with empty optional collections
+START issue_76_malformed_formulas
+{"name": "issue_76_malformed_formulas", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_76_malformed_formulas.py"], "rc": 0, "seconds": 0.421, "log": "/tmp/es103-fr2/issue_76_malformed_formulas.log"}
+PASS: =XFE1 -> #NAME?
+PASS: =ZZZZZ1 -> #NAME?
+PASS: =2^1024 -> #NUM!
+PASS: =10^308*10 -> #NUM!
+PASS: =10^308 -> 1e+308
+PASS: =1+ -> #ERROR
+PASS: =A1++A2 -> 3
+PASS: copy/paste preserved =XFE1+1
+PASS: copy/paste preserved =A0
+PASS: copy/paste preserved =ZZZZZ1
+PASS: copy/paste preserved =2680922A1
+PASS: malformed formulas stopped with errors and recalc completed
+START issue_78_error_paths_test
+{"name": "issue_78_error_paths_test", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_78_error_paths_test.py"], "rc": 0, "seconds": 0.268, "log": "/tmp/es103-fr2/issue_78_error_paths_test.log"}
+PASS: =INDEX(A1:B2,3,1) -> #REF!
+PASS: =MATCH(99,A1:A2,0) -> #N/A
+PASS: =XLOOKUP(99,A1:A2,B1:B2) -> #N/A
+PASS: =LOOKUP(2,A1:A2,B1:B1) -> #REF!
+PASS: =SQRT(-1) -> #NUM!
+PASS: =1/0 -> #DIV/0!
+PASS: =NA() -> #N/A
+PASS: =RATE(10,100,800) -> #NUM!
+PASS: =PERCENTILE(A1:A2,2) -> #NUM!
+PASS: =FOO(1) -> #NAME?
+PASS: =1+ -> #ERROR
+PASS: recalc completed and every error-provoking function displayed an error token
+START issue_88_truncated_xlsx_xml
+{"name": "issue_88_truncated_xlsx_xml", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_88_truncated_xlsx_xml.py"], "rc": 0, "seconds": 1.538, "log": "/tmp/es103-fr2/issue_88_truncated_xlsx_xml.log"}
+PASS: self-closing-cell.xlsx valid self-closing XML imports
+PASS: self-closing-value.xlsx valid self-closing XML imports
+PASS: self-closing-formula.xlsx valid self-closing XML imports
+PASS: self-closing-inline-string.xlsx valid self-closing XML imports
+PASS: truncated-sheet.xlsx rejected atomically with filename
+PASS: truncated-shared-strings.xlsx rejected atomically with filename
+PASS: truncated-cell-tag.xlsx rejected atomically with filename
+PASS: truncated-cell-attribute.xlsx rejected atomically with filename
+PASS: truncated-cell-value.xlsx rejected atomically with filename
+PASS: truncated-shared-item.xlsx rejected atomically with filename
+PASS: truncated-formula.xlsx rejected atomically with filename
+PASS: truncated-inline-string.xlsx rejected atomically with filename
+START issue_89_scientific_notation
+{"name": "issue_89_scientific_notation", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_89_scientific_notation.py"], "rc": 1, "seconds": 0.522, "log": "/tmp/es103-fr2/issue_89_scientific_notation.log"}
+  File "/home/jon/src/wt/es103/tests/issue_89_scientific_notation.py", line 59, in main
+    got = run(app, tmp)
+          ^^^^^^^^^^^^^
+  File "/home/jon/src/wt/es103/tests/issue_89_scientific_notation.py", line 17, in run
+    raise RuntimeError(result.stdout + result.stderr)
+RuntimeError: Error /tmp/es103-fr2/tmpodw45vgr/eigs_modules/sheet/sheet.eigs:5190: inflate: compiled without zlib support (rebuild with `make zlib`)
+  5190 |             data is inflate of comp
+       |                             ^
+  at _unzip (/tmp/es103-fr2/tmpodw45vgr/eigs_modules/sheet/sheet.eigs:5190)
+  at from_xlsx (/tmp/es103-fr2/tmpodw45vgr/eigs_modules/sheet/sheet.eigs:5325)
+  at <module> (/tmp/es103-fr2/tmpodw45vgr/test.eigs:4)
+
+START issue_90_exact_blank_lookups
+{"name": "issue_90_exact_blank_lookups", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_90_exact_blank_lookups.py"], "rc": 0, "seconds": 0.874, "log": "/tmp/es103-fr2/issue_90_exact_blank_lookups.log"}
+PASS: =VLOOKUP(0,A1:B4,2,0) -> 44
+PASS: =HLOOKUP(0,D1:G2,2,0) -> 44
+PASS: =XLOOKUP(0,A1:A4,B1:B4) -> 44
+PASS: =MATCH("",J1:J3,0) -> 2
+PASS: =VLOOKUP("",J1:K3,2,0) -> 22
+PASS: =HLOOKUP("",M1:O2,2,0) -> 22
+PASS: =XLOOKUP("",J1:J3,K1:K3) -> 22
+PASS: =MATCH(0,A1:A3,) stopped with #ERROR
+PASS: =VLOOKUP(0,A1:B3,2,) stopped with #CYCLE
+PASS: =HLOOKUP(0,D1:F2,2,) stopped with #ERROR
+PASS: =XLOOKUP(0,A1:A3,B1:B3,) stopped with #CYCLE
+PASS: all issue #90 regressions
+START issue_98_malformed_args_recalc
+{"name": "issue_98_malformed_args_recalc", "command": ["timeout", "600", "python3", "/home/jon/src/wt/es103/tests/issue_98_malformed_args_recalc.py"], "rc": 0, "seconds": 0.822, "log": "/tmp/es103-fr2/issue_98_malformed_args_recalc.log"}
+PASS: derived 115 dispatcher functions (floor 115)
+PASS: 1071 formulas over 9 shapes recalced, sentinels C1=42 C2=42
+PASS: 1071/1071 cells displayed their expected class
+All issue #98 malformed-argument recalc checks passed
+SERIAL_PLAN_DONE

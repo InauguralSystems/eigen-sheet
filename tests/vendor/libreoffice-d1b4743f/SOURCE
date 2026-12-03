@@ -1,0 +1,12 @@
+LibreOffice core, commit d1b4743f59aa401b340bb1d2c7993af8f266e9e2 (branch libreoffice-24-2).
+Fetched with: curl -fsSL https://raw.githubusercontent.com/LibreOffice/core/<sha>/<path>
+License: MPL-2.0 (each file keeps its own header).
+Read by tests/format_code_classes.py, which checks these hashes.
+
+ee075cd8b1e3f31a4433ae73cdfa54c318e1d6aae07ea9e27d2c9860feca723d  nfsymbol.hxx  include/svl/nfsymbol.hxx
+b7280fb7fd5b0ea052cd555fd9ac155db4a57fa8db816ca1fafe2e6ea168e983  nfkeytab.hxx  include/svl/nfkeytab.hxx
+551dffdf947f3cd1654c7e760eac11c8bb6c9a8e63ab80019664ecd6cf60620b  zforscan.cxx  svl/source/numbers/zforscan.cxx
+b837aa3eed892423839577f9caa5e9b28a44a0729d540d888baebdf45ee6e2aa  zformat.cxx  svl/source/numbers/zformat.cxx
+
+TEXT() rule excerpt (upstream lines 9868-9951; MPL header retained):
+0a9c71a6b685a45b056640532dc76b4e8bd798215280503ae07161866c4672b0  interpr1-text.cxx  sc/source/core/tool/interpr1.cxx (excerpt)

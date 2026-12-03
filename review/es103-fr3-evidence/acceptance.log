@@ -1,0 +1,39 @@
+{"name": "smoke", "command": ["bash", "tests/test_smoke.sh"], "rc": 0, "seconds": 2.588}
+PASS: recalc model (chain, SUM, precedence, cycle, topo order) byte-exact
+PASS: private helpers stay out of the import surface
+{"name": "behaviour", "command": ["/usr/bin/python3", "tests/behaviour_table.py", "--check"], "rc": 0, "seconds": 16.667}
+PLANT-RED LEDGER-WRONG id=plant-bound new=answer calc=-
+PLANT-RED LEDGER-WRONG id=plant-rept-in-bound new=#VALUE! calc=x
+PLANT-RED LEDGER-WRONG id=plant-rept-wrong-answer new=definitely-wrong calc=Err:502
+PLANT-RED LEDGER-WRONG id=plant-rept-bound-name new=definitely-wrong calc=Err:502
+PLANT-RED LEDGER-WRONG id=plant-status-overflow new=Sum: 1e+308   Average: #NUM!   Count: 2 calc=-
+PLANT-RED LEDGER-WRONG id=plant-format-exponent new=1.2e+3 calc=1.2E+003
+PLANT-RED LEDGER-WRONG id=plant-format-error new=#VALUE! calc=#FMT
+behaviour_table: rows=2694 same-as-main=2457 listed-changes=237 differ=0
+{"name": "support-candidate", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "candidate", "--save", "/tmp/es103-fr3/candidate.jsonl"], "rc": 0, "seconds": 299.731}
+format_code_calc: documents=500/750
+format_code_calc: documents=600/750
+format_code_calc: documents=700/750
+format_code_support_sample: codes=750 cells=3750 differ=0
+text-arg examined=4500 differ=0
+number-arg examined=6000 differ=0
+format_code_support_sample: seconds=299.425
+examined=750 differ=0 seconds=299.425
+{"name": "support-alphabet", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "alphabet", "--save", "/tmp/es103-fr3/alphabet.jsonl"], "rc": 0, "seconds": 288.696}
+format_code_calc: documents=500/750
+format_code_calc: documents=600/750
+format_code_calc: documents=700/750
+format_code_support_sample: codes=750 cells=3750 differ=0
+text-arg examined=4500 differ=0
+number-arg examined=6000 differ=0
+format_code_support_sample: seconds=288.381
+examined=750 differ=0 seconds=288.381
+{"name": "support-structural-final", "command": ["/usr/bin/python3", "tests/format_code_support_sample.py", "--generator", "structural", "--save", "/tmp/es103-fr3/structural-final.jsonl"], "rc": 1, "seconds": 243.92}
+DIFF number-arg code="0;-0;0;#,,,#" value=number-arg:cell:1234.5 eigen="1235" calc=null
+DIFF number-arg code="0;-0;0;#,,,#" value=number-arg:cell:-1234.5 eigen="-1235" calc=null
+DIFF number-arg code="0;-0;0;#,,,#" value=number-arg:cell:0 eigen="0" calc=null
+DIFF number-arg code="0;-0;0;#,,,#" value=number-arg:cell:45000.75 eigen="45001" calc=null
+text-arg examined=4500 differ=6
+number-arg examined=6000 differ=8
+format_code_support_sample: seconds=243.631
+examined=750 differ=19 seconds=243.631

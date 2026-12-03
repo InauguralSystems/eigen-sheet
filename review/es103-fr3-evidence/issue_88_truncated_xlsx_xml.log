@@ -1,0 +1,16 @@
+PASS: clean worksheet control imports
+PASS: self-closing-shared-item.xlsx valid self-closing XML imports
+PASS: self-closing-attributed-shared-item.xlsx valid self-closing XML imports
+PASS: self-closing-text.xlsx valid self-closing XML imports
+PASS: self-closing-cell.xlsx valid self-closing XML imports
+PASS: self-closing-value.xlsx valid self-closing XML imports
+PASS: self-closing-formula.xlsx valid self-closing XML imports
+PASS: self-closing-inline-string.xlsx valid self-closing XML imports
+PASS: truncated-sheet.xlsx rejected atomically with filename
+PASS: truncated-shared-strings.xlsx rejected atomically with filename
+PASS: truncated-cell-tag.xlsx rejected atomically with filename
+PASS: truncated-cell-attribute.xlsx rejected atomically with filename
+PASS: truncated-cell-value.xlsx rejected atomically with filename
+PASS: truncated-shared-item.xlsx rejected atomically with filename
+PASS: truncated-formula.xlsx rejected atomically with filename
+PASS: truncated-inline-string.xlsx rejected atomically with filename

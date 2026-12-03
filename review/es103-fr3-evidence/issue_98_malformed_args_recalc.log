@@ -1,0 +1,4 @@
+PASS: derived 115 dispatcher functions (floor 115)
+PASS: 1071 formulas over 9 shapes recalced, sentinels C1=42 C2=42
+PASS: 1071/1071 cells displayed their expected class
+All issue #98 malformed-argument recalc checks passed

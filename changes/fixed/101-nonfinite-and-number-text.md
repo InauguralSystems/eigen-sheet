@@ -1,0 +1,1 @@
+- Spreadsheet formula values now cross one binary64 boundary at literals, cells, ranges, conversions and function results; large-value rounding stays finite, aggregate text cannot trigger integer overflow, range-stat overflow displays `#NUM!`, runtime failures are contained per cell, and negative zero displays as `0` (#101).

@@ -1,0 +1,3 @@
+FAIL status regression ('1234.5', '0,0E+0', 'cell-format') got=('accepted', '12E+2') expected=('accepted', '1,2E+2')
+FAIL status regression ('1234.5', '0","E+0', 'cell-format') got=('refused', '#FMT') expected=('accepted', '1,E+3')
+format_code_status: examined=66 differ=2

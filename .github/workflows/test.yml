@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build EigenScript from source
         run: |
-          git clone --depth 1 --branch v0.48.0 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
+          git clone --depth 1 --branch phase2-consumers-3 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
           make -C "$RUNNER_TEMP/eigs" -s
           echo "EIGENSCRIPT=$RUNNER_TEMP/eigs/src/eigenscript" >> "$GITHUB_ENV"
       - name: Release metadata agrees
@@ -23,8 +23,12 @@ jobs:
         run: python3 tests/release_tools_test.py
       - name: CI wiring (every tests/*.py|*.sh runs in a workflow or is allowlisted)
         run: python3 tools/check_ci_wiring.py --self-test
+      - name: Format-code syntax bar covers the vendored LibreOffice scanner
+        run: python3 tests/format_code_classes.py
       - name: Model oracle (recalc byte-diff)
         run: bash tests/test_smoke.sh
+      - name: Frozen spreadsheet behaviour table
+        run: python3 tests/behaviour_table.py --check
       - name: Issue 78 error-path and recalc oracle
         run: python3 tests/issue_78_error_paths_test.py
       - name: Issue 98 every dispatcher function x malformed arguments recalcs
@@ -33,6 +37,18 @@ jobs:
         run: python3 tests/issue_70_blank_lookups.py
       - name: Issue 90 blank exact-lookup regression
         run: python3 tests/issue_90_exact_blank_lookups.py
+      - name: Issue 103 signed zeros from MIN, MAX and MOD
+        run: python3 tests/issue_103_negative_zero.py
+      - name: Issue 103 a formatted 1E309 shows #NUM! instead of hanging
+        run: python3 tests/issue_103_nonfinite_format.py
+      - name: Every format code finishes (seeded sweep, formatted or refused)
+        run: python3 tests/format_code_sweep.py
+      - name: Positive formatter grammar agrees with display on 20000 codes
+        run: python3 tests/format_code_one_sided.py
+      - name: Format status distinguishes literal output and covers Booleans
+        run: python3 tests/format_code_status.py
+      - name: TEXT literal and cell arguments equal direct Calc measurements
+        run: python3 tests/format_code_text_args.py
       - name: Issue 71 IRR no-root regression
         run: python3 tests/issue_71_irr_no_root.py
       - name: Issue 76 malformed formula and overflow oracle
@@ -66,16 +82,21 @@ jobs:
 
   calc-oracle:
     # differential oracle: eigen-sheet recalc vs headless LibreOffice Calc.
-    runs-on: ubuntu-latest
+    # Pinned to 24.04: the recorded table and the README's claims are measured
+    # with LibreOffice 24.2.7.2, and ubuntu-latest (26.04) ships 26.2, whose
+    # '?' placeholder prints U+2007 instead of a space.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install LibreOffice Calc + openpyxl + zlib headers
+      - name: Install LibreOffice Calc + its Python bridge + openpyxl + zlib headers
         run: |
           sudo apt-get update
-          sudo apt-get install -y libreoffice-calc python3-openpyxl zlib1g-dev
+          sudo apt-get install -y libreoffice-calc python3-uno python3-openpyxl zlib1g-dev
+      - name: The oracle is the Calc version the table was recorded with
+        run: python3 tools/check_calc_version.py
       - name: Build EigenScript from source (with zlib for xlsx import inflate)
         run: |
-          git clone --depth 1 --branch v0.48.0 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
+          git clone --depth 1 --branch phase2-consumers-3 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
           make -C "$RUNNER_TEMP/eigs" -s zlib
           # Use the variant artifact directly, rather than the mutable convenience
           # alias, so the oracle cannot accidentally run a non-zlib profile.
@@ -103,6 +124,12 @@ jobs:
           if [ $rc -eq 2 ]; then echo "xlsx oracle skipped in CI — that's a gap"; exit 1; fi
           exit $rc
 
+      - name: Number-format differential oracle vs LibreOffice Calc (the format-code bar, and seeded values x sampled codes in TEXT and cell format)
+        run: |
+          python3 tests/diff_vs_format.py; rc=$?
+          if [ $rc -eq 2 ]; then echo "format oracle skipped in CI — that's a gap"; exit 1; fi
+          exit $rc
+
       - name: Issue 89 scientific-notation regression
         run: python3 tests/issue_89_scientific_notation.py
 
@@ -111,6 +138,8 @@ jobs:
 
       - name: Issue 98 malformed-argument error classes agree with LibreOffice
         run: python3 tests/issue_98_malformed_args_recalc.py --calc
+      - name: Issue 101 non-finite numeric dispatchers recalc safely
+        run: python3 tests/issue_101_nonfinite_recalc.py && python3 tests/class_probe_no_abort.py . "$EIGENSCRIPT" "$RUNNER_TEMP/class-probe.txt"
 
       - name: Issue 75 corrupt XLSX and saved-sheet validation
         run: python3 tests/issue_75_bad_input_test.py
@@ -129,7 +158,7 @@ jobs:
           sudo apt-get install -y qpdf poppler-utils
       - name: Build freestanding EigenScript runtime
         run: |
-          git clone --depth 1 --branch v0.48.0 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
+          git clone --depth 1 --branch phase2-consumers-3 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
           make -C "$RUNNER_TEMP/eigs" -s
           echo "EIGENSCRIPT=$RUNNER_TEMP/eigs/src/eigenscript" >> "$GITHUB_ENV"
       - name: Issue 100 freestanding shared PDF library
@@ -161,7 +190,7 @@ jobs:
           sudo apt-get install -y xvfb x11-apps xdotool python3-pil libsdl2-2.0-0 libsdl2-ttf-2.0-0
       - name: Build EigenScript (gfx) from source
         run: |
-          git clone --depth 1 --branch v0.48.0 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
+          git clone --depth 1 --branch phase2-consumers-3 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
           make -C "$RUNNER_TEMP/eigs" -s gfx
           echo "EIGENSCRIPT=$RUNNER_TEMP/eigs/src/eigenscript" >> "$GITHUB_ENV"
       - name: Render-vs-model UI oracle

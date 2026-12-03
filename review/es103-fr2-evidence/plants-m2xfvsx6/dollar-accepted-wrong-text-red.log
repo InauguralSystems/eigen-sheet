@@ -1,0 +1,23 @@
+STATUS-VIOLATION code="$" value=1234.5 position=cell-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="$" value=1234.5 position=cell-format status=accepted shown="$"
+STATUS-VIOLATION code="$" value=1234.5 position=text-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="$" value=1234.5 position=text-format status=accepted shown="$"
+STATUS-VIOLATION code="$" value=-1234.5 position=cell-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="$" value=-1234.5 position=cell-format status=accepted shown="$"
+STATUS-VIOLATION code="$" value=-1234.5 position=text-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="$" value=-1234.5 position=text-format status=accepted shown="$"
+STATUS-VIOLATION code="$" value=0 position=cell-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="$" value=0 position=cell-format status=accepted shown="$"
+STATUS-VIOLATION code="$" value=0 position=text-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="$" value=0 position=text-format status=accepted shown="$"
+STATUS-VIOLATION code="$" value=45000.75 position=cell-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="$" value=45000.75 position=cell-format status=accepted shown="$"
+STATUS-VIOLATION code="$" value=45000.75 position=text-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="$" value=45000.75 position=text-format status=accepted shown="$"
+STATUS-VIOLATION code="$" value="each" position=cell-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="$" value="each" position=cell-format status=accepted shown="each"
+STATUS-VIOLATION code="$" value="each" position=text-format verdict=REFUSE status="accepted"
+REFUSED-DISPLAY-VIOLATION code="$" value="each" position=text-format status=accepted shown="#VALUE!"
+format_code_one_sided: cells=10 checked=10
+format_code_one_sided: seconds=0.095
+examined=1 status-violations=10 refused-display-violations=10

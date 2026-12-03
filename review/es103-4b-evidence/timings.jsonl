@@ -1,0 +1,34 @@
+{"name": "classes", "rc": 0, "seconds": 4.089, "command": ["python3", "/home/jon/src/wt/es103/tests/format_code_classes.py"]}
+{"name": "sections", "rc": 0, "seconds": 1.211, "command": ["python3", "/home/jon/src/wt/es103/tests/format_code_sections.py"]}
+{"name": "status", "rc": 0, "seconds": 0.329, "command": ["python3", "/home/jon/src/wt/es103/tests/format_code_status.py"]}
+{"name": "smoke", "rc": 0, "seconds": 0.491, "command": ["bash", "/home/jon/src/wt/es103/tests/test_smoke.sh"]}
+{"name": "behaviour", "rc": 0, "seconds": 15.014, "command": ["python3", "/home/jon/src/wt/es103/tests/behaviour_table.py", "--check"]}
+{"name": "ci-wiring", "rc": 0, "seconds": 0.14, "command": ["python3", "/home/jon/src/wt/es103/tools/check_ci_wiring.py", "--self-test"]}
+{"name": "integrity", "rc": 0, "seconds": 3.045, "command": ["python3", "/tmp/es103-4b/integrity.py"]}
+{"name": "claims", "rc": 0, "seconds": 0.262, "command": ["python3", "/home/jon/src/wt/es103/review/es103-fr2-evidence/audit.py"]}
+{"name": "text-arg-restored", "rc": 0, "seconds": 44.493, "command": ["python3", "/home/jon/src/wt/es103/tests/format_code_text_args.py"]}
+{"name": "plants", "rc": 0, "seconds": 247.648, "command": ["python3", "/home/jon/src/wt/es103/tests/format_code_plants.py"]}
+{"name": "one-sided", "rc": 0, "seconds": 589.164, "command": ["python3", "/home/jon/src/wt/es103/tests/format_code_one_sided.py"]}
+{"name": "heldout", "rc": 0, "seconds": 13.959, "command": ["python3", "/tmp/es103-4b/heldout.py"]}
+{"name": "issue_100_pdf_export", "rc": 1, "seconds": 0.131, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_100_pdf_export.py"]}
+{"name": "issue_100_pdf_library", "rc": 0, "seconds": 0.139, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_100_pdf_library.py"]}
+{"name": "issue_101_nonfinite_recalc", "rc": 0, "seconds": 4.049, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_101_nonfinite_recalc.py"]}
+{"name": "issue_103_negative_zero", "rc": 0, "seconds": 0.251, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_103_negative_zero.py"]}
+{"name": "issue_70_blank_lookups", "rc": 0, "seconds": 0.525, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_70_blank_lookups.py"]}
+{"name": "issue_71_irr_no_root", "rc": 0, "seconds": 0.262, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_71_irr_no_root.py"]}
+{"name": "issue_72_readme_standalone", "rc": 1, "seconds": 0.478, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_72_readme_standalone.py"]}
+{"name": "issue_74_aggregate_args", "rc": 1, "seconds": 1.487, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_74_aggregate_args.py"]}
+{"name": "issue_75_bad_input_test", "rc": 0, "seconds": 1.152, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_75_bad_input_test.py"]}
+{"name": "issue_76_malformed_formulas", "rc": 0, "seconds": 0.214, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_76_malformed_formulas.py"]}
+{"name": "issue_78_error_paths_test", "rc": 0, "seconds": 0.323, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_78_error_paths_test.py"]}
+{"name": "issue_88_truncated_xlsx_xml", "rc": 0, "seconds": 1.491, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_88_truncated_xlsx_xml.py"]}
+{"name": "issue_89_scientific_notation", "rc": 1, "seconds": 0.557, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_89_scientific_notation.py"]}
+{"name": "issue_90_exact_blank_lookups", "rc": 0, "seconds": 0.535, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_90_exact_blank_lookups.py"]}
+{"name": "issue_98_malformed_args_recalc", "rc": 0, "seconds": 0.773, "command": ["python3", "/home/jon/src/wt/es103/tests/issue_98_malformed_args_recalc.py"]}
+{"name": "diff", "rc": 0, "seconds": 236.533, "command": ["python3", "/home/jon/src/wt/es103/tests/diff_vs_format.py"]}
+{"name": "calc", "rc": 0, "seconds": 815.33, "command": ["python3", "/home/jon/src/wt/es103/tests/format_code_calc.py", "--check"]}
+{"name": "support-candidate", "rc": 0, "seconds": 322.806, "command": ["python3", "/home/jon/src/wt/es103/tests/format_code_support_sample.py", "--save", "/tmp/es103-4b/support-candidate.jsonl"]}
+{"name": "support-alphabet", "rc": 0, "seconds": 296.43, "command": ["python3", "/home/jon/src/wt/es103/tests/format_code_support_sample.py", "--generator", "alphabet", "--save", "/tmp/es103-4b/support-alphabet.jsonl"]}
+{"name": "baseline-failures", "rc": 0, "seconds": 2.385, "command": ["python3", "/tmp/es103-4b/baseline_failures.py"]}
+{"name": "final-identity", "rc": 0, "seconds": 0.14, "command": ["python3", "/tmp/es103-4b/check_identity.py"]}
+{"name": "final-diff-check", "rc": 0, "seconds": 0.01, "command": ["git", "-C", "/home/jon/src/wt/es103", "diff", "--check"]}
