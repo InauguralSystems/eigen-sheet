@@ -21,8 +21,9 @@ CASES += [("1E308", "0.00E+00", "1.00E+308"), ("-1E308", "0.00E+00", "-1.00E+308
 CASES += [("1.7976931348623157E308", "0.00E+00", "1.80E+308"),
           ("-1.7976931348623157E308", "0.00E+00", "-1.80E+308"),
           ("1E-300", "0." + "0" * 309, "#FMT")]
-# #107: decimal-place counts whose 10^n scale overflows a double. They used to
-# show NaN digits ("nan.000..."); a section over 64 characters is now refused.
+# #107: decimal-place counts whose 10^n scale overflows a double. 1E-78 used to
+# show NaN digits ("nan.000..."), and 1E300 showed its digits under a code Calc
+# would truncate. A section over 64 characters is now refused.
 CASES += [(v, "0." + "0" * n, "#FMT") for v in ("1E-78", "1E300") for n in (309, 400)]
 
 
