@@ -1232,31 +1232,10 @@ define _arg_ref_or_val(st) as:
         st.i is save
     local pre is st.err
     st.err is ""
-    local v is _eval_caught of st
+    local v is _eval_cmp of st
     local e is st.err
     st.err is pre
     return {"kind": "val", "v": v, "err": e}
-
-# Evaluate one argument of a function that inspects errors: IFERROR and IFNA,
-# and through _arg_ref_or_val ISERROR, ISERR, ISNA, the other IS* functions
-# and TYPE. An arithmetic failure that the runtime raises inside the argument
-# (its `value` kind, for example the integer overflow of DATEDIF(-9E18,9E18,"d")
-# or of MID's start plus length near 2^63) becomes this argument's #NUM!.
-# That is the error recalc's last net gives the cell, so the enclosing function
-# sees it as Calc's does (Calc: IFERROR(DATEDIF(-9E18,9E18,"d"),7) is 7).
-# Without this, the raise unwinds past IFERROR to recalc (#103 review). Any
-# other raise is a fault in this program and is raised again.
-define _eval_caught(st) as:
-    local start is st.i
-    try:
-        return _eval_cmp of st
-    catch arg_error:
-        if (type of arg_error) == "dict" and arg_error.kind == "value":
-            st.i is start
-            _skip_arg of st
-            st.err is "#NUM!"
-            return 0
-        throw of arg_error
 
 define _eval_factor_raw(st) as:
     local tk is _peek of st
@@ -1365,7 +1344,7 @@ define _eval_factor_raw(st) as:
         if fname == "IFERROR" or fname == "IFNA":
             local pre is st.err
             st.err is ""
-            local v1 is _eval_caught of st
+            local v1 is _eval_cmp of st
             local a1err is st.err
             local caught is 0
             if a1err != "":
