@@ -123,7 +123,7 @@ The compound row also illustrates its interaction with operand precedence.
 
 ## VLOOKUP text versus number
 
-The text lookup differs; the numeric approximate lookups agree in these rows.
+The text key differs: Calc matches the text "2" against the number 2, and eigen-sheet does not. The two numeric approximate lookups are controls, which show that the difference is in the key's type, not in approximate matching.
 
 | Formula | Main | Calc raw |
 |---|---|---|
@@ -143,17 +143,26 @@ Calc's approximate addition/subtraction produces a division-by-zero error.
 
 ## Implicit intersection of a scalar range
 
-Calc can intersect a range in a scalar position with the formula's row or
-column. The original measurements did not record the output addresses for
-the first two rows, so their Calc answers are retained as observations
-with incomplete address provenance; they are not address-independent
-predictions. The Main recheck placed these formulas in D1, as above.
+Calc intersects a range in a scalar position with the formula's own row or
+column, so its answer depends on the cell the formula is in. eigen-sheet gives
+#ERROR at every address measured (D1, D2, D3, D4, D5, M1 and M50). The fixture is A1:A3 =
+1, 2, 3 and B1:B3 = 10, 20, 30. The Calc answers below were measured at the
+address in the second column, in LibreOffice 24.2.7.2 on 2026-12-03.
 
-| Formula | Main | Calc raw |
-|---|---|---|
-| `=A1:A3+1` | #ERROR | 2 |
-| `=SUM(A1:A3+1)` | #ERROR | 4 |
-| `=IFERROR(ABS(B1:B3),7)` | #ERROR | 7 |
+| Formula | Formula cell | Main | Calc raw |
+|---|---|---|---|
+| `=A1:A3+1` | D1 | #ERROR | 2 |
+| `=A1:A3+1` | M1 | #ERROR | 2 |
+| `=SUM(A1:A3+1)` | D1 | #ERROR | 2 |
+| `=SUM(A1:A3+1)` | D3 | #ERROR | 4 |
+| `=IFERROR(ABS(B1:B3),7)` | D1 | #ERROR | 10 |
+| `=IFERROR(ABS(B1:B3),7)` | D2 | #ERROR | 20 |
+| `=IFERROR(ABS(B1:B3),7)` | D3 | #ERROR | 30 |
+| `=IFERROR(ABS(B1:B3),7)` | D4 | #ERROR | 7 |
+| `=IFERROR(ABS(B1:B3),7)` | M50 | #ERROR | 7 |
+
+From row 4 down there is no cell of the range on the formula's row, the
+intersection fails, and IFERROR gives its fallback.
 
 ## Extra arguments to fixed-argument functions
 
