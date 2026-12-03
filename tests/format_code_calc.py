@@ -385,7 +385,19 @@ def population(rows):
         for c in dict.fromkeys(codes):   # a control code may be listed more than once
             for v in VALUE_SETS[r["values"]]:
                 out.append((r["key"], c, v))
+    # Explicit referee-boundary and finite-maximum measurements. These are
+    # additional values within the existing classes, not new productions.
+    keys = {r['key'] for r in rows}
+    out += [cell for cell in section_length_cells() if cell[0] in keys]
     return out
+
+
+def section_length_cells():
+    return [('digits', '0.' + '0' * 62, '0.3333333333333333'),
+            ('digits', '0.' + '0' * 62, '1E-300'),
+            ('thsep', '#,' + '#' * 62, '1234.5'),
+            ('exponent', '0.00E+00', '1.7976931348623157E308'),
+            ('exponent', '0.00E+00', '-1.7976931348623157E308')]
 
 
 def population_claims(rows):

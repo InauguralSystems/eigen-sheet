@@ -32,6 +32,40 @@ LITERAL_WITNESSES = frozenset(('"#FMT"', '"#FMT"""', '"#F""MT"',
                                '"#FMT";"#FMT";"#FMT";"#FMT"'))
 
 
+def section_length_codes():
+    """Referee's raw-section bound, with independent literal verdicts."""
+    codes = {'0.' + '0' * n: 'REFUSE' for n in (63, 99, 100, 200, 309)}
+    codes.update({'0.' + '0' * 99 + '%': 'REFUSE',
+                  '0.' + '#' * 99: 'REFUSE',
+                  '#,' + '#' * 62: 'SUPPORT'})
+    codes.update({'#,##0.' + '0' * n: 'REFUSE' for n in range(94, 99)})
+    for size, expected in ((64, 'SUPPORT'), (65, 'REFUSE')):
+        body = '0.' + '0' * (size - 2)
+        codes[body] = expected
+        for slot in range(4):
+            parts = ['0', '-0', '0', '"t"']
+            parts[slot] = body
+            codes[';'.join(parts)] = expected
+        # Prefixes and blanks count even though the scanner removes them.
+        for prefix in (' ', '[RED]', '[$-409]', ' [COLOR5] '):
+            codes[prefix + '0.' + '0' * (size - len(prefix) - 2)] = expected
+        # Two- and four-byte characters count once, including quoted ';'.
+        for char in ('é', '😀', ';'):
+            codes['"' + char * (size - 2) + '"'] = expected
+    codes[';'.join(['0.' + '0' * 62] * 4)] = 'SUPPORT'
+    return codes
+
+
+def section_length_value_codes():
+    """Values in the ruling's table, beyond the sweep's standard five."""
+    return ([('1E-300', '0.' + '0' * 309), ('0.5', '0.' + '0' * 309)] +
+            [('0.3333333333333333', '0.' + '0' * n) for n in (99, 100, 200)] +
+            [('0.3333333333333333', '0.' + '0' * 99 + '%'),
+             ('0.3333333333333333', '0.' + '#' * 99),
+             ('0.3333333333333333', '0.' + '0' * 62),
+             ('1E-300', '0.' + '0' * 62)])
+
+
 def held_out_codes():
     """Past findings written without consulting TSV membership or answers."""
     codes = {"0 0", "0  0", " ", "  ", "0;-0;0;;", "0;-0;0;\"t\";", "0;-0;0;0;",
@@ -46,7 +80,7 @@ def held_out_codes():
     for position in range(4):
         for terminal in ("\\;", "_;", "*;"):
             codes.add(";".join(["0", "-0", "0"][:position] + ["0" + terminal]))
-    return codes | LITERAL_WITNESSES
+    return codes | LITERAL_WITNESSES | section_length_codes().keys()
 
 
 def mandatory_atoms():
@@ -148,6 +182,7 @@ def sample_codes(seed=SEED, count=CODES):
 def check(codes, sheet_src):
     started = time.monotonic()
     assert all(verdict(code) == "SUPPORT" for code in LITERAL_WITNESSES), "literal witnesses must stay SUPPORT"
+    assert all(verdict(code) == expected for code, expected in section_length_codes().items()), "section-length verdicts"
     cells = [(v, c, position) for c in codes for v in VALUES
              for position in ("cell-format", "text-format")]
     # All three texts in formatted text cells, plus TEXT() both literal and
@@ -155,6 +190,8 @@ def check(codes, sheet_src):
     # Keep the original cell/TEXT population unchanged above.
     cells += [(v, c, position) for c in codes for v in ('"each"', '""', '"12"')
               for position in ("text-cell-format", "text-format", "text-reference")]
+    cells += [(v, c, p) for v, c in section_length_value_codes()
+              for p in ('cell-format', 'text-format')]
     answers = eigen_observations(cells, sheet_src)
     status_violations = refused_display_violations = 0
     checked = 0

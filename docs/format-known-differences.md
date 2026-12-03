@@ -11,6 +11,20 @@ the TAB spelling `[COLOR\t5]0`; these are refusal controls, not differences.
 
 The referee explicitly retains these differences:
 
+Any section longer than 64 code points as written is now REFUSE, including
+its prefixes and leading blanks. Calc displays these longer spellings that
+the sheet refuses with `#FMT`:
+
+* `0.` + 63..98 zeros (65..100 characters);
+* `#,##0.` + 59..93 zeros (65..99 characters);
+* quoted literals of 65..100 characters, including the quotes.
+
+The rule applies to each section after `_split()`, so a multi-section code
+whose total exceeds 64 remains eligible when every section fits. Beyond
+these displayed spellings, Calc can truncate a decimal run at its 100-symbol
+limit or reject grouping insertion near the limit. The sheet refuses the
+overlong section before rendering rather than dropping written characters.
+
 Code | Calc for text `each` | eigen-sheet
 --- | --- | ---
 `[COLOR05]0` | `each` | `#FMT`

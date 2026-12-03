@@ -50,6 +50,16 @@ four sections. Empty whole input, unfinished tokens, and all other spellings
 are REFUSE. Calc's source-owned behaviour still determines formatting and
 text-section selection after acceptance.
 
+A section longer than 64 characters (code points as written, prefix included) is REFUSE: Calc keeps at most 100 symbols per section (zforscan.cxx:1056) and rejects a code whose grouping insertion would pass that limit (:1644-1660, :2435); 64 characters bounds both (at most 64 scanned symbols + 21 inserted separators).
+Sections are split as `_split()` in `tests/format_code_verdict.py` splits
+them, before removing prefixes or leading blanks; both count toward 64.
+The bound applies independently to all four slots, not to total code length
+(`zformat.cxx:1142`). The TSV also records three explicit SUPPORT boundary
+cells from `section_length_cells()` in `tests/format_code_calc.py`: two
+62-decimal masks and a 64-character grouped integer mask, plus the two
+finite-double-maximum scientific controls. These extend the existing classes'
+measured values.
+
 The nine SUPPORT row populations are lower bounds on this grammar, not an
 exact-code lookup. The one-sided sweep checks both acceptance directions on
 at least 20,000 codes without reading TSV answers; its alphabet comes from

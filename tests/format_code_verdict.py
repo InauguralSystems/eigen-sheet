@@ -17,6 +17,7 @@ import re
 SUPPORT = "SUPPORT"
 REFUSE = "REFUSE"
 OUT_OF_SCOPE = "OUT OF SCOPE"
+MAX_SECTION_LENGTH = 64
 
 _NAMES = frozenset(("BLACK", "BLUE", "GREEN", "CYAN", "RED", "MAGENTA",
                     "BROWN", "GREY", "YELLOW", "WHITE"))
@@ -261,7 +262,7 @@ def verdict(code):
     if not isinstance(code, str) or not code:
         return REFUSE
     parts = _split(code)
-    if parts is None:
+    if parts is None or any(len(part) > MAX_SECTION_LENGTH for part in parts):
         return REFUSE
     return SUPPORT if all(_section(body, i == 3) for i, body in enumerate(parts)) else REFUSE
 

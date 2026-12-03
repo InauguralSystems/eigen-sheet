@@ -18,6 +18,7 @@
 # what "right" looks like for the operations every spreadsheet agrees on.
 
 import pdf
+import utf8
 
 VERSION is "0.2.0"
 
@@ -3373,6 +3374,7 @@ define _calc_round(x, decimals) as:
 # symbol. A code holding any symbol outside the SUPPORT classes of
 # docs/format-code-syntax.md is refused whole, and shows _FC_REFUSED.
 _FC_REFUSED is "#FMT"
+_FC_MAX_SECTION_LENGTH is 64
 
 define _fc_sym(t, s) as:
     return {"t": t, "s": s, "raw": s}
@@ -3470,6 +3472,11 @@ define _fc_lex(original) as:
     for k in range of (len of parts):
         local code is parts[k]
         local n is len of code
+        # Count code points as written, before removing blanks or prefixes.
+        # ASCII/short sections need no UTF-8 walk. The bound keeps scanning
+        # plus grouping insertion below Calc's 100-symbol section limit.
+        if n > _FC_MAX_SECTION_LENGTH and (utf8.utf8_len of code) > _FC_MAX_SECTION_LENGTH:
+            return null
         cur is []
         local i is 0
         local starting is 1
