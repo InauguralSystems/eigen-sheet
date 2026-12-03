@@ -2233,15 +2233,7 @@ define _eval_factor_raw(st) as:
                 # result takes the sign of the divisor, like a spreadsheet;
                 # a zero result is +0, as Calc gives it (measured: MOD(-0,3),
                 # MOD(-0,-3) and MOD(0,-3) are 0).
-                # Calc's ScMod gives #VALUE! when its result falls outside
-                # [0, d); a quotient past the double range always does
-                # (measured: MOD(1E308,1E-300) and MOD(1E300,1E-10) are
-                # #VALUE!, and IFERROR catches them).
-                local mod_q is x / d
-                if mod_q > 1.7976931348623157e308 or mod_q < -1.7976931348623157e308:
-                    st.err is "#VALUE!"
-                    return 0
-                local mod_r is x - d * (floor of mod_q)
+                local mod_r is x - d * (floor of (x / d))
                 if mod_r == 0:
                     return abs of mod_r
                 return mod_r
