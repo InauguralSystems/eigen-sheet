@@ -1,0 +1,15 @@
+{
+  "seeds": [
+    112031,
+    112032,
+    112033,
+    112034,
+    112035,
+    112036
+  ],
+  "size_per_seed": 2048,
+  "sha256": "64afee03d7b260b43b0182b52407d7baafc77f4ce451c764cb1ea77e500ffc04",
+  "version": "LibreOffice 24.2.7.2 420(Build:2)",
+  "depth": 4,
+  "max_nodes": 160
+}

@@ -276,7 +276,8 @@ def calc_values(rows, export_path=None):
             raise RuntimeError('Calc failed: ' + run.stdout + run.stderr)
         with (tmp / 'error_exit.csv').open(newline='') as f:
             csvrows = list(csv.reader(f))
-        if len(csvrows) != max(len(rows), 6) or any(len(r) < 4 for r in csvrows[:len(rows)]):
+        fixture_height = max(int(re.search(r'\d+$', a)[0]) for a in FIXTURE)
+        if len(csvrows) != max(len(rows), fixture_height) or any(len(r) < 4 for r in csvrows[:len(rows)]):
             raise RuntimeError('Calc CSV row/column loss')
         if export_path is not None:
             calc_ready()
@@ -386,93 +387,12 @@ def position_check(rows, source):
 
 
 def plant_checks(rows):
-    source = (ROOT / 'sheet.eigs').read_text()
-    def compare(name, pick, mutant):
-        pick = [dict(r, _address='D' + str(int(r['id'][1:]))) for r in pick]
-        got = sheet_values(pick, mutant)
-        bad = [r for r, v in zip(pick, got) if canonical(r['calc']) != canonical(v)]
-        lost = [r for r, v in zip(pick, got) if canonical(r['calc']) == canonical(r['sheet']) and canonical(r['calc']) != canonical(v)]
-        print(f'{name}: required={len(pick)} differ={len(bad)} previously_matching_lost={len(lost)}')
-        for r in (lost or bad)[:4]:
-            print('RED:', r['id'], r['formula'], 'Calc=' + r['calc'])
-        if not bad:
-            raise SystemExit('SURVIVED: ' + name)
-        return bad
-    for name, rhs_kind in (('left_wins_two_references', 'cell'), ('reference_wins_mixed', 'lp')):
-        begin = source.index('define _eval_expr(st) as:')
-        end = source.index('# Concatenation level:', begin)
-        body = source[begin:end]
-        body = body.replace('    local v is _eval_term of st',
-                            '    local r2_lhs_kind is (_peek of st).t\n    local v is _eval_term of st', 1)
-        body = body.replace('        local raw_r is _eval_term of st',
-                            '        local r2_rhs_kind is (_peek of st).t\n        local raw_r is _eval_term of st', 1)
-        body = body.replace('        if right_err != "":\n            continue',
-                            '        if right_err != "":\n            if left_err != "" and r2_lhs_kind == "cell" and r2_rhs_kind == "' + rhs_kind + '":\n                st.err is left_err\n            continue', 1)
-        mutant = source[:begin] + body + source[end:]
-        kind = 'reference:reference:' if rhs_kind == 'cell' else 'reference:inline:'
-        pick = [r for r in rows if r['class'] == 'precedence_kind' and r['position'].startswith(kind) and r['position'].split(':')[-1] in ('+', '-')]
-        compare(name, pick, mutant)
-    anchor = '''            local a is _arg_ref_or_val of st
-            if (_peek of st) != null and (_peek of st).t == "rp":
-                st.i is st.i + 1'''
-    assert source.count(anchor) == 1
-    mutant = source.replace(anchor, anchor.rsplit('st.i is st.i + 1', 1)[0] + 'st.i is len of st.toks')
-    compare('read_to_end_predicate', [r for r in rows if r['class'] in ('parse_position', 'review_witness')], mutant)
-    print('unplanted ' , end=''); base_bad = position_check(rows, source)
-    print('read_to_end ', end=''); mutant_bad = position_check(rows, mutant)
-    assert mutant_bad > base_bad
-    # Historical recovery catch. The positive control uses an independently
-    # calculated argument end for each *single witness*, not a candidate parser.
-    helper = '''
-define _r2_caught(st) as:
-    local r2_start is st.i
-    try:
-        return _eval_cmp of st
-    catch r2_error:
-        if (type of r2_error) != "dict" or r2_error.kind != "value":
-            throw of r2_error
-        RECOVERY
-        st.err is "#NUM!"
-        return 0
-'''
-    routed = source.replace('local v1 is _eval_cmp of st', 'local v1 is _r2_caught of st', 1)
-    begin = routed.index('define _arg_ref_or_val(st) as:'); end = routed.index('define _eval_factor_raw', begin)
-    routed = routed[:begin] + routed[begin:end].replace('local v is _eval_cmp of st', 'local v is _r2_caught of st') + routed[end:]
-    begin = routed.index('define _skip_arg(st) as:'); end = routed.index('# ---- date', begin)
-    armed = routed[:begin] + 'define _skip_arg(st) as:\n    throw of "R2_RECOVERY_SKIP"\n\n' + routed[end:]
-    trips = 0
-    for fn in ('IFERROR', 'IFNA', 'ISERROR', 'ISERR', 'ISNA', 'ISNUMBER', 'TYPE'):
-        formula = wrapped(SOURCES['datedif'], fn)
-        row = next(r for r in rows if r['formula'] == formula)
-        # First argument starts after function and '(' (index 2). Use a
-        # formula-text delimiter match to supply its expected end.
-        span = next(s for s in independent_spans([dict(row, **{'class': 'parse_position'})]) if s[1] == 0 and s[2] == 2)
-        control = routed + helper.replace('RECOVERY', 'st.i is ' + str(span[3]))
-        if canonical(sheet_values([row], control)[0]) != canonical(row['calc']):
-            raise SystemExit('BROKEN: no-skip positive control ' + fn)
-        # IFNA does not catch the numeric error: its legitimate fallback skip
-        # would trigger this tripwire too, so exclude it from armed controls.
-        if fn == 'IFNA':
-            continue
-        control = armed + helper.replace('RECOVERY', 'st.i is ' + str(span[3]))
-        if canonical(sheet_values([row], control)[0]) != canonical(row['calc']):
-            raise SystemExit('BROKEN: armed no-skip control ' + fn)
-        mutant = armed + helper.replace('RECOVERY', 'st.i is r2_start\n        _skip_arg of st')
-        try:
-            sheet_values([row], mutant)
-        except RuntimeError as error:
-            if 'R2_RECOVERY_SKIP' not in str(error):
-                raise
-            trips += 1
-            print('rewind_skip RED:', row['id'], formula, 'R2_RECOVERY_SKIP')
-        else:
-            raise SystemExit('SURVIVED: rewind-skip ' + fn)
-    print(f'rewind_skip: positive_controls=7 armed_controls=6 required_rows_lost={trips}')
-    assert trips == 6
-    # Restore control: source never changed; rerun the focused production rows.
-    pick = [r for r in rows if r['class'] == 'review_witness']
-    assert sheet_values(pick) == [r['sheet'] for r in pick]
-    print('PASS: scratch plants red; restored production answers unchanged')
+    # Revision 3 calibrates the source model and sheet against generated trees.
+    # No scanner-name trap: malformed-to-value behaviour is the tripwire.
+    from issue_112_generated import load, plants
+    for r in plants(load()):
+        print(f'plant={r["plant"]} target={r["target"]} rows={r["rows"]} lost={r["lost"]}')
+    print('PASS: generated-tree plants discriminate; scratch source restored')
 
 
 def integrity_checks(rows, doc):

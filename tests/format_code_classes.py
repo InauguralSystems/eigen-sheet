@@ -374,17 +374,28 @@ def report(name, examined, derived):
         fail("%s: examined %d of %d" % (name, examined, derived))
 
 
-def main():
-    # The vendored files are the ones SOURCE names.
-    pinned = 0
+def check_vendor():
+    # Derive the population from files as well as SOURCE, so adding an excerpt
+    # without its hash or dropping its manifest entry cannot narrow the check.
+    actual = set(os.listdir(VENDOR)) - {'SOURCE'}
+    pinned = []
     for line in open(os.path.join(VENDOR, "SOURCE"), encoding="utf-8"):
         m = re.match(r"([0-9a-f]{64})  (\S+)  ", line)
         if m:
             got = hashlib.sha256(open(os.path.join(VENDOR, m.group(2)), "rb").read()).hexdigest()
             if got != m.group(1):
                 fail("%s sha256 %s, SOURCE says %s" % (m.group(2), got, m.group(1)))
-            pinned += 1
-    report("vendored files", pinned, 5)
+            pinned.append(m.group(2))
+    if set(pinned) != actual:
+        fail("vendor inventory differs from SOURCE: unpinned=%s absent=%s" %
+             (sorted(actual-set(pinned)), sorted(set(pinned)-actual)))
+    if len(pinned) != len(set(pinned)):
+        fail("SOURCE repeats a vendored filename")
+    report("vendored files", len(pinned), len(actual))
+
+
+def main():
+    check_vendor()
 
     text = open(fcc.DOC, encoding="utf-8").read()
     rows = fcc.class_rows(text)

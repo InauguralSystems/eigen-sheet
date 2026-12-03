@@ -25,6 +25,8 @@ jobs:
         run: python3 tools/check_ci_wiring.py --self-test
       - name: Format-code syntax bar covers the vendored LibreOffice scanner
         run: python3 tests/format_code_classes.py
+      - name: Issue 112 generated Calc model agrees with committed measurements
+        run: python3 -B tests/issue_112_generated.py --integrity-selftest
       - name: Model oracle (recalc byte-diff)
         run: bash tests/test_smoke.sh
       - name: Frozen spreadsheet behaviour table

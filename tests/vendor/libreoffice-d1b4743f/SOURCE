@@ -10,3 +10,17 @@ b837aa3eed892423839577f9caa5e9b28a44a0729d540d888baebdf45ee6e2aa  zformat.cxx  s
 
 TEXT() rule excerpt (upstream lines 9868-9951; MPL header retained):
 0a9c71a6b685a45b056640532dc76b4e8bd798215280503ae07161866c4672b0  interpr1-text.cxx  sc/source/core/tool/interpr1.cxx (excerpt)
+
+Error-evaluation rule excerpts (MPL headers retained; #line gives original upstream lines):
+6f45a940aaa6165f17b3e6a477953cbf3d31ebd3fcedb4ba7bf0907f9772392f  interpre-error.hxx  sc/source/core/inc/interpre.hxx (excerpt)
+958c6ab08762f4c821e73943b373a53c33d86dce4cb7f7b21fa385560486317d  interpr1-error.cxx  sc/source/core/tool/interpr1.cxx (excerpt)
+ba015bab32c3e479dd582e267543f90162315fc2e4c9f3374b35934409ad4ce7  interpr2-error.cxx  sc/source/core/tool/interpr2.cxx (excerpt)
+ab64c4f9dadf398f0bcb1e163531fe9c17f69843e198228c6e8399a80390e845  interpr4-error.cxx  sc/source/core/tool/interpr4.cxx (excerpt)
+77a464f5e6f64175db7690a6b8456492a22dc73d79b7d62135655d82666a6642  interpr5-error.cxx  sc/source/core/tool/interpr5.cxx (excerpt)
+45bda6988a1f2f547353098b710a1ac782b0604039499de40ee6548f686a6cd6  interpr6-error.cxx  sc/source/core/tool/interpr6.cxx (excerpt)
+5afa5bfdd6763b9e00d55aa09d73d7b61561dab1ff018c795b8b1a2353681f4d  analysis-error.cxx  scaddins/source/analysis/analysis.cxx (excerpt)
+63496e12f92af38c1945aaca3af78117dcf99f5e6756e4d3b87cf7573cc8103b  scmatrix-error.cxx  sc/source/core/tool/scmatrix.cxx (excerpt)
+2e9e567d23551f1d7a3c004693619def06cffab9ce7285425a25f558f175194c  FormulaCompiler-error.cxx  formula/source/core/api/FormulaCompiler.cxx (excerpt)
+9d03f9bc41489fcc6260f925ca7ed7b3010154aa1ea68b29d11f0f3b802bbe9f  errorcodes-error.hxx  include/formula/errorcodes.hxx (excerpt)
+0db1e966704a886ce4e0216b977df94b7cdf444d4dee5b84e39bb3e4b4a21c36  compiler-error.cxx  sc/source/core/tool/compiler.cxx (excerpt)
+43bd0912c81458b496fdcd25f8f484f2a7eeeeedca051184c3b289fcfc4b5301  math-error.cxx  sc/source/core/tool/math.cxx (excerpt)
