@@ -1,0 +1,11 @@
+depth	completed	display	diagnostic
+512	1	1	none
+768	0	<abort>	limit: call stack overflow
+640	0	<abort>	limit: call stack overflow
+576	1	1	none
+608	0	<abort>	limit: call stack overflow
+592	0	<abort>	limit: call stack overflow
+584	0	<abort>	limit: call stack overflow
+580	1	1	none
+582	1	1	none
+583	1	1	none
