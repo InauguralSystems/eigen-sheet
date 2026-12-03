@@ -93,11 +93,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libreoffice-calc python3-uno python3-openpyxl zlib1g-dev
       - name: The oracle is the Calc version the table was recorded with
-        run: |
-          want=$(python3 -c 'import re;print(re.search(r"LIBREOFFICE = \"([^\"]+)\"", open("tests/format_code_calc.py").read()).group(1))')
-          got=$(soffice --version)
-          echo "want: $want"; echo "got:  $got"
-          case "$got" in "$want "*) ;; *) echo "::error::Calc is not $want; the recorded oracle does not apply"; exit 1;; esac
+        run: python3 tools/check_calc_version.py
       - name: Build EigenScript from source (with zlib for xlsx import inflate)
         run: |
           git clone --depth 1 --branch phase2-consumers-3 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
