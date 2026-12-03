@@ -78,7 +78,9 @@ several **independent** checks:
    case-insensitive text comparison — what's right is what a real, used engine
    computes, not our say-so. LibreOffice's output is the reference. (Error
    tokens like `#CYCLE`, `#VALUE!`, and div-by-zero differ across engines, so
-   they stay with the model oracle.)
+   they stay with the model oracle.) See the
+   [measured evaluator error-handling differences](docs/evaluator-known-differences.md)
+   from LibreOffice Calc 24.2.7.2.
 3. **Render** (`tests/ui_oracle.py`) — because it's a UI, renders through the
    real `draw_grid`, screenshots the window, and **decodes each cell's pixels
    back into text**, asserting they equal the model. *Render fidelity:* a cell
