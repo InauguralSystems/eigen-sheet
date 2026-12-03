@@ -7,33 +7,25 @@ observations are scoped to these formulas, fixtures and runtime.
 
 ## Measurements
 
-Calc's answers were recorded on 2026-12-03 during the
+Every row was measured on 2026-12-03, with the formula in D1 unless its row
+states another cell, on a fresh sheet holding the fixture below.
+
+- **Main**: eigen-sheet's [`sheet.eigs`](../sheet.eigs) at commit
+  `9bd3e1ec26e4ffc986e432b739639e9668637c80`, on EigenScript 0.48.0 in the
+  default arithmetic mode (`EIGS_STRICT` unset). SHA256 of `sheet.eigs`:
+  `c9fc72f7da91f436460eee17dd03b7872f922fd9f4b97931f3e6ebcce07198be`; of the
+  runtime binary: `fd35fd8a0188b782c15b28dd9213bb26b36a42b59d347537ec377a44806aabc9`.
+- **Calc raw**: LibreOffice Calc 24.2.7.2. The fixture and formula were
+  written to `.xlsx` with openpyxl, recalculated headless, and exported to CSV,
+  with `IFNA`, `IFS` and `SWITCH` spelled `_xlfn.IFNA`, `_xlfn.IFS` and
+  `_xlfn.SWITCH`. Error codes such as `Err:504`, `Err:508` and `Err:517` are
+  kept as Calc printed them.
+
+Most rows were first measured during the
 [evaluator comparison work](https://github.com/InauguralSystems/eigen-sheet/pull/114)
-and follow-up measurements on
-[#112](https://github.com/InauguralSystems/eigen-sheet/issues/112).
-Formulas and fixtures were written to `.xlsx` with openpyxl, recalculated
-with headless LibreOffice Calc 24.2.7.2, and exported to CSV. The XLSX
-formulas used `_xlfn.IFNA`, `_xlfn.IFS` and `_xlfn.SWITCH` for those functions.
-The **Calc raw** column preserves the recorded CSV answers, including
-`Err:504`, `Err:508` and `Err:517`, without translating error codes.
-The rows of "Implicit intersection of a scalar range", and the VLOOKUP rows
-with an exact numeric key or an approximate text key, were measured again for
-this document on 2026-12-03, by the same method and Calc version, with the
-formula in the cell each row states. The other Calc answers are as first
-recorded.
-
-The **Main** column was rechecked on 2026-12-03 against
-[`sheet.eigs`](../sheet.eigs) at commit
-`9bd3e1ec26e4ffc986e432b739639e9668637c80` (the checked `origin/main`).
-The runtime reports EigenScript 0.48.0; arithmetic used the default mode
-with `EIGS_STRICT` unset. For reproducibility, the SHA256 hashes are:
-
-- `sheet.eigs`: `c9fc72f7da91f436460eee17dd03b7872f922fd9f4b97931f3e6ebcce07198be`
-- Runtime binary: `fd35fd8a0188b782c15b28dd9213bb26b36a42b59d347537ec377a44806aabc9`
-
-The recheck ran each formula below on a fresh sheet with its fixture, in D1
-unless its row states another cell. It corrected **0** previously recorded
-Main answers and supplied the six previously unrecorded Main entries.
+and on [#112](https://github.com/InauguralSystems/eigen-sheet/issues/112).
+All 74 rows, both columns, were measured again at their stated cells before
+this document was merged, and every answer matched.
 
 For the first table, C1 is `=1/0`, C2 is `=SQRT(-1)`, C4 is `=NA()`,
 and C6 is `=MOD(1E308,1E-300)`.
