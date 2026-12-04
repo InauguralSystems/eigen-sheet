@@ -5,8 +5,8 @@ The pinned main outputs are measurements from 96dd3d3, independent of git
 history. Every committed fixed row must stay fixed. No row matching Calc on
 main may differ on the candidate. Every remaining
 mismatch is printed and recorded, with its owning issue/reason.
-Formula inputs enter both readers as strings. p1's three numeric constant
-fixture cells retain their original numeric storage in Calc.
+Formula inputs enter both readers as strings. Numeric fixtures without '='
+are stored as CONSTANT numbers in Calc; formula fixtures retain their type.
 """
 import argparse
 from collections import Counter
@@ -26,6 +26,7 @@ sys.dont_write_bytecode = True
 from calc_formula_text import ROOT, EIGS
 
 SEED = 1171092
+CONSTANT_SEED = 11820261203
 
 
 def r2_population():
@@ -115,7 +116,15 @@ def calc_text(cells, cases):
         base = Path(tmp)
         wb = openpyxl.Workbook()
         for addr, formula in cells.items():
-            wb.active[addr] = formula if formula.startswith("=") else float(formula)
+            if formula.startswith("="):
+                wb.active[addr] = formula
+                assert wb.active[addr].data_type == "f"
+            else:
+                try:
+                    wb.active[addr] = float(formula)
+                    assert wb.active[addr].data_type == "n"
+                except ValueError:
+                    wb.active[addr] = formula
         for case in cases:
             wb.active[case["cell"]] = case["formula"]
         wb.calculation.fullCalcOnLoad = True
@@ -157,7 +166,7 @@ def sheet_text(cells, cases, source):
         return result
 
 
-def populations():
+def original_populations():
     cells, cases = r2_population()
     batches = [("r2-741", cells, cases)]
     p1 = json.loads((ROOT / "tests/issue_118_review_p1.json").read_text())
@@ -176,6 +185,84 @@ def populations():
     return batches
 
 
+def constant_populations():
+    batches = []
+    for name, count in (("p2", 56), ("p3", 150)):
+        spec = json.loads((ROOT / ("tests/issue_118_review_%s.json" % name)).read_text())
+        assert len(spec["formulas"]) == count
+        batches.append((name, spec["cells"], [
+            dict(family="review-" + name, formula=f, cell="H%d" % (i + 1))
+            for i, f in enumerate(spec["formulas"])]))
+    rng = random.Random(CONSTANT_SEED)
+    cells, cases = {}, []
+
+    def add(family, ref):
+        for formula in ("=SUM(%s)", "=SUM(%s)=0", "=1/SUM(%s)"):
+            cases.append(dict(family=family, formula=formula % ref,
+                              cell="H%d" % (len(cases) + 1)))
+
+    # Every length 1..20, zero/nonzero decimal totals, two samples, and
+    # three storage shapes. Decimal constructs inputs, never the oracle.
+    row = 1
+    for n in range(1, 21):
+        for zero in (True, False):
+            for sample in range(2):
+                cents = [rng.randrange(-20000, 20001) for _ in range(n - 1)]
+                cents.append(-sum(cents) + (0 if zero else rng.randrange(1, 101)))
+                other = [rng.randrange(-20000, 20001) for _ in range(n)]
+                for shape in ("typed", "mixed", "two-column"):
+                    for i, value in enumerate(cents):
+                        raw = format(Decimal(value) / 100, ".2f")
+                        cells["A%d" % (row + i)] = ("=" if shape == "mixed" and i == n // 2 else "") + raw
+                        if shape == "two-column":
+                            cells["B%d" % (row + i)] = format(Decimal(other[i]) / 100, ".2f")
+                    ref = "A%d:%s%d" % (row, "B" if shape == "two-column" else "A", row + n - 1)
+                    add("money-%s-%s" % (shape, "zero" if zero else "nonzero"), ref)
+                    row += n + 2
+    assert len(cases) == 720
+    # Runs on both sides of a formula/text/blank boundary, plus slices of a
+    # longer numeric storage block (threshold is the slice length).
+    for separator in ("=0", '="text"', "text", ""):
+        start = row
+        values = ["0.1", "0.2", "-0.3"] + ["0"] * 5
+        for i, raw in enumerate(values + [separator] + values):
+            if raw:
+                cells["A%d" % (start + i)] = raw
+        add("block-boundary", "A%d:A%d" % (start, start + 16))
+        row += 20
+    start = row
+    for i, raw in enumerate(["0.1", "0.2", "-0.3"] + ["0"] * 17):
+        cells["A%d" % (start + i)] = raw
+    for n in (7, 8, 9, 15, 16, 17, 20):
+        add("clipped-block", "A%d:A%d" % (start, start + n - 1))
+    row += 22
+    # A split 4+4 run cancels at get(); concatenating it into one SSE2
+    # run leaves a residue. This exposes boundaries through reciprocals.
+    for separator in ("=0", '="text"', "text", ""):
+        values = ["1.93", "-1.08", "-1.90", "-1.04", separator,
+                  "-1.05", "-.24", "-1.29", "4.67"]
+        for i, raw in enumerate(values):
+            if raw:
+                cells["A%d" % (row + i)] = raw
+        add("split-block-witness", "A%d:A%d" % (row, row + 8))
+        row += 12
+    assert len(cases) == 765
+    batches.append(("constants-seeded", cells, cases))
+    batches.append(("order-witnesses", {
+        "A1": "=1", "A2": "=-1", "B1": "=1E-15", "B2": "=0",
+        "A4": "=1E16", "A5": "=1", "B4": "=-1E16", "B5": "=1"}, [
+        dict(family="argument-order", formula="=1/SUM(1,-1,1E-15)", cell="H1"),
+        dict(family="merge-order-control", formula="=1/SUM(A1:B2)", cell="H2"),
+        dict(family="merge-order", formula="=SUM(A4:B5)", cell="H3"),
+        dict(family="merge-order", formula="=1/SUM(A4:B5)", cell="H4")]))
+    assert sum(len(cases) for _, _, cases in batches) == 975
+    return batches
+
+
+def populations():
+    return original_populations() + constant_populations()
+
+
 def input_hash(batches):
     return hashlib.sha256(json.dumps(batches, sort_keys=True,
                                      separators=(",", ":")).encode()).hexdigest()
@@ -185,7 +272,7 @@ def difference_reason(row, required=False):
     if required:
         return "#118: required binary +/- or SUM arithmetic fix is absent or reverted"
     formula = row["formula"]
-    if formula in ("=1/1E-15", "=1/SUM(A4:B5)"):
+    if formula in ("=1/1E-15", "=1/SUM(A4:B5)", "=1/SUM(A1:B2)"):
         return "existing General four-place scale/unscale rounding at 1E15 (#109)"
     if formula == "=1/AVERAGE(0.1,0.2,-0.3)":
         return "#119: AVERAGE uses ordinary accumulation rather than Calc's KahanSum; reciprocal exposes the residue"
@@ -201,7 +288,7 @@ def difference_reason(row, required=False):
         return "existing percent-expression parsing/automatic format difference"
     if formula in ("=2E-308-1E-308", "=5E-324+5E-324"):
         return "Calc refuses subnormal formula literals (Err:502); eigen-sheet retains IEEE input (#109)"
-    return "#109: unchanged General display rounds tiny values or retains four decimal places"
+    return "#109: unchanged General display (tiny-value zeroing, four-place rounding, or 15-digit/scientific rendering)"
 
 
 def main():
@@ -214,12 +301,16 @@ def main():
     batches = populations()
     frozen = json.loads((ROOT / "tests/issue_118_main.json").read_text())
     assert frozen["main_commit"] == "96dd3d3abeccb6d3244d57eda3d9830d9b824a2b", frozen["main_commit"]
-    assert frozen["inputs_sha256"] == input_hash(batches), "population differs from measured main"
+    assert frozen["inputs_sha256"] == input_hash(original_populations()), "original population differs from measured main"
+    constants = json.loads((ROOT / "tests/issue_118_constants_main.json").read_text())
+    assert constants["inputs_sha256"] == input_hash(constant_populations()), "constant population differs from measured main"
+    assert constants["main_source_sha256"] == frozen["main_source_sha256"]
+    frozen["batches"].update(constants["batches"])
     if args.baseline:
         baseline = args.baseline.read_text()
         assert hashlib.sha256(baseline.encode()).hexdigest() == frozen["main_source_sha256"], "wrong main source"
     required = list(csv.DictReader((ROOT / "tests/issue_118_fixed_rows.tsv").open(), delimiter="\t"))
-    assert len(required) == 18
+    assert len(required) == 225
     required_keys = {(r["population"], r["formula"]): r["calc_display"] for r in required}
     assert len(required_keys) == len(required), "duplicate required fixed row"
     candidate = args.source.read_text()
@@ -234,7 +325,7 @@ def main():
         got = sheet_text(cells, cases, candidate)
         records.extend(dict(case, population=name, calc=c, main=m, candidate=h)
                        for case, c, m, h in zip(cases, want, main_values, got))
-    assert len(records) == 816 and len(versions) == 1
+    assert len(records) == 1791 and len(versions) == 1
     new_bad, changed_unmatched, missing_fixed, fixed, head_bad = [], [], [], [], []
     for row in records:
         key = (row["population"], row["formula"])
@@ -268,7 +359,7 @@ def main():
     for row in new_bad + missing_fixed:
         print("FAIL " + json.dumps(row, sort_keys=True))
     failed = bool(new_bad or missing_fixed)
-    receipt = dict(calc_version=versions.pop(), seed=SEED,
+    receipt = dict(calc_version=versions.pop(), seed=SEED, constant_seed=CONSTANT_SEED,
                    baseline_commit=frozen["main_commit"],
                    baseline_sha256=frozen["main_source_sha256"],
                    candidate_sha256=hashlib.sha256(candidate.encode()).hexdigest(),
@@ -281,6 +372,7 @@ def main():
     if args.record:
         args.record.write_text(json.dumps(receipt, indent=2) + "\n")
     print("issue_118_arith_cancellation: examined=%d money-seeded=400 review-seeded=302 p1=71 "
+          "review-constants=206 constants-seeded=765 order-controls=4 "
           "main-differ=%d head-differ=%d new-vs-main=%d changed-unmatched=%d fixed=%d required-fixed=%d failed=%d" % (
               len(records), receipt["main_differ"], len(head_bad), len(new_bad), len(changed_unmatched),
               len(fixed), len(required), failed))

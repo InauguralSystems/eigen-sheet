@@ -19,9 +19,15 @@ be6ff4260bf524d1b3479974bbd50c93d66fe10ef0fcbeab2b153b0e4a93feab  interpr2-mod.c
 Addition/subtraction and SUM excerpts (same pinned commit; license headers retained).
 Scalar unary minus, multiplication and division excerpts document the absence of approximation.
 cfcd212c7577fa534fa14a6a67ed32a0e0be07f4b8bed71c6fea617dea853399  math-add-sub.hxx  include/rtl/math.hxx (excerpt lines 342-370)
-5a5666299544dcf1ed654edb45f3632c70c8622b9cbbc67ac819e44de95b290e  kahan-sum.hxx  sc/inc/kahan.hxx (excerpt lines 35-118,242-274)
+81c36492d767c3c70c9b6a0332e9375c1e0493f7807280cb69aef7fbe94fe4e1  kahan-sum.hxx  sc/inc/kahan.hxx (excerpt lines 15-33,35-118,242-274)
 2bf3ede1afa6a0d7401b4b35b98374e1951c00ddc7b2d0c6ba4da24c6ab27094  interpr6-sum.cxx  sc/source/core/tool/interpr6.cxx (excerpt lines 206-263,332-374,438-480,529-542,745-773,940-961)
 1b1e874496083441b9595df851e94b8bebab171b2cc37173c02393f58842e195  interpr5-arithmetic.cxx  sc/source/core/tool/interpr5.cxx (excerpt lines 1355-1363,1526-1536,1603-1614)
 389f0db548faf9180fd9b62ecfb5f3dc22bb3482f51a731975702de24ad17069  interpr1-neg.cxx  sc/source/core/tool/interpr1.cxx (excerpt lines 1568-1600)
 89f0a3d6e178d511af6bfcd6d5ebedec697c63b02d7d2915ff30dd23c403d68e  interpre-div.hxx  sc/source/core/inc/interpre.hxx (excerpt lines 1163-1166)
 de8405d130520775798a3a22787113cb10cd66788f20b48e17460c9d9261456b  sc-math-div.hxx  sc/inc/math.hxx (excerpt lines 24-33)
+
+Constant-block SUM and storage traversal (same pin; license headers retained):
+4dd40f59b4a6170bda9071c827b7e65e916aae39cb36b366f4a0c3a4c635af2e  arraysumSSE2.cxx  sc/source/core/tool/arraysumSSE2.cxx (excerpt lines 11-118)
+3de4eee48f0714bceaab8c8d2d32c3bb5922d3c6ee92358c6a88336942ac2408  arraysumfunctor.hxx  sc/inc/arraysumfunctor.hxx (excerpt lines 10-103)
+ade5042499cd134590b6e4f2026e9eb59cbe9fa4ab6eeaeada66168baf82edbb  mtvfunctions-sum.hxx  sc/inc/mtvfunctions.hxx (excerpt lines 37-73)
+db946c83943b8c01cce05544b5b657480ae34bfbc7d906e3e2375ecf899f145d  columnspanset-sum.cxx  sc/source/core/data/columnspanset.cxx (excerpt lines 350-369)

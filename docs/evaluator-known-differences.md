@@ -227,13 +227,26 @@ vendored at `tests/vendor/libreoffice-d1b4743f/kahan-sum.hxx` (upstream
 `sc/inc/kahan.hxx:35-118,242-274`) and `interpr6-sum.cxx` (upstream
 `sc/source/core/tool/interpr6.cxx:206-263,332-374,438-480,529-542,745-773,940-961`).
 
-Calc uses a separate `sc::op::sumArray` path for contiguous constant-number
-storage blocks (`interpr6.cxx:222-233`). This port does not reproduce that
-path: eigen-sheet adds each number through the formula-cell accumulator.
-Parity for arbitrary constant-number blocks, including SIMD grouping and
-mixed constant/formula blocks, remains unverified. The retained p1 numeric
-fixtures cover only their listed rows and do not establish general block
-parity.
+Contiguous numeric constant runs now use Calc's x86-64 `sc::op::sumArray`
+path. Runs of at least eight values accumulate into four two-lane Neumaier
+vectors, reduce in Calc's pairwise order, and add the remaining zero to seven
+values through deferred-term Kahan addition. Shorter runs use only that tail
+path. The intermediate `get()` call and the subsequent block, column, range
+and reverse-argument merges retain Calc's ordering. Formulas, text and blank
+cells end a numeric storage run; range endpoints clip runs before summation.
+The pinned source excerpts and hashes are in `tests/vendor/libreoffice-d1b4743f/SOURCE`:
+`arraysumSSE2.cxx:11-118`, `arraysumfunctor.hxx:10-103`,
+`mtvfunctions.hxx:37-73`, and `columnspanset.cxx:350-369`.
+
+The #118 differential retains the original 816 rows and adds the reviewer's
+206 constant-block rows, 765 seeded/boundary rows, and four order controls.
+The seeded inputs cover lengths 1-20, zero and nonzero decimal-money totals,
+mixed constant/formula blocks and two-column ranges. Against Calc 24.2.7.2's
+displayed text, these 1,791 rows have zero new mismatches versus pinned main;
+all fixed rows are required by the test. This is a measured population, not
+a claim of arbitrary-block parity. General display still hides small
+nonzero sums and renders many reciprocals differently (#109); the test
+prints and records every remaining difference without normalizing text.
 
 AVERAGE, SUMIF(S), AVERAGEIF(S) and the other value accumulations remain
 [#119](https://github.com/InauguralSystems/eigen-sheet/issues/119). The #118
