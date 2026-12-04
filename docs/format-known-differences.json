@@ -5377,5 +5377,17 @@
       "\"each\"": "\"\""
     },
     "reason": "Correct ImpNextSymbol split has five sections; the ruling retains the four-section grammar."
+  },
+  {
+    "code": "General",
+    "keys": [
+      "issue-109-subnormal-formula"
+    ],
+    "calc": {
+      "=1E-308": "Err:502",
+      "=4.9E-324": "Err:502"
+    },
+    "reason": "Calc rejects subnormal numeric literals at formula read. eigen-sheet accepts IEEE 754 subnormals through its existing numeric reader and displays their finite values; formula-reader parity is outside this display repair.",
+    "measurement": "python3 tests/issue_109_tiny_general.py --record receipts.json (LibreOffice 24.2.7.2; xlsx formula -> headless Calc -> CSV)"
   }
 ]

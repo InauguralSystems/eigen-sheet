@@ -84,3 +84,19 @@ split; they retain the ruling's four-section refusal rule. Their exact
 spellings and Calc text are in the JSON list. No quote-specific refusal was
 added. The four `\"0.00;[RED]-0.00` position variants are rejected by Calc
 as well and are refusal controls, rather than known differences.
+
+## Subnormal formula literals (#109)
+
+Calc 24.2.7.2 refuses `=1E-308` and `=4.9E-324` with `Err:502` when it
+reads the formula. eigen-sheet accepts these literals as finite IEEE 754
+subnormal values and displays `1E-308` and `5E-324` in General format.
+Its existing numeric reader accepts subnormals; this display repair keeps
+that reader policy. Matching Calc's formula-read refusal is outside this
+repair. The corresponding `General` entry in the JSON list records this
+formula-literal difference separately from the 425 format-code records.
+
+Reproduce all these observations with
+`python3 tests/issue_109_tiny_general.py --record receipts.json`.
+The script writes the formulas to XLSX, recalculates them with local Calc,
+and records Calc's displayed text through the shown-text CSV filter alongside
+eigen-sheet's displayed text.

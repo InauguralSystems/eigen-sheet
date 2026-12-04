@@ -2233,7 +2233,17 @@ define _eval_factor_raw(st) as:
                 # result takes the sign of the divisor, like a spreadsheet;
                 # a zero result is +0, as Calc gives it (measured: MOD(-0,3),
                 # MOD(-0,-3) and MOD(0,-3) are 0).
-                local mod_r is x - d * (floor of (x / d))
+                # ScMod's numeric path; exact excerpts and provenance are in
+                # tests/vendor/libreoffice-d1b4743f/{interpr2,math}-mod.*.
+                # Keep the argument reader and its error order above intact.
+                local mod_r is _calc_approx_sub of [x, (_calc_approx_floor of (x / d)) * d]
+                # ScMod refuses a finite remainder outside the divisor's
+                # interval (e.g. MOD(-1E-300,1) rounds to 1). Nonfinite paths
+                # retain the existing #NUM! handling, including floor(inf).
+                if mod_r == mod_r and (abs of mod_r) <= 1.7976931348623157e308:
+                    if (d > 0 and (mod_r < 0 or mod_r >= d)) or (d < 0 and (mod_r > 0 or mod_r <= d)):
+                        st.err is "#VALUE!"
+                        return 0
                 if mod_r == 0:
                     return abs of mod_r
                 return mod_r
@@ -3157,6 +3167,8 @@ define _fmt(n) as:
     # do not pass an IEEE infinity/NaN to floor, which accepts finite values.
     if n != n or n > 1.7976931348623157e308 or n < -1.7976931348623157e308:
         return "#NUM!"
+    if n != 0 and (abs of n) < 0.0001:
+        return _fmt_small of n
     if n == (floor of n):
         return _number_text of (floor of n)
     local scaled is floor of (n * 10000 + 0.5)
@@ -3314,6 +3326,71 @@ define _digits_frac(dg, decimals) as:
         else:
             out is out + "0"
     return out
+
+# Calc's unlimited-precision General output for small numbers (zformat.cxx
+# 2523-2551): retain up to 15 significant digits, prefer fixed notation down
+# to 1E-9 when rounding to 16 decimal places loses no significant accuracy.
+# Work with digits, rather than scaling by 10^exponent, even at DBL_MIN.
+define _fmt_small(n) as:
+    local a is abs of n
+    local dg is _lo_d2s of [a, 0, 14]
+    local neg is ""
+    if n < 0:
+        neg is "-"
+    local places is 0 - (floor of (_lo_log10 of a))
+    local fixed is false
+    if places <= 9:
+        fixed is _calc_approx_equal of [_calc_round of [a, 16], _calc_round of [a, places + 16]]
+    local out is ""
+    if fixed:
+        out is "0." + (_digits_frac of [dg, (len of dg.d) - dg.e - 1])
+    else:
+        out is char_at of [dg.d, 0]
+        if (len of dg.d) > 1:
+            out is out + "." + (substr of [dg.d, 1, (len of dg.d) - 1])
+    if (index_of of [out, "."]) >= 0:
+        loop while (ends_with of [out, "0"]):
+            out is substr of [out, 0, (len of out) - 1]
+        if (ends_with of [out, "."]):
+            out is substr of [out, 0, (len of out) - 1]
+    if not fixed:
+        local ex is str of (abs of dg.e)
+        if (len of ex) < 2:
+            ex is "0" + ex
+        out is out + "E-" + ex
+    return neg + out
+
+# rtl::math helpers used by ScMod. See the vendored math-mod excerpts.
+# _approx_value below already implements approxValue for positive inputs;
+# taking/restoring the sign also covers approxFloor's negative quotients.
+define _calc_approx_floor(x) as:
+    local y is _approx_value of (abs of x)
+    if x < 0:
+        y is 0 - y
+    return floor of y
+
+define _calc_approx_equal(a, b) as:
+    if a == b:
+        return true
+    if a == 0 or b == 0 or (a < 0) != (b < 0):
+        return false
+    local diff is abs of (a - b)
+    if diff != diff or diff > 1.7976931348623157e308:
+        return false
+    local aa is abs of a
+    local bb is abs of b
+    if diff >= aa * 3.552713678800501e-15 or diff >= bb * 3.552713678800501e-15:
+        return false
+    # Unlike all doubles above 2^53, two unequal representable integers
+    # below 2^53 must never compare approximately equal.
+    if aa < 9007199254740992 and bb < 9007199254740992 and aa == (floor of aa) and bb == (floor of bb):
+        return false
+    return true
+
+define _calc_approx_sub(a, b) as:
+    if ((a < 0 and b < 0) or (a > 0 and b > 0)) and (_calc_approx_equal of [a, b]):
+        return 0.0
+    return a - b
 
 # Calc's rounding of a value to `decimals` places before it is shown
 # (rtl::math::round, "corrected" mode): no places rounds the double half away

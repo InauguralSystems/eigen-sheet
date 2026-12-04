@@ -5,13 +5,15 @@
   tests/behaviour_table.py --freeze <main-sheet.eigs> <eigenscript>
       Evaluates every row with that sheet.eigs and runtime (main's sheet.eigs
       on the v0.48.0 release when the table is frozen) and with headless
-      Calc, and writes tests/behaviour_table.tsv.
+      Calc's displayed text, and writes tests/behaviour_table.tsv.
   tests/behaviour_table.py --freeze-formats <main-sheet.eigs> <eigenscript>
       Freezes only the formatter matrix, preserving every prior row byte for
       byte (apart from the status-row IDs displaced by the inserted rows).
   tests/behaviour_table.py --refreeze-format-calc
       Rewrites only the `calc` column of the cell-format rows, from the text
       Calc displays (the CSV filter's "save cell contents as shown").
+  tests/behaviour_table.py --refreeze-calc-shown
+      Rewrites only `calc` for every non-status row from Calc's displayed text.
   tests/behaviour_table.py [--check]
       Evaluates every row with this tree's sheet.eigs on $EIGENSCRIPT and
       compares it with the table's `main` column. A row may differ from main
@@ -25,8 +27,8 @@ changed a result elsewhere. A frozen table makes a change in any cell show at
 once, whether or not a review looked there.
 
 Columns of behaviour_table.tsv: id, formula, kind, position, main, calc.
-`main` is eigen-sheet's display text; `calc` is Calc's CSV text (for
-cell-format rows, the text Calc displays). A row
+`main` is eigen-sheet's display text; `calc` is the text Calc displays for
+every non-status row (the shown-text CSV filter). A row
 where they differ is information, not a failure: the table freezes main.
 The status-bar rows (position `status`) have no Calc column (`-`): Calc has
 no status bar. Each runs in its own process, because a crash there must not
@@ -40,8 +42,8 @@ CHANGES = os.path.join(REPO, "tests", "behaviour_changes.tsv")
 SOFFICE = next((b for b in ("libreoffice", "soffice", "localc") if shutil.which(b)), None)
 
 # Exceptions to Calc equality must name one of these bounds as a whole token.
-# Each bound declares the quantity being bounded, the value past which its
-# exception applies, and the one answer permitted there.
+# Each bound declares the quantity being bounded. Dedicated branches below
+# enforce witness-based exceptions; generic entries declare a value and answer.
 BOUNDS = [
     {"name": "REPT_ALLOCATION_LIMIT", "quantity": "REPT result characters",
      "value": 1000000, "answer": "#VALUE!",
@@ -56,6 +58,8 @@ BOUNDS = [
      "value": 1.7976931348623157e308,
      "answer": "Sum: #NUM!   Average: #NUM!",
      "reason": "the selection's exact sum exceeds the largest finite double"},
+    {"name": "TEXT_ARG_COERCION_DISPLAY", "quantity": "display of the same literal's VALUE witness",
+     "reason": "display-only change while Calc refuses aggregate text coercion (#116)"},
 ]
 
 
@@ -111,10 +115,23 @@ def rept_result_length(row):
         return None
 
 
-def ledger_accepts(change, row):
+def ledger_accepts(change, row, table_by_formula):
     new, calc = change["new"], row["calc"]
     for bound in BOUNDS:
         if reason_names_bound(change["reason"], bound["name"]):
+            if bound["name"] == "TEXT_ARG_COERCION_DISPLAY":
+                # This exception never uses a generic answer, normalization,
+                # or another ledger entry: the frozen VALUE row is its witness.
+                match = re.fullmatch(r'=(SUM|AVERAGE|MIN|MAX|MEDIAN)\(("(?:[^"]|"")*")\)',
+                                     row.get("formula", ""))
+                if (not re.search(r"#\d+", change["reason"])
+                        or row.get("position") != "literal" or not match):
+                    return False
+                witness = table_by_formula.get(('=VALUE(%s)' % match.group(2), "literal"))
+                return (witness is not None and not is_error(witness["calc"])
+                        and is_error(calc) and not is_error(row["main"])
+                        and row["main"] == witness["main"]
+                        and new == witness["calc"])
             if bound["name"] == "STATUS_SUM_OVERFLOW":
                 match = re.fullmatch(r"status\(K(\d+):K(\d+)\)", row.get("formula", ""))
                 if not match or not new.startswith(bound["answer"] + "   Count: "):
@@ -144,9 +161,11 @@ def ledger_accepts(change, row):
             return row["main"] == bound["value"]
     # A formatter row's calc is the text Calc displays for that format code:
     # exponent case and digit count are part of the answer, so match it byte
-    # for byte (normalize_calc_number is for Calc's CSV spelling of values).
+    # for byte. Other formula rows retain the existing lowercase tolerance.
     if row.get("position") in ("text-format", "cell-format"):
         return new == calc
+    if new == calc:
+        return True
     if new == normalize_calc_number(calc):
         return True
     if is_error(new) and is_error(calc):
@@ -156,6 +175,11 @@ def ledger_accepts(change, row):
 
 def ledger_plants():
     """Deliberately bad ledger rows, each paired with a clean control."""
+    _header, table = load(TABLE)
+    by_id = {row["id"]: row for row in table}
+    table_by_formula = {(row["formula"], row["position"]): row for row in table}
+    coercion_reason = ("TEXT_ARG_COERCION_DISPLAY: shows what Calc shows for =VALUE of the same literal; "
+                       "Calc refuses the text, #116")
     controls_and_plants = [
         ({"new": "1e+308", "reason": "Calc value"},
          {"new": "1e+309", "reason": "one character off"},
@@ -194,10 +218,24 @@ def ledger_plants():
          {"id": "plant-format-error", "formula": 'format(1E308,"0.00%")',
           "position": "cell-format", "main": "old", "calc": "#FMT"}),
     ]
+    for name, cid, clean, wrong, reason in [
+        ("plant-shown-value-spelling", "325", "1E-15", "1E-015", "Calc displays 1E-15"),
+        ("plant-shown-fixed", "427", "3.16227766016838E-08", "0.0000000316227766016838",
+         "Calc displays 3.16227766016838E-08"),
+        ("plant-coercion-wrong-display", "837", "1E-15", "1E-14", coercion_reason),
+        ("plant-coercion-two-args", "871", by_id["871"]["calc"], "1", coercion_reason),
+        ("plant-coercion-calc-not-error", "973", by_id["973"]["calc"], "2", coercion_reason),
+        ("plant-coercion-no-issue", "837", "1E-15", "1E-15",
+         coercion_reason.replace(", #116", "")),
+    ]:
+        row = dict(by_id[cid], id=name)
+        controls_and_plants.append((
+            {"new": clean, "reason": coercion_reason if cid == "837" else "Calc displays " + clean},
+            {"new": wrong, "reason": reason}, row))
     for control, plant, row in controls_and_plants:
-        if not ledger_accepts(control, row):
+        if not ledger_accepts(control, row, table_by_formula):
             raise AssertionError("ledger plant clean control failed: " + row["id"])
-        if ledger_accepts(plant, row):
+        if ledger_accepts(plant, row, table_by_formula):
             raise AssertionError("ledger plant was not red: " + row["id"])
         print("PLANT-RED LEDGER-WRONG id=%s new=%s calc=%s" %
               (row["id"], plant["new"], row["calc"]))
@@ -468,14 +506,10 @@ def calc_values(table_rows):
             return [(grid[i][12] if i < len(grid) and len(grid[i]) > 12 else "")
                     for i in range(len(table_rows))]
 
-        # Formula rows keep the default export (the cell's value). A cell-format
-        # row's cell holds a plain number, so the default export is that number,
-        # unformatted; its oracle is the text Calc DISPLAYS, which the CSV filter
-        # writes only with token 9 ("save cell contents as shown") set.
-        raw = export("raw", "csv")
-        shown = export("shown", "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,true")
-        return [shown[i] if p == "cell-format" else raw[i]
-                for i, (_f, _k, p) in enumerate(table_rows)]
+        # Every row's oracle is the text Calc displays. Token 9 of the CSV
+        # filter ("save cell contents as shown") preserves General notation,
+        # exponent spelling, dates and explicit formats rather than values.
+        return export("shown", "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,true")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -572,6 +606,24 @@ def load(path):
     return head, [dict(zip(head, l.split("\t"))) for l in body]
 
 
+def refreeze_calc_shown():
+    """Rewrite only `calc` for non-status rows; preserve the other columns."""
+    if SOFFICE is None: sys.exit("behaviour_table: no LibreOffice")
+    head, prior = load(TABLE)
+    formulas = [r for r in prior if r["position"] != "status"]
+    if not formulas: sys.exit("behaviour_table: no formula rows")
+    shown = calc_values([(r["formula"], r["kind"], r["position"]) for r in formulas])
+    by_id = {r["id"]: esc(v) for r, v in zip(formulas, shown)}
+    changed = 0
+    with open(TABLE, "w") as fh:
+        fh.write("\t".join(head) + "\n")
+        for r in prior:
+            c = by_id.get(r["id"], r["calc"])
+            changed += c != r["calc"]
+            fh.write("\t".join([r["id"], r["formula"], r["kind"], r["position"], r["main"], c]) + "\n")
+    print("re-froze the calc column of %d non-status rows (%d changed)" % (len(formulas), changed))
+
+
 def check():
     ledger_plants()
     eigs = os.environ.get("EIGENSCRIPT", "eigenscript")
@@ -581,10 +633,11 @@ def check():
         _h2, ch = load(CHANGES)
         changes = {c["id"]: c for c in ch}
     table_by_id = {t["id"]: t for t in table}
+    table_by_formula = {(t["formula"], t["position"]): t for t in table}
     ledger_bad = 0
     for cid, change in changes.items():
         row = table_by_id.get(cid)
-        if row is not None and not ledger_accepts(change, row):
+        if row is not None and not ledger_accepts(change, row, table_by_formula):
             ledger_bad += 1
             print("LEDGER-WRONG id=%s new=%s calc=%s" %
                   (cid, change["new"], row["calc"]))
@@ -625,6 +678,8 @@ if __name__ == "__main__":
         freeze_formats(a[1], a[2])
     elif a == ["--refreeze-format-calc"]:
         refreeze_format_calc()
+    elif a == ["--refreeze-calc-shown"]:
+        refreeze_calc_shown()
     elif a in ([], ["--check"]):
         sys.exit(check())
     else:

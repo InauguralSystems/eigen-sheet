@@ -1,0 +1,1 @@
+- Preserve tiny nonzero values in General display using Calc's decimal/scientific spelling, and use Calc's approximate floor/subtraction in MOD, including its finite remainder bounds (#109, #110).
