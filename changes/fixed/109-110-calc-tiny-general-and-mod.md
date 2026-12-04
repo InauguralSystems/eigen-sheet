@@ -1,1 +1,2 @@
 - Preserve tiny nonzero values in General display using Calc's decimal/scientific spelling, and use Calc's approximate floor/subtraction in MOD, including its finite remainder bounds (#109, #110).
+- Use Calc's approximate binary addition/subtraction and compensated SUM final cancellation so exposing tiny values does not expose money-arithmetic residue (#109).

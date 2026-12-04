@@ -136,6 +136,9 @@ jobs:
       - name: Issue 109 tiny General values against local Calc
         run: python3 tests/issue_109_tiny_general.py
 
+      - name: Issue 109 cancellation and money arithmetic against local Calc
+        run: python3 tests/issue_109_cancellation.py
+
       - name: Issue 110 MOD approximation against local Calc
         run: python3 tests/issue_110_mod_calc.py
 

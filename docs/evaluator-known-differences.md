@@ -134,13 +134,36 @@ the other direction.
 
 ## Approximate addition and subtraction
 
-These expressions leave a small nonzero denominator in eigen-sheet;
-Calc's approximate addition/subtraction produces a division-by-zero error.
+Binary `+` and `-` now use Calc's `rtl::math::approxAdd` and `approxSub`:
+opposite-sign addition or same-sign subtraction returns zero when the
+magnitudes satisfy `approxEqual`. Unequal representable integers below 2^53
+retain their difference. Tiny nonzero values are not rounded away globally.
 
-| Formula | Main | Calc raw |
-|---|---|---|
-| `=1/(((1/3)*7)-(7/3))` | -2251799813685248 | #DIV/0! |
-| `=1/((0.1+0.2)-0.3)` | 18014398509481984 | #DIV/0! |
+`SUM` now follows Calc's deferred final nonzero term and Neumaier
+compensation (`KahanSum`), including its final approximate cancellation
+check. Arguments are accumulated last first, preserving each range's
+per-column compensated merges. Unary minus, multiplication and division retain their ordinary
+arithmetic: Calc's scalar source applies no approximation step there.
+
+The historical Main results below remain from the measurement above. Current
+results and Calc's displayed text are remeasured by
+[`issue_109_cancellation.py`](../tests/issue_109_cancellation.py), including
+the review's 302 formulas, 400 seeded money formulas with cell/range forms,
+and controls for genuine tiny values and summation order. Pinned source
+excerpts, paths, line ranges and hashes are in
+[`SOURCE`](../tests/vendor/libreoffice-d1b4743f/SOURCE).
+
+| Formula | Historical Main | Current | Calc displayed |
+|---|---|---|---|
+| `=1/(((1/3)*7)-(7/3))` | -2251799813685248 | #DIV/0! | #DIV/0! |
+| `=1/((0.1+0.2)-0.3)` | 18014398509481984 | #DIV/0! | #DIV/0! |
+
+Both historical arithmetic differences in this table are resolved.
+The test also names an existing large General display difference: both
+`=1/1E-15` and `=1/SUM(A4:B5)` (A4=1, A5=-1, B4=1E-15, B5=0) show
+`999999999999999.8` instead of Calc's `1000000000000000`. General's
+four-decimal scale/unscale path causes it; the SUM result equals `1E-15`
+and `TEXT` with format `0` matches Calc. This is outside tiny General display.
 
 ## Implicit intersection of a scalar range
 
