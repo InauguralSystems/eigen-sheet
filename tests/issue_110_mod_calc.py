@@ -22,12 +22,21 @@ FORMULAS = REQUIRED + ["=MOD(%s)" % args for args in (
     # from approxSub. Adjacent representable integers below 2^53 must differ.
     "0.999999999999999,1", "-1.000000000000001,1", "10.00000000000001,1",
     "4503599627370495,2", "-4503599627370495,2", "0,3", "-0,-3",
-    "1E-300,1", "1E-300,3E-300")]
+    "1E-300,1", "1E-300,3E-300",
+    "1E-300,-1", "2^40+0.015625,1")]
+
+# Calc-displayed answers recorded for the #120 blind-review probes.
+# The fractional control uses the exact numeric check below: General still
+# rounds it to four decimals in eigen-sheet.
+RECORDED = {"=MOD(1E-300,-1)": "#VALUE!",
+            "=MOD(2^40+0.015625,1)": "0.015625"}
 
 
 def main():
     args = arguments()
     want = calc_text(FORMULAS)
+    for formula, expected in RECORDED.items():
+        assert want[FORMULAS.index(formula)] == expected, (formula, want)
     got = sheet_text(FORMULAS, args.source, numeric=True)
     shown = sheet_text(FORMULAS, args.source)
     records, failed = [], 0

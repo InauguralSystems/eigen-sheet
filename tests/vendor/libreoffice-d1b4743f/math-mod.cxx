@@ -74,7 +74,7 @@ int getBitsInFracPart(double fAbsValue)
 }
 }
 
-// Upstream lines 632-707
+// Upstream lines 632-706
 double SAL_CALL rtl_math_approxValue(double fValue) SAL_THROW_EXTERN_C()
 {
     const double fBigInt = 0x1p41; // 2^41 -> only 11 bits left for fractional part, fine as decimal

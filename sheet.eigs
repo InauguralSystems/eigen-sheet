@@ -339,6 +339,104 @@ define _extreme(fname, vals, starts) as:
         g is g - 1
     return best
 
+# Calc's KahanSum: queue the last nonzero term, accumulate the preceding
+# terms with Neumaier compensation, and test cancellation only at get().
+# Sources: tests/vendor/libreoffice-d1b4743f/{kahan-sum.hxx,interpr6-sum.cxx}.
+define _calc_sum_step(state, value) as:
+    local t is state.total + value
+    if (abs of state.total) >= (abs of value):
+        state.error is state.error + ((state.total - t) + value)
+    else:
+        state.error is state.error + ((value - t) + state.total)
+    state.total is t
+    return null
+
+define _calc_sum_add(state, value) as:
+    if value == 0:
+        return null
+    if state.mem != 0:
+        _calc_sum_step of [state, state.mem]
+    state.mem is value
+    return null
+
+define _calc_sum_merge(state, part) as:
+    # KahanSum::add(const KahanSum&), SSE2 arm used by the x86-64 oracle.
+    _calc_sum_add of [state, part.total + part.error]
+    _calc_sum_add of [state, part.mem]
+    return null
+
+define _calc_sum_get(state) as:
+    local total is state.total + state.error
+    if state.mem == 0:
+        return total
+    if ((state.mem < 0 and total > 0) or (total < 0 and state.mem > 0)) and (_calc_approx_equal of [state.mem, 0.0 - total]):
+        return 0.0
+    _calc_sum_add of [state, state.mem]
+    state.mem is 0.0
+    return state.total + state.error
+
+define _calc_sum_array(values) as:
+    # arraysumSSE2.cxx: four two-lane vectors. Each lane receives every
+    # eighth value; all operations here are binary64, in upstream order.
+    local lanes is []
+    for lane in range of 8:
+        append of [lanes, {"total": 0.0, "error": 0.0, "mem": 0.0}]
+    local n is len of values
+    local i is 0
+    loop while i + 7 < n:
+        for lane in range of 8:
+            _calc_sum_step of [lanes[lane], values[i + lane]]
+        i is i + 8
+    local part is {"total": 0.0, "error": 0.0, "mem": 0.0}
+    if i > 0:
+        # (vector1 + vector2), (vector3 + vector4), then vector1 + vector3.
+        # Add each source sum before its compensation, lane by lane.
+        for pair in [[0, 2], [4, 6], [0, 4]]:
+            for lane in range of 2:
+                _calc_sum_step of [lanes[pair[0] + lane], lanes[pair[1] + lane].total]
+                _calc_sum_step of [lanes[pair[0] + lane], lanes[pair[1] + lane].error]
+        _calc_sum_step of [lanes[0], lanes[1].total]
+        _calc_sum_step of [lanes[0], lanes[1].error]
+        part.total is lanes[0].total
+        part.error is lanes[0].error
+    # sumArray's tail uses KahanSum::add, then get() checks finiteness.
+    # get() can flush mem, even when its returned value is not used.
+    loop while i < n:
+        _calc_sum_add of [part, values[i]]
+        i is i + 1
+    _calc_sum_get of part
+    return part
+
+define _calc_sum_flush(column) as:
+    if (len of column.constants) > 0:
+        _calc_sum_merge of [column, _calc_sum_array of column.constants]
+        column.constants is []
+    return null
+
+define _calc_sum(vals, starts, range_columns) as:
+    local state is {"total": 0.0, "error": 0.0, "mem": 0.0}
+    # IterateParameters pops arguments last first; each range stays in order.
+    local g is (len of starts) - 1
+    loop while g >= 0:
+        local hi is len of vals
+        if g + 1 < (len of starts):
+            hi is starts[g + 1]
+        if range_columns[g] == null:
+            local j is starts[g]
+            loop while j < hi:
+                _calc_sum_add of [state, vals[j] + 0.0]
+                j is j + 1
+        else:
+            # NumericCellAccumulator -> FuncSum -> IterateParameters: keep
+            # the per-column grouping, including each compensated merge.
+            local part is {"total": 0.0, "error": 0.0, "mem": 0.0}
+            for column in range_columns[g]:
+                _calc_sum_flush of column
+                _calc_sum_merge of [part, column]
+            _calc_sum_merge of [state, part]
+        g is g - 1
+    return _calc_sum_get of state
+
 # Reduce a list of range values by function name.
 define _aggregate(fname, vals) as:
     local n is len of vals
@@ -2368,9 +2466,18 @@ define _eval_factor_raw(st) as:
         if (len of aggregate_args) == 0 and st.err == "":
             st.err is "#ERROR"
         local starts is []           # where each argument's values begin
+        local sum_ranges is []       # SUM preserves Calc's column grouping
         for ai in range of (len of aggregate_args):
             local aggregate_arg is aggregate_args[ai]
             append of [starts, len of vals]
+            local sum_columns is null
+            if fname == "SUM" and aggregate_arg.r == 1:
+                sum_columns is []
+                local sc is aggregate_arg.c1
+                loop while sc <= aggregate_arg.c2:
+                    append of [sum_columns, {"total": 0.0, "error": 0.0, "mem": 0.0, "constants": []}]
+                    sc is sc + 1
+            append of [sum_ranges, sum_columns]
             if aggregate_arg.r == 0:
                 n_nonempty is n_nonempty + 1
                 # Calc coerces direct booleans and numeric text, but does not
@@ -2403,9 +2510,22 @@ define _eval_factor_raw(st) as:
                             n_nonempty is n_nonempty + 1
                         else:
                             n_empty is n_empty + 1
+                        # Numeric storage runs stop at every formula, text or
+                        # blank, even a formula whose result is nonnumeric.
+                        local sum_constant is 0
+                        if fname == "SUM":
+                            if (has_key of [st.cells, ad]) and (_is_number of st.cells[ad]) == 1:
+                                sum_constant is 1
+                            else:
+                                _calc_sum_flush of sum_columns[ac - aggregate_arg.c1]
                         if (_cell_is_num of [st.cells, ad]) == 1:
                             local cv is _cellval of [st, ad]
                             if (type of cv) == "num":
+                                if fname == "SUM":
+                                    if sum_constant == 1:
+                                        append of [sum_columns[ac - aggregate_arg.c1].constants, cv + 0.0]
+                                    else:
+                                        _calc_sum_add of [sum_columns[ac - aggregate_arg.c1], cv + 0.0]
                                 # MIN and MAX keep a cell's signed zero
                                 # (Calc: MIN(A1:A2) with A1 -0, A2 0 is -0).
                                 if fname == "MIN" or fname == "MAX":
@@ -2416,6 +2536,8 @@ define _eval_factor_raw(st) as:
                     ar is ar + 1
         if (fname == "MIN" or fname == "MAX") and (len of vals) > 0:
             return _extreme of [fname, vals, starts]
+        if fname == "SUM":
+            return _calc_sum of [vals, starts, sum_ranges]
         if fname == "SUM" or fname == "AVG" or fname == "AVERAGE" or fname == "MIN" or fname == "MAX" or fname == "PRODUCT":
             return _aggregate of [fname, vals]
         # statistical reducers. COUNT counts numbers; COUNTA counts non-empty
@@ -2593,13 +2715,13 @@ define _eval_expr(st) as:
                 st.err is "#NUM!"
                 v is 0
             else:
-                v is v + r
+                v is _calc_approx_add of [v, r]
         else:
             if (v > 0 and r < 0 and v > 1.7976931348623157e308 + r) or (v < 0 and r > 0 and v < -1.7976931348623157e308 + r):
                 st.err is "#NUM!"
                 v is 0
             else:
-                v is v - r
+                v is _calc_approx_sub of [v, r]
     return v
 
 # Concatenation level: expr (& expr)* -> string. Binds looser than arithmetic,
@@ -3325,9 +3447,10 @@ define _digits_frac(dg, decimals) as:
             out is out + "0"
     return out
 
-# rtl::math helpers used by ScMod and binary +/-. See the vendored math
-# excerpts: math-mod.* and math-add-sub.hxx.
-# _approx_value below already implements approxValue for positive inputs;
+# rtl::math helpers for ScMod (MOD), binary +/- and KahanSum::get (SUM).
+# Sources: tests/vendor/libreoffice-d1b4743f/{interpr2-mod.cxx,
+# interpr5-arithmetic.cxx,kahan-sum.hxx,math-mod.*,math-add-sub.hxx}.
+# _approx_value below implements approxValue for positive inputs;
 # taking/restoring the sign also covers approxFloor's negative quotients.
 define _calc_approx_floor(x) as:
     local y is _approx_value of (abs of x)
@@ -3357,6 +3480,11 @@ define _calc_approx_sub(a, b) as:
     if ((a < 0 and b < 0) or (a > 0 and b > 0)) and (_calc_approx_equal of [a, b]):
         return 0.0
     return a - b
+
+define _calc_approx_add(a, b) as:
+    if ((a < 0 and b > 0) or (b < 0 and a > 0)) and (_calc_approx_equal of [a, 0.0 - b]):
+        return 0.0
+    return a + b
 
 # Calc's rounding of a value to `decimals` places before it is shown
 # (rtl::math::round, "corrected" mode): no places rounds the double half away
