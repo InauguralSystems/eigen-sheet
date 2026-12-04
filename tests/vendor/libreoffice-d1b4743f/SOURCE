@@ -10,3 +10,8 @@ b837aa3eed892423839577f9caa5e9b28a44a0729d540d888baebdf45ee6e2aa  zformat.cxx  s
 
 TEXT() rule excerpt (upstream lines 9868-9951; MPL header retained):
 0a9c71a6b685a45b056640532dc76b4e8bd798215280503ae07161866c4672b0  interpr1-text.cxx  sc/source/core/tool/interpr1.cxx (excerpt)
+
+MOD approximation excerpts (MPL/Apache headers retained; same commit above):
+be6ff4260bf524d1b3479974bbd50c93d66fe10ef0fcbeab2b153b0e4a93feab  interpr2-mod.cxx  sc/source/core/tool/interpr2.cxx (excerpt lines 2372-2391)
+4a363cf5ad72bac9d5f6a454ddb6cfe18f5d36064e4073aeaa1e331895ff0e76  math-mod.hxx  include/rtl/math.hxx (excerpt lines 361-379)
+fe7ccb4b54118af61ef4db93496f34ea3eb20c36fd14c0f27d57ecdc6c27c0cc  math-mod.cxx  sal/rtl/math.cxx (excerpt lines 106-119,121-159,632-707)
