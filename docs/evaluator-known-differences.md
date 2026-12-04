@@ -134,8 +134,10 @@ the other direction.
 
 ## Approximate addition and subtraction
 
-These expressions leave a small nonzero denominator in eigen-sheet;
-Calc's approximate addition/subtraction produces a division-by-zero error.
+The historical Main source recorded above leaves a small nonzero
+denominator in these expressions. Binary `+` and `-` now use Calc's
+approximate cancellation, so both expressions produce Calc's `#DIV/0!`.
+They are covered by `tests/issue_118_arith_cancellation.py`.
 
 | Formula | Main | Calc raw |
 |---|---|---|
@@ -216,3 +218,27 @@ MOD precision ([#110](https://github.com/InauguralSystems/eigen-sheet/issues/110
 and General-format display of tiny numbers
 ([#109](https://github.com/InauguralSystems/eigen-sheet/issues/109)) remain
 separate open work.
+
+## SUM storage paths and remaining arithmetic work
+
+`SUM` follows Calc's deferred-last-term `KahanSum`, reverse argument order,
+and compensated per-column range merges for formula cells. The source is
+vendored at `tests/vendor/libreoffice-d1b4743f/kahan-sum.hxx` (upstream
+`sc/inc/kahan.hxx:35-118,242-274`) and `interpr6-sum.cxx` (upstream
+`sc/source/core/tool/interpr6.cxx:206-263,332-374,438-480,529-542,745-773,940-961`).
+
+Calc uses a separate `sc::op::sumArray` path for contiguous constant-number
+storage blocks (`interpr6.cxx:222-233`). This port does not reproduce that
+path: eigen-sheet adds each number through the formula-cell accumulator.
+Parity for arbitrary constant-number blocks, including SIMD grouping and
+mixed constant/formula blocks, remains unverified. The retained p1 numeric
+fixtures cover only their listed rows and do not establish general block
+parity.
+
+AVERAGE, SUMIF(S), AVERAGEIF(S) and the other value accumulations remain
+[#119](https://github.com/InauguralSystems/eigen-sheet/issues/119). The #118
+test prints every difference from Calc, including reciprocal and equality
+witnesses that expose their arithmetic under the existing display. Tiny
+General display remains stopped under
+[#109](https://github.com/InauguralSystems/eigen-sheet/issues/109); this port
+does not enable it.

@@ -138,6 +138,9 @@ jobs:
           python3 -m py_compile tests/calc_formula_text.py
           python3 tests/issue_110_mod_calc.py
 
+      - name: Issue 118 binary +/- and SUM cancellation against main and Calc
+        run: python3 tests/issue_118_arith_cancellation.py
+
       - name: Issue 74 aggregate argument lists (from_xlsx half needs this zlib build)
         run: python3 tests/issue_74_aggregate_args.py
 
