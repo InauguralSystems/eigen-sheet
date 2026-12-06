@@ -47,7 +47,8 @@ def raw_equal(calc, candidate):
         return False
     if calc['kind'] == 'number':
         return calc['bits'] == candidate['bits']
-    return CALC_ERROR_KIND[calc['code']] == SHEET_ERROR_KIND[candidate['token']]
+    calc_kind = CALC_ERROR_KIND.get(calc['code'])
+    return calc_kind is not None and calc_kind == SHEET_ERROR_KIND.get(candidate['token'])
 
 
 def calc_text(cells, cases, raw=False):
@@ -296,6 +297,24 @@ def population():
         ('PMT', 'negative-zero', '=PMT(0,2,0)'),
         ('NPER', 'positive-zero-cancellation', '=NPER(0,0,100,-100)')):
         add(fn, path, formula)
+    # ScNPV 1366-1376 stops the horizontal iterator at its first error;
+    # ScIRR 1497-1507 stops the column iterator at its first error. Cross the
+    # two different error placements, dimensionality, and optional IRR guess.
+    cells.update(V1='-100', V2='=1/0', W1='=NA()', W2='60',
+                 X1='-100', X2='=NA()', Y1='=1/0', Y2='60',
+                 AA1='-100', AA2='=1/0', AA3='=NA()', AA4='60',
+                 AB1='-100', AB2='=NA()', AB3='=1/0', AB4='60',
+                 V3='=1/0', X3='=NA()')
+    for ref in ('V1:W2', 'X1:Y2', 'AA1:AA4', 'AB1:AB4'):
+        for guess in ('', ',0.2'):
+            add('IRR', 'first-range-error/order/dimensions/guess', '=IRR(%s%s)' % (ref, guess))
+        add('NPV', 'first-range-error/order/dimensions', '=NPV(0.1,%s)' % ref)
+    # ScNPV reverses the stack (1332) to read arguments in formula order.
+    # Single references and text scalars exercise the cases surrounding its
+    # range reader, so a later argument cannot overwrite the first error.
+    for args in ('V1:W2,V3', 'V3,X1:Y2', 'AA1:AA4,X3', 'X3,AB1:AB4',
+                 'V1:W2,"text"', '"text",V1:W2'):
+        add('NPV', 'first-argument-error/scalar-and-range', '=NPV(0.1,%s)' % args)
     assert len({c['cell'] for c in cases}) == len(cases) > 0
     return cells, cases
 
@@ -319,6 +338,10 @@ def main():
     parser.add_argument('--baseline', type=Path)
     parser.add_argument('--record', type=Path)
     args = parser.parse_args()
+    # Unknown errors must reach the ordinary counted RAW-FAIL path, including
+    # when both lookups are unknown (None == None must not accept the row).
+    for code, token in ((511, '#VALUE!'), (532, '#ERROR'), (511, '#ERROR')):
+        assert not raw_equal(dict(kind='error', code=code), dict(kind='error', token=token))
     cells, cases = population()
     frozen = json.loads(DATA.read_text())
     assert frozen['main_commit'] == BASE

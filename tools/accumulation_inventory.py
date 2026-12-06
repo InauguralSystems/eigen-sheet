@@ -230,6 +230,15 @@ def selftest():
     expect('significant-source-layout', bool(check(layout_after, layout_snapshot)))
     bounded = scan('define unrelated() as:\n    return "IGNORED"\n' + source)
     expect('unrelated-source-retained', any(a['name'] == 'IGNORED' and a['kind'] == 'dispatch-support' for a in bounded['aliases']))
+    # No fname, string literal, or arithmetic on the changed statement. Only
+    # retaining identifier-only support can detect this data-source change.
+    support = 'define dispatch(fname, nums, vals) as:\n    local chosen is nums\n    return 1 + 1\n'
+    before = scan(support)
+    after = scan(support.replace('chosen is nums', 'chosen is vals'))
+    snapshot = regenerate(before, {'sites': []})
+    for site in snapshot['sites']:
+        site.update(kind='structural', entrypoints=[], reason='fixture')
+    expect('identifier-only-support', bool(check(after, snapshot)))
     expect('fname-label', any(a['kind'] == 'fname-statement' for a in actual['aliases']))
 
     forms = ['x + 1', '-x', '(x - 1)', 'pow of [1 + x, 2]', '[-1, 2]',

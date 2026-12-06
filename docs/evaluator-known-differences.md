@@ -293,8 +293,9 @@ errors. A separate arm compares every numeric row bit-for-bit with Calc's
 categories through explicit code/token mappings. Original Calc codes remain
 in the fixture: numeric codes 503/523 map to `#NUM!`, argument codes
 502/504/519 map to `#VALUE!`, and division code 532 maps to `#DIV/0!`.
+Unknown codes or native error tokens produce counted `RAW-FAIL` rows.
 These categories do not preserve every distinction in Calc's internal error
-codes. The 397-row population retains 27 displayed-text fixed rows, including a successful
+codes. The 415-row population retains 40 displayed-text fixed rows, including a successful
 RATE default-guess retry with explicit-guess controls. The two PMT
 cancellation examples also run with the #109 tiny display
 in a temporary test module; both show `0` as Calc does.
@@ -303,7 +304,9 @@ Full displayed-text parity is still incomplete. The shipped General display
 rounds most nonintegral results to four places, hides tiny residues, and
 differs from Calc's large scientific output. Explicit General renders logical
 control results as `1`/`0` in Calc while eigen-sheet prints `TRUE`/`FALSE`.
-IRR now preserves a referenced error before iteration, and RATE rejects a
+NPV and IRR stop at the first referenced error in Calc's row-major and
+column-major traversal orders, respectively. NPV preserves the first error
+across its scalar/reference arguments. RATE rejects a
 nonpositive period count as an argument error. Financial domain and
 convergence errors retain eigen-sheet tokens such as
 `#NUM!` or `#VALUE!` where Calc displays `Err:502` or `Err:523`.

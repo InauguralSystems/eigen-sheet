@@ -1214,8 +1214,12 @@ define _fin_nper(rate, pmt, pv, fv, typ) as:
 # NPV of cashflows discounted from period 1 (Calc's NPV convention).
 # Numeric referenced cells only; NPV's HorizontalValueIterator is row-major,
 # IRR's ValueIterator is column-major. Empty/text cells do not consume a period.
+# Calc interpr2.cxx:1366-1376,1497-1507 stops at the first iterator error.
+# Keep this local to finance: _ref_val's other callers retain their behavior.
 define _fin_cashflows(st, rg, column_major) as:
     local out is []
+    if st.err != "":
+        return out
     local outer_count is rg.r2 - rg.r1 + 1
     local inner_count is rg.c2 - rg.c1 + 1
     if column_major:
@@ -1230,6 +1234,8 @@ define _fin_cashflows(st, rg, column_major) as:
                 r is rg.r1 + inner
             local addr is _cell_addr of [c, r]
             local v is _ref_val of [st, c, r]
+            if st.err != "":
+                return out
             if (has_key of [st.vals, addr]) and ((type of v) == "num" or (_is_bool of v) == 1):
                 append of [out, _numor0 of [st, v]]
     return out
@@ -1761,6 +1767,8 @@ define _eval_factor_raw(st) as:
             # helper: the k-th arg as a number (default d when absent)
             if fname == "NPV":
                 local rate is _to_num of [st, _arg_scalar of [st, fa[0]]]
+                if st.err != "":
+                    return 0
                 local cf is []
                 local ai is 1
                 loop while ai < nfa:
@@ -1770,15 +1778,20 @@ define _eval_factor_raw(st) as:
                             append of [cf, _numor0 of [st, rv[j]]]
                     else:
                         append of [cf, _to_num of [st, fa[ai].v]]
+                    # ScNPV 1332-1376 reads arguments in order; SetError keeps
+                    # the first error, including scalar/reference mixtures.
+                    if st.err != "":
+                        return 0
                     ai is ai + 1
                 return _fin_npv of [rate, cf]
             if fname == "IRR":
                 if (_ref_arg of [st, fa[0], "#VALUE!"]) == 0:
                     return 0
-                local icf is _fin_cashflows of [st, fa[0], true]
+                # ScIRR 1427 reads the optional guess before the range.
                 local guess is 0.1
                 if nfa >= 2:
                     guess is _to_num of [st, _arg_scalar of [st, fa[1]]]
+                local icf is _fin_cashflows of [st, fa[0], true]
                 # Calc retains argument/reference errors before iteration;
                 # do not replace a cashflow error with nonconvergence.
                 if st.err != "":

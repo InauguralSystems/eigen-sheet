@@ -1,7 +1,7 @@
 {
   "main_commit": "977766e2bc443b4f367759b3d0bb94cb69ef8782",
   "main_source_sha256": "609a9e969dacd070b28fca98ea8c29b6748b2437652e91df9855a33d54f16c8a",
-  "inputs_sha256": "c40e2cfca2d74c941c32983b7c2f34079cb9318a6b413e5bbbf8396e8785c034",
+  "inputs_sha256": "441962262de12d619f2e6de02aed9d306e83fb10dd6130c6d606278024cac352",
   "vendor_sha256": "0b356da216dff9923f35aea61836656cd071dd87b0578e3f086b19dc7f170ba8",
   "calc_version": "LibreOffice 24.2.7.2 420(Build:2)",
   "cells": {
@@ -38,7 +38,25 @@
     "M1": "-100",
     "M2": "1E10",
     "N1": "-100",
-    "N2": "100.000001"
+    "N2": "100.000001",
+    "V1": "-100",
+    "V2": "=1/0",
+    "W1": "=NA()",
+    "W2": "60",
+    "X1": "-100",
+    "X2": "=NA()",
+    "Y1": "=1/0",
+    "Y2": "60",
+    "AA1": "-100",
+    "AA2": "=1/0",
+    "AA3": "=NA()",
+    "AA4": "60",
+    "AB1": "-100",
+    "AB2": "=NA()",
+    "AB3": "=1/0",
+    "AB4": "60",
+    "V3": "=1/0",
+    "X3": "=NA()"
   },
   "cases": [
     {
@@ -2422,6 +2440,114 @@
       "path": "positive-zero-cancellation",
       "formula": "=NPER(0,0,100,-100)",
       "cell": "H397"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(V1:W2)",
+      "cell": "H398"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(V1:W2,0.2)",
+      "cell": "H399"
+    },
+    {
+      "function": "NPV",
+      "path": "first-range-error/order/dimensions",
+      "formula": "=NPV(0.1,V1:W2)",
+      "cell": "H400"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(X1:Y2)",
+      "cell": "H401"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(X1:Y2,0.2)",
+      "cell": "H402"
+    },
+    {
+      "function": "NPV",
+      "path": "first-range-error/order/dimensions",
+      "formula": "=NPV(0.1,X1:Y2)",
+      "cell": "H403"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(AA1:AA4)",
+      "cell": "H404"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(AA1:AA4,0.2)",
+      "cell": "H405"
+    },
+    {
+      "function": "NPV",
+      "path": "first-range-error/order/dimensions",
+      "formula": "=NPV(0.1,AA1:AA4)",
+      "cell": "H406"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(AB1:AB4)",
+      "cell": "H407"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(AB1:AB4,0.2)",
+      "cell": "H408"
+    },
+    {
+      "function": "NPV",
+      "path": "first-range-error/order/dimensions",
+      "formula": "=NPV(0.1,AB1:AB4)",
+      "cell": "H409"
+    },
+    {
+      "function": "NPV",
+      "path": "first-argument-error/scalar-and-range",
+      "formula": "=NPV(0.1,V1:W2,V3)",
+      "cell": "H410"
+    },
+    {
+      "function": "NPV",
+      "path": "first-argument-error/scalar-and-range",
+      "formula": "=NPV(0.1,V3,X1:Y2)",
+      "cell": "H411"
+    },
+    {
+      "function": "NPV",
+      "path": "first-argument-error/scalar-and-range",
+      "formula": "=NPV(0.1,AA1:AA4,X3)",
+      "cell": "H412"
+    },
+    {
+      "function": "NPV",
+      "path": "first-argument-error/scalar-and-range",
+      "formula": "=NPV(0.1,X3,AB1:AB4)",
+      "cell": "H413"
+    },
+    {
+      "function": "NPV",
+      "path": "first-argument-error/scalar-and-range",
+      "formula": "=NPV(0.1,V1:W2,\"text\")",
+      "cell": "H414"
+    },
+    {
+      "function": "NPV",
+      "path": "first-argument-error/scalar-and-range",
+      "formula": "=NPV(0.1,\"text\",V1:W2)",
+      "cell": "H415"
     }
   ],
   "calc": [
@@ -2821,7 +2947,25 @@
     "-4503599627370497",
     "Err:523",
     "0",
-    "0"
+    "0",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "Err:504"
   ],
   "main": [
     "-105",
@@ -3220,7 +3364,25 @@
     "-4503599627370498",
     "-1",
     "0",
-    "#NUM!"
+    "#NUM!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!"
   ],
   "calc_raw": [
     {
@@ -4810,6 +4972,78 @@
     {
       "kind": "number",
       "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 504
     }
   ],
   "raw_codec": "IEEE-754 binary64 big-endian hex; original Calc getError codes",
@@ -4840,6 +5074,19 @@
     "H388",
     "H391",
     "H394",
-    "H397"
+    "H397",
+    "H400",
+    "H403",
+    "H404",
+    "H405",
+    "H406",
+    "H407",
+    "H408",
+    "H409",
+    "H410",
+    "H411",
+    "H412",
+    "H413",
+    "H414"
   ]
 }
