@@ -1,7 +1,7 @@
 {
   "main_commit": "977766e2bc443b4f367759b3d0bb94cb69ef8782",
   "main_source_sha256": "609a9e969dacd070b28fca98ea8c29b6748b2437652e91df9855a33d54f16c8a",
-  "inputs_sha256": "02c9d47ff3661d39794637d6bf331430912b8973651a05639a8951de998f3fe4",
+  "inputs_sha256": "c7da2c8231074d929782337cc0c4f89ba82a70b4ad53fe122e82e8eb0affadf1",
   "vendor_sha256": "0b356da216dff9923f35aea61836656cd071dd87b0578e3f086b19dc7f170ba8",
   "calc_version": "LibreOffice 24.2.7.2 420(Build:2)",
   "cells": {
@@ -2358,6 +2358,24 @@
       "path": "domain/zero-slope/extreme-root/defaults",
       "formula": "=RATE(360,-100,10000,0,0,0.1)",
       "cell": "H387"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(2,-250,100,100)",
+      "cell": "H388"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(2,-250,100,100,0,0.1)",
+      "cell": "H389"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(2,-250,100,100,0,0.3)",
+      "cell": "H390"
     }
   ],
   "calc": [
@@ -2747,7 +2765,10 @@
     "Err:523",
     "-0.629843788128358",
     "-0.720871215252208",
-    "0.00968924582258194"
+    "0.00968924582258194",
+    "2",
+    "Err:523",
+    "2"
   ],
   "main": [
     "-105",
@@ -3136,7 +3157,10 @@
     "#NUM!",
     "-0.6298",
     "-0.7209",
-    "0.0097"
+    "0.0097",
+    "-1.5",
+    "-1.5",
+    "2"
   ],
   "fixed_cells": [
     "H92",
@@ -3156,6 +3180,7 @@
     "H196",
     "H281",
     "H336",
-    "H382"
+    "H382",
+    "H388"
   ]
 }
