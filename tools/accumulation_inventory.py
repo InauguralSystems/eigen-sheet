@@ -39,7 +39,9 @@ def scan(source):
         for i, value in enumerate(values):
             if value == "'" or value == '"' or (value == 'f' and i + 1 < len(values) and values[i + 1].startswith('"')):
                 raise ValueError('unsupported string form at line %d' % number)
-            if value in ('+', '-', '+=', '-=') or (value in CALLS and values[i + 1:i + 2] == ['of']):
+            # Every helper reference counts, including callable aliases and
+            # parenthesized calls. Only the declaration's name is excluded.
+            if value in ('+', '-', '+=', '-=') or (value in CALLS and not (values[0] == 'define' and i == 1)):
                 sites.append(dict(function=function, line=number,
                                   column=code[i].start() + 1,
                                   operation=value, source=line.strip()))
