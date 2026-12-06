@@ -23,6 +23,10 @@ jobs:
         run: python3 tests/release_tools_test.py
       - name: CI wiring (every tests/*.py|*.sh runs in a workflow or is allowlisted)
         run: python3 tools/check_ci_wiring.py --self-test
+      - name: Every arithmetic site and formula alias has a reviewed classification
+        run: python3 tools/accumulation_inventory.py --check
+      - name: Every arithmetic site and formula alias has a reviewed classification
+        run: python3 tools/accumulation_inventory.py --check
       - name: Format-code syntax bar covers the vendored LibreOffice scanner
         run: python3 tests/format_code_classes.py
       - name: Model oracle (recalc byte-diff)
