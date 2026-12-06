@@ -31,3 +31,6 @@ Constant-block SUM and storage traversal (same pin; license headers retained):
 3de4eee48f0714bceaab8c8d2d32c3bb5922d3c6ee92358c6a88336942ac2408  arraysumfunctor.hxx  sc/inc/arraysumfunctor.hxx (excerpt lines 10-103)
 ade5042499cd134590b6e4f2026e9eb59cbe9fa4ab6eeaeada66168baf82edbb  mtvfunctions-sum.hxx  sc/inc/mtvfunctions.hxx (excerpt lines 37-73)
 db946c83943b8c01cce05544b5b657480ae34bfbc7d906e3e2375ecf899f145d  columnspanset-sum.cxx  sc/source/core/data/columnspanset.cxx (excerpt lines 350-369)
+
+Financial helpers, readers and iterations (same pin; MPL/Apache header retained):
+0b356da216dff9923f35aea61836656cd071dd87b0578e3f086b19dc7f170ba8  interpr2-financial.cxx  sc/source/core/tool/interpr2.cxx (excerpt lines 59-59,1323-1520,1664-1696,1939-1969,1986-2253)

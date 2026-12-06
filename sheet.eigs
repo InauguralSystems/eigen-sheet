@@ -1177,130 +1177,143 @@ define _crit_reduce(st, keys, vals, crit, agg) as:
     return {"total": total, "count": count}
 
 # ---- financial library (#7) -------------------------------------------------
-# Standard annuity math (Excel/Calc sign convention: money you receive is
-# positive, money you pay is negative). type 0 = payment at period end, 1 = start.
+# LibreOffice d1b4743f interpr2.cxx:1664-1696,1939-1969,1986-2253.
+# Keep ordinary arithmetic and expression order here (not formula approxAdd).
+# Any nonzero type means payment in advance, as Calc's GetBool does.
 define _fin_pmt(rate, nper, pv, fv, typ) as:
     if rate == 0:
-        return 0 - (pv + fv) / nper
-    local p is pow of [1 + rate, nper]
-    return 0 - (pv * p + fv) * rate / ((p - 1) * (1 + rate * typ))
+        return -((pv + fv) / nper)
+    if typ != 0:
+        return -((fv + pv * (exp of (nper * (log1p of rate)))) * rate / ((expm1 of ((nper + 1) * (log1p of rate))) - rate))
+    return -((fv + pv * (exp of (nper * (log1p of rate)))) * rate / (expm1 of (nper * (log1p of rate))))
 
 define _fin_fv(rate, nper, pmt, pv, typ) as:
     if rate == 0:
-        return 0 - (pv + pmt * nper)
+        return -(pv + pmt * nper)
     local p is pow of [1 + rate, nper]
-    return 0 - (pv * p + pmt * (1 + rate * typ) * (p - 1) / rate)
+    if typ != 0:
+        return -(pv * p + pmt * (1 + rate) * (p - 1) / rate)
+    return -(pv * p + pmt * (p - 1) / rate)
 
 define _fin_pv(rate, nper, pmt, fv, typ) as:
     if rate == 0:
-        return 0 - (fv + pmt * nper)
-    local p is pow of [1 + rate, nper]
-    return 0 - (fv + pmt * (1 + rate * typ) * (p - 1) / rate) / p
+        return -(fv + pmt * nper)
+    if typ != 0:
+        return -(fv * (pow of [1 + rate, -nper]) + pmt * (1 - (pow of [1 + rate, -nper + 1])) / rate + pmt)
+    return -(fv * (pow of [1 + rate, -nper]) + pmt * (1 - (pow of [1 + rate, -nper])) / rate)
 
 define _fin_nper(rate, pmt, pv, fv, typ) as:
+    if pv + fv == 0:
+        return 0
     if rate == 0:
-        return 0 - (pv + fv) / pmt
-    local a is pmt * (1 + rate * typ)
-    return (log of ((a - fv * rate) / (a + pv * rate))) / (log of (1 + rate))
+        return -(pv + fv) / pmt
+    if typ != 0:
+        return (log of (-(rate * fv - pmt * (1 + rate)) / (rate * pv + pmt * (1 + rate)))) / (log1p of rate)
+    return (log of (-(rate * fv - pmt) / (rate * pv + pmt))) / (log1p of rate)
 
 # NPV of cashflows discounted from period 1 (Calc's NPV convention).
+# Numeric referenced cells only; NPV's HorizontalValueIterator is row-major,
+# IRR's ValueIterator is column-major. Empty/text cells do not consume a period.
+define _fin_cashflows(st, rg, column_major) as:
+    local out is []
+    local outer_count is rg.r2 - rg.r1 + 1
+    local inner_count is rg.c2 - rg.c1 + 1
+    if column_major:
+        outer_count is rg.c2 - rg.c1 + 1
+        inner_count is rg.r2 - rg.r1 + 1
+    for outer in range of outer_count:
+        for inner in range of inner_count:
+            local c is rg.c1 + inner
+            local r is rg.r1 + outer
+            if column_major:
+                c is rg.c1 + outer
+                r is rg.r1 + inner
+            local addr is _cell_addr of [c, r]
+            local v is _ref_val of [st, c, r]
+            if (has_key of [st.vals, addr]) and ((type of v) == "num" or (_is_bool of v) == 1):
+                append of [out, _numor0 of [st, v]]
+    return out
+
 define _fin_npv(rate, cf) as:
-    local acc is 0
+    local acc is {"total": 0.0, "error": 0.0, "mem": 0.0}
     for i in range of (len of cf):
-        acc is acc + cf[i] / (pow of [1 + rate, i + 1])
-    return acc
+        _calc_sum_add of [acc, cf[i] / (pow of [1 + rate, i + 1])]
+    return _calc_sum_get of acc
 
-# f(rate) for RATE's root-find: 0 = pv·(1+r)^n + pmt·(1+r·type)·((1+r)^n-1)/r + fv
-define _rate_f(r, nper, pmt, pv, fv, typ) as:
-    if r == 0:
-        return pv + pmt * nper + fv
-    local p is pow of [1 + r, nper]
-    return pv * p + pmt * (1 + r * typ) * (p - 1) / r + fv
-
-# RATE via Newton with a numerical derivative. Returns {ok, r}.
-define _fin_rate(nper, pmt, pv, fv, typ, guess) as:
+# Calc RateIteration: analytic derivative; distinct integer/fractional paths.
+define _fin_rate_iter(nper, pmt, pv, fv, typ, guess) as:
+    if typ != 0:
+        fv is fv - pmt
+        pv is pv + pmt
+    local integer is nper == (round of nper)
     local r is guess
+    if not integer and r < -1:
+        r is -1.0
+    local valid is true
+    local found is false
     local iter is 0
-    loop while iter < 128:
-        local f is _rate_f of [r, nper, pmt, pv, fv, typ]
-        local h is 0.000001
-        local fp is ((_rate_f of [r + h, nper, pmt, pv, fv, typ]) - f) / h
-        if fp == 0:
-            return {"ok": 0}
-        local rn is r - f / fp
-        local diff is rn - r
-        if diff < 0:
-            diff is 0 - diff
-        r is rn
-        if diff < 0.00000001:
-            return {"ok": 1, "r": r}
-        iter is iter + 1
-    return {"ok": 0}
+    loop while valid and not found and iter < 150:
+        local pn1 is pow of [1 + r, nper - 1]
+        local pn is pow of [1 + r, nper]
+        if integer:
+            pn is pn1 * (1 + r)
+        local geo is nper
+        local deriv is nper * (nper - 1) / 2
+        if r != 0:
+            geo is (pn - 1) / r
+            deriv is nper * pn1 / r - geo / r
+        local term is fv + pv * pn + pmt * geo
+        local slope is pv * nper * pn1 + pmt * deriv
+        if (abs of term) < 1E-14:
+            found is true
+        else:
+            local rn is r + 1.1 * 1E-7
+            if slope != 0:
+                rn is r - term / slope
+            iter is iter + 1
+            found is (abs of (rn - r)) < 1E-7
+            r is rn
+            if not integer:
+                valid is r >= -1
+    if integer:
+        valid is r > -1
+    return {"ok": valid and found, "r": r}
 
-# IRR: rate where NPV (period 0 = first cashflow) is 0. Newton from `guess`;
-# returns {ok, r}. ok=0 on non-convergence (caller raises #NUM!).
+define _fin_rate(nper, pmt, pv, fv, typ, guess, default_guess) as:
+    if nper <= 0:
+        return {"ok": false, "r": guess}
+    local result is _fin_rate_iter of [nper, pmt, pv, fv, typ, guess]
+    local step is 2
+    loop while not result.ok and default_guess and step <= 10:
+        result is _fin_rate_iter of [nper, pmt, pv, fv, typ, guess * step]
+        if not result.ok:
+            result is _fin_rate_iter of [nper, pmt, pv, fv, typ, guess / step]
+        step is step + 1
+    return result
+
+# Calc ScIRR: deferred Kahan numerator/derivative, 20 Newton steps, epsilon 1E-7.
 define _fin_irr(cf, guess) as:
-    # A real IRR needs cashflows on both sides of zero. Besides rejecting an
-    # impossible root early, this prevents Newton from walking to the numeric
-    # clamp and mistaking a tiny step there for convergence.
-    local has_pos is 0
-    local has_neg is 0
-    local scale is 0
-    for v in cf:
-        if v > 0:
-            has_pos is 1
-        if v < 0:
-            has_neg is 1
-        local av is v
-        if av < 0:
-            av is 0 - av
-        if av > scale:
-            scale is av
-    if has_pos == 0 or has_neg == 0:
-        return {"ok": 0}
     local r is guess
+    if guess == -1:
+        r is 0.1
+    local eps is 1.0
     local iter is 0
-    local n is len of cf
-    # Convergence is about the rate as well as the function value.  In
-    # particular, a residual scaled only by a very large cashflow can make a
-    # still-moving Newton iterate look finished.
-    local last_diff is 1
-    loop while iter < 128:
-        local npv is 0
-        local d is 0
-        for i in range of n:
-            npv is npv + cf[i] / (pow of [1 + r, i])
-            if i > 0:
-                d is d - i * cf[i] / (pow of [1 + r, i + 1])
-        local residual is npv
-        if residual < 0:
-            residual is 0 - residual
-        local rate_scale is r
-        if rate_scale < 0:
-            rate_scale is 0 - rate_scale
-        if rate_scale < 1:
-            rate_scale is 1
-        if last_diff <= 0.0000000001 * rate_scale and residual <= 0.0000000001 * scale:
-            return {"ok": 1, "r": r}
+    loop while eps > 1E-7 and iter < 20:
+        local nom is {"total": 0.0, "error": 0.0, "mem": 0.0}
+        local denom is {"total": 0.0, "error": 0.0, "mem": 0.0}
+        for i in range of (len of cf):
+            _calc_sum_add of [nom, cf[i] / (pow of [1 + r, i])]
+            _calc_sum_add of [denom, -i * cf[i] / (pow of [1 + r, i + 1])]
+        local d is _calc_sum_get of denom
         if d == 0:
-            return {"ok": 0}
-        local rn is r - npv / d
-        # Newton is not domain-aware.  Backtrack a proposal that crosses the
-        # singularity at -1 instead of treating that temporary proposal as
-        # proof that no IRR exists.
-        local damp is 0
-        if rn <= -1:
-            loop while rn <= -1 and damp < 64:
-                rn is (r + rn) / 2
-                damp is damp + 1
-            if rn <= -1:
-                return {"ok": 0}
-        last_diff is rn - r
-        if last_diff < 0:
-            last_diff is 0 - last_diff
-        r is rn
+            return {"ok": false, "r": r}
+        local rn is r - (_calc_sum_get of nom) / d
         iter is iter + 1
-    return {"ok": 0}
+        eps is abs of (rn - r)
+        r is rn
+    if guess == 0 and (abs of r) < 1E-7:
+        r is 0.0
+    return {"ok": eps < 1E-7, "r": r}
 
 # ---- information / type predicates (#8) -------------------------------------
 # Introspect a cell by address: blank, errored, or holding a value.
@@ -1737,6 +1750,14 @@ define _eval_factor_raw(st) as:
             if nfa < fmin:
                 st.err is "#ERROR"
                 return 0
+            local fmax is 5
+            if fname == "IRR":
+                fmax is 2
+            elif fname == "RATE" or fname == "IPMT" or fname == "PPMT":
+                fmax is 6
+            if fname != "NPV" and nfa > fmax:
+                st.err is "#ERROR"
+                return 0
             # helper: the k-th arg as a number (default d when absent)
             if fname == "NPV":
                 local rate is _to_num of [st, _arg_scalar of [st, fa[0]]]
@@ -1744,7 +1765,7 @@ define _eval_factor_raw(st) as:
                 local ai is 1
                 loop while ai < nfa:
                     if fa[ai].r == 1:
-                        local rv is _range_values of [st, fa[ai]]
+                        local rv is _fin_cashflows of [st, fa[ai], false]
                         for j in range of (len of rv):
                             append of [cf, _numor0 of [st, rv[j]]]
                     else:
@@ -1754,12 +1775,12 @@ define _eval_factor_raw(st) as:
             if fname == "IRR":
                 if (_ref_arg of [st, fa[0], "#VALUE!"]) == 0:
                     return 0
-                local icf is _num_only of (_range_values of [st, fa[0]])
+                local icf is _fin_cashflows of [st, fa[0], true]
                 local guess is 0.1
                 if nfa >= 2:
                     guess is _to_num of [st, _arg_scalar of [st, fa[1]]]
                 local ir is _fin_irr of [icf, guess]
-                if ir.ok == 0:
+                if not ir.ok:
                     st.err is "#NUM!"
                     return 0
                 return ir.r
@@ -1794,13 +1815,13 @@ define _eval_factor_raw(st) as:
                 local rg is 0.1
                 if nfa >= 6:
                     rg is _to_num of [st, _arg_scalar of [st, fa[5]]]
-                local rr is _fin_rate of [r0, r1, r2, r3, r4, rg]
-                if rr.ok == 0:
+                local rr is _fin_rate of [r0, r1, r2, r3, r4, rg, nfa < 6]
+                if not rr.ok:
                     st.err is "#NUM!"
                     return 0
                 return rr.r
             # IPMT / PPMT(rate, per, nper, pv, [fv], [type]) — interest & principal
-            # split of the period-`per` payment (numpy-financial formulation).
+            # split: Calc ScGetIpmt, including the advance per-2 FV branch.
             local frate is r0
             local fper is r1
             local fnper is r2
@@ -1811,12 +1832,19 @@ define _eval_factor_raw(st) as:
             local ftyp is 0
             if nfa >= 6:
                 ftyp is _to_num of [st, _arg_scalar of [st, fa[5]]]
+            if fper < 1 or fper > fnper:
+                st.err is "#VALUE!"
+                return 0
             local tot is _fin_pmt of [frate, fnper, fpv, ffv, ftyp]
-            local ip is (_fin_fv of [frate, fper - 1, tot, fpv, ftyp]) * frate
-            if ftyp == 1:
-                ip is ip / (1 + frate)
-                if fper == 1:
-                    ip is 0
+            local ip is -fpv
+            if fper == 1:
+                if ftyp != 0:
+                    ip is 0.0
+            elif ftyp != 0:
+                ip is (_fin_fv of [frate, fper - 2, tot, fpv, 1]) - tot
+            else:
+                ip is _fin_fv of [frate, fper - 1, tot, fpv, 0]
+            ip is ip * frate
             if fname == "IPMT":
                 return ip
             return tot - ip
