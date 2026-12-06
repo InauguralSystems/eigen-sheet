@@ -8,6 +8,7 @@ sites; new sites must be reviewed in the snapshot before --check can pass.
 """
 import argparse
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -47,7 +48,10 @@ def scan(source):
                                   operation=value, source=line.strip()))
             if values[i:i + 2] == ['fname', '=='] and i + 2 < len(values):
                 aliases.append(dict(function=function, name=json.loads(values[i + 2])))
-    return dict(aliases=aliases, sites=sites)
+    # Pin all source bytes as well: an alternate dispatch spelling such as
+    # "PAYMENT" == fname must not bypass the reviewed alias census.
+    return dict(source_sha256=hashlib.sha256(source.encode()).hexdigest(),
+                aliases=aliases, sites=sites)
 
 
 def identity(site):
@@ -71,6 +75,8 @@ def main():
         args.snapshot.write_text(json.dumps(actual, indent=2) + '\n')
         return
     errors = []
+    if actual['source_sha256'] != reviewed.get('source_sha256'):
+        errors.append('unreviewed source drift (including alternate alias spellings)')
     if actual['aliases'] != reviewed['aliases']:
         errors.append('alias drift: review changed fname dispatch aliases')
     expected = [{k: s[k] for k in ('function', 'line', 'column', 'operation', 'source')} for s in reviewed['sites']]
