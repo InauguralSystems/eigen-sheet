@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""#119 financial source paths against recorded AND live Calc displayed text.
+
+Population: cross the predicates in the pinned ScGetPMT/FV/PV, ScNper,
+ScGetIpmt, ScNPV/IRR and RateIteration paths with boundary classes. This
+enumerates source paths, not arbitrary numeric inputs. Both differential
+arms use main's unchanged display. Only the final two PMT witnesses enable
+the stopped #109 tiny formatter, in a temporary module inside this test.
+"""
+import argparse
+from collections import Counter
+import hashlib
+import json
+import csv
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.dont_write_bytecode = True
+from issue_118_arith_cancellation import ROOT, sheet_text
+
+BASE = '977766e2bc443b4f367759b3d0bb94cb69ef8782'
+DATA = ROOT / 'tests/issue_119_financial_calc.json'
+VENDOR = ROOT / 'tests/vendor/libreoffice-d1b4743f/interpr2-financial.cxx'
+
+
+def calc_text(cells, cases):
+    """Formula strings -> xlsx -> Calc -> explicit General -> shown-text CSV.
+
+    Financial formulas auto-select currency/percent on import. Reset General
+    AFTER calculation, and independently require CSV == each cell's String.
+    No numeric result from Python is used as an expected value.
+    """
+    import openpyxl
+    import uno
+    from com.sun.star.beans import PropertyValue
+    from com.sun.star.lang import Locale
+
+    def prop(name, value):
+        p = PropertyValue()
+        p.Name, p.Value = name, value
+        return p
+
+    office = shutil.which('soffice') or shutil.which('libreoffice')
+    assert office, 'Calc is required'
+    version = subprocess.check_output([office, '--version'], text=True).strip()
+    assert version.startswith('LibreOffice 24.2.7.2 '), version
+    with tempfile.TemporaryDirectory(prefix='sheet-financial-calc-') as tmp:
+        base = Path(tmp)
+        wb = openpyxl.Workbook()
+        for addr, raw in cells.items():
+            if raw.startswith('='):
+                wb.active[addr] = raw
+            else:
+                try:
+                    wb.active[addr] = float(raw)
+                except ValueError:
+                    wb.active[addr] = raw
+        for c in cases:
+            wb.active[c['cell']] = c['formula']
+            assert wb.active[c['cell']].data_type == 'f'
+        wb.calculation.fullCalcOnLoad = True
+        wb.save(base / 'cases.xlsx')
+        pipe = 'financial%d' % os.getpid()
+        proc = subprocess.Popen([office, '--headless', '--invisible', '--norestore', '--nolockcheck',
+                                 '-env:UserInstallation=' + (base / 'profile').as_uri(),
+                                 '--accept=pipe,name=%s;urp;' % pipe],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                env=dict(os.environ, LC_ALL='C.UTF-8'), start_new_session=True)
+        desk = None
+        try:
+            local = uno.getComponentContext()
+            resolver = local.ServiceManager.createInstanceWithContext('com.sun.star.bridge.UnoUrlResolver', local)
+            context = None
+            for _ in range(120):
+                try:
+                    context = resolver.resolve('uno:pipe,name=%s;urp;StarOffice.ComponentContext' % pipe)
+                    break
+                except Exception:
+                    time.sleep(0.25)
+            assert context is not None, 'Calc did not answer on its pipe'
+            desk = context.ServiceManager.createInstanceWithContext('com.sun.star.frame.Desktop', context)
+            doc = desk.loadComponentFromURL((base / 'cases.xlsx').as_uri(), '_blank', 0, (prop('Hidden', True),))
+            doc.calculateAll()
+            general = doc.NumberFormats.getStandardFormat(0, Locale('en', 'US', ''))
+            sh = doc.Sheets.getByIndex(0)
+            shown = []
+            for c in cases:
+                cell = sh.getCellRangeByName(c['cell'])
+                cell.NumberFormat = general
+                shown.append(cell.getString())
+            doc.storeToURL((base / 'shown.csv').as_uri(), (
+                prop('FilterName', 'Text - txt - csv (StarCalc)'),
+                prop('FilterOptions', '44,34,76,1,,0,false,true,true')))
+            with (base / 'shown.csv').open(newline='') as stream:
+                grid = list(csv.reader(stream))
+            result = [grid[int(c['cell'][1:]) - 1][ord(c['cell'][0]) - ord('A')] for c in cases]
+            assert len(result) == len(cases) > 0 and result == shown, 'CSV differs from displayed String'
+            doc.close(True)
+            return version, result
+        finally:
+            if desk is not None:
+                try:
+                    desk.terminate()
+                except Exception:
+                    pass
+            try:
+                proc.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                proc.terminate()
+                proc.wait(timeout=15)
+
+
+def population():
+    cells = dict(A1='-100', A2='60', A3='60', B1='100', B2='200', B3='300',
+                 C1='0.1', C2='0.2', C3='-0.3', D1='-100', D3='60', D4='text',
+                 D5='60', E1='-100', F1='50', E2='25', F2='75',
+                 G1='=1/0', G2='=TRUE()', G3='="7"')
+    cases = []
+
+    def add(function, path, formula):
+        cases.append(dict(function=function, path=path, formula=formula,
+                          cell='H%d' % (len(cases) + 1)))
+
+    # ScGetPMT/FV/PV: rate==0, advance/arrear. The magnitude and sign
+    # partitions expose log1p cancellation and power overflow/domain exits.
+    for fn in ('PMT', 'FV', 'PV'):
+        for rate in ('0', '1E-10', '-0.01', '0.1'):
+            for nper in ('1', '2', '2.5', '360', '100000000'):
+                for typ in (0, 1):
+                    add(fn, 'rate=%s/nper=%s/type=%d' % (rate, nper, typ),
+                        '=%s(%s,%s,100,5,%d)' % (fn, rate, nper, typ))
+        for args in ('0.1,2,100', '0.1,2,100,5', '0.1,2,100,5,2',
+                     '0.1,2,100,5,-1', '0,0,100', '-1,2,100',
+                     '-1.1,2.5,100', '0.1,-2,100', '1E-10,10000,1E12'):
+            add(fn, 'defaults/bool/domain', '=%s(%s)' % (fn, args))
+    for args in ('0.1,2,100,-121', '0.1,2,1,-1.21'):
+        for typ in (0, 1):
+            f = 'PMT(%s,%d)' % (args, typ)
+            for expression in (f, f + '=0', '1/' + f):
+                add('PMT', 'pv-fv-cancellation/type=%d' % typ, '=' + expression)
+        add('PMT', 'issue-example/default-type', '=PMT(%s)' % args)
+
+    # With one period, PMT is -pv*(1+rate) in arrears and -pv in
+    # advance. Expose the denominator's near-zero accuracy through formula
+    # cancellation/equality; the shipped four-place display hides the raw error.
+    for rate, arrears in (('1E-10', '100.00000001'), ('-1E-10', '99.99999999')):
+        for typ, payment in ((0, arrears), (1, '100')):
+            residual = '(PMT(%s,1,100,0,%d)+%s)' % (rate, typ, payment)
+            for expression in (residual + '=0', '1/' + residual):
+                add('PMT', 'near-zero-denominator/one-period/type=%d' % typ, '=' + expression)
+
+    # ScNper: pv+fv==0 precedes rate==0, then advance/arrear logarithms.
+    for rate in ('0', '1E-10', '-0.01', '0.1'):
+        for typ in (0, 1):
+            for pmt, pv, fv in (('-10', '100', '0'), ('0', '100', '-100'),
+                                ('-10', '100', '-100'), ('-10', '1E12', '0')):
+                add('NPER', 'cancel/zero-rate/log/type=%d' % typ,
+                    '=NPER(%s,%s,%s,%s,%d)' % (rate, pmt, pv, fv, typ))
+    for args in ('0.1,-20,100', '0.1,-20,100,0', '0.1,-20,100,0,2',
+                 '0,0,100', '-1,-10,100', '-1.1,-10,100', '0.1,10,100'):
+        add('NPER', 'defaults/bool/domain', '=NPER(%s)' % args)
+
+    # ScGetIpmt: per==1 (advance/arrear), otherwise FV(per-2)-pmt versus
+    # FV(per-1); ScIpmt/ScPpmt reject per<1 and per>nper, without flooring.
+    for fn in ('IPMT', 'PPMT'):
+        for rate in ('0', '1E-10', '-0.01', '0.1'):
+            for typ in (0, 1):
+                for per in ('1', '1.5', '2', '360'):
+                    add(fn, 'rate=%s/per=%s/type=%d' % (rate, per, typ),
+                        '=%s(%s,%s,360,100,5,%d)' % (fn, rate, per, typ))
+        for args in ('0.1,1,2,100', '0.1,2,2,100,5', '0.1,1.5,2,100,5,2',
+                     '0.1,0,2,100', '0.1,3,2,100', '0,1,0,100',
+                     '-1,1,2,100', '-1.1,1.5,2,100', '1E-10,2,10000,1E12'):
+            add(fn, 'defaults/bool/per-domain/rate-domain', '=%s(%s)' % (fn, args))
+
+    # ScNPV: scalar and reference readers, horizontal range order, numeric
+    # cells only, ordered arguments and compensated cancellation.
+    for args in ('0,0.1,0.2,-0.3', '0,C1:C3', '0,A1:A3', '0.1,A1:A3',
+                 '1E-10,A1:A3', '-0.1,A1:A3', '0.1,D1:D5', '0.1,E1:F2',
+                 '0.1,A1,A2:A3,5', '0.1,G1', '0.1,G2:G3', '-1,A1:A3',
+                 '0.1,"text"', '0.1,1E16,1,-1E16', '0,1E16,1,-1E16'):
+        add('NPV', 'scalar/reference/order/domain', '=NPV(%s)' % args)
+
+    # ScIRR: default/-1/zero guesses, convergence/nonconvergence, zero
+    # derivative and 20-iteration limit; reference text/blank and column order.
+    for ref in ('A1:A3', 'B1:B3', 'D1:D5', 'E1:F2', 'G1:G3'):
+        for guess in ('', ',0', ',-1', ',-0.5', ',0.9'):
+            add('IRR', 'range/guess/convergence', '=IRR(%s%s)' % (ref, guess))
+    for ref, values in (('I1:I2', ('-100', '100')), ('J1:J2', ('-100', '1000000')),
+                        ('K1:K3', ('-800', '-400', '400')), ('L1:L3', ('0', '0', '0'))):
+        col = ref[0]
+        cells.update({col + str(i + 1): v for i, v in enumerate(values)})
+        for guess in ('', ',0'):
+            add('IRR', 'zero-adjust/large-root/zero-derivative', '=IRR(%s%s)' % (ref, guess))
+
+    # RateIteration: integer/fractional nper, zero/nonzero guess, boolean
+    # payment type, term/slope/step stopping, valid-domain and retry paths.
+    for nper in ('1', '2', '2.5', '360', '10000'):
+        for typ in (0, 1):
+            for guess in ('', ',0', ',-0.01', ',-1.1'):
+                add('RATE', 'integer/fractional/type/guess',
+                    '=RATE(%s,-10,100,5,%d%s)' % (nper, typ, guess))
+    for args in ('0,-10,100', '-1,-10,100', '1,0,0,1,0,0', '1,0,0,0,0,0',
+                 '2.5,0,100,-100,0,0', '2,-10,100,5,2', '2,-10,100',
+                 '2,-10,100,5', '360,-100,10000,0,0,0.1'):
+        add('RATE', 'domain/zero-slope/extreme-root/defaults', '=RATE(%s)' % args)
+    assert len({c['cell'] for c in cases}) == len(cases) > 0
+    return cells, cases
+
+
+def inputs_hash(cells, cases):
+    return hashlib.sha256(json.dumps([cells, cases], sort_keys=True).encode()).hexdigest()
+
+
+def tiny_source(source):
+    marker = '    if n == (floor of n):'
+    start = source.index('define _fmt(n) as:')
+    pos = source.index(marker, start)
+    source = source[:pos] + ('    if n != 0 and (abs of n) < 0.0001:\n'
+                            '        return _fmt_small of n\n') + source[pos:]
+    return source + '\n' + (ROOT / 'tests/issue_119_tiny_display.eigs').read_text()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', type=Path, default=ROOT / 'sheet.eigs')
+    parser.add_argument('--baseline', type=Path)
+    parser.add_argument('--record', type=Path)
+    args = parser.parse_args()
+    cells, cases = population()
+    frozen = json.loads(DATA.read_text())
+    assert frozen['main_commit'] == BASE
+    assert frozen['inputs_sha256'] == inputs_hash(cells, cases), 'population changed since measurement'
+    assert frozen['vendor_sha256'] == hashlib.sha256(VENDOR.read_bytes()).hexdigest()
+    version, calc = calc_text(cells, cases)
+    assert calc == frozen['calc'], 'recorded Calc displayed text changed'
+    if args.baseline:
+        baseline = args.baseline.read_text()
+        assert hashlib.sha256(baseline.encode()).hexdigest() == frozen['main_source_sha256']
+        assert sheet_text(cells, cases, baseline) == frozen['main'], 'main measurement changed'
+    source = args.source.read_text()
+    got = sheet_text(cells, cases, source)
+    rows = [dict(c, main=m, calc=w, candidate=g) for c, m, w, g in zip(cases, frozen['main'], calc, got)]
+    assert len(rows) == len(cases) == len(frozen['main']) == len(calc) == len(got) > 0
+    regressions = [r for r in rows if r['main'] == r['calc'] != r['candidate']]
+    fixed = [r for r in rows if r['main'] != r['candidate'] == r['calc']]
+    required = frozen['fixed_cells']
+    lost = [r for r in rows if r['cell'] in required and r['candidate'] != r['calc']]
+    unlisted = [r for r in fixed if r['cell'] not in required]
+    assert len(set(required)) == len(required) > 0
+    assert set(required) <= {r['cell'] for r in rows}
+    for fn, count in sorted(Counter(c['function'] for c in cases).items()):
+        print('%s: examined=%d' % (fn, count))
+    for r in fixed:
+        print('FIXED ' + json.dumps(r, sort_keys=True))
+    for r in rows:
+        if r['candidate'] != r['calc']:
+            print('DIFF ' + json.dumps(r, sort_keys=True))
+    witnesses = [dict(function='PMT', path='tiny-only', formula=f, cell='H%d' % (i + 1))
+                 for i, f in enumerate(('=PMT(0.1,2,100,-121)', '=PMT(0.1,2,1,-1.21)'))]
+    _, tiny_calc = calc_text({}, witnesses)
+    tiny = sheet_text({}, witnesses, tiny_source(source))
+    assert tiny_calc == ['0', '0']
+    tiny_bad = sum(a != b for a, b in zip(tiny, tiny_calc))
+    for c, g, w in zip(witnesses, tiny, tiny_calc):
+        print('TINY ' + json.dumps(dict(c, candidate=g, calc=w), sort_keys=True))
+    failed = bool(regressions or lost or unlisted or tiny_bad)
+    for r in regressions + lost + unlisted:
+        print('FAIL ' + json.dumps(r, sort_keys=True))
+    receipt = dict(examined=len(rows), per_function=dict(Counter(c['function'] for c in cases)),
+                   calc_version=version, baseline_commit=BASE, rows=rows, fixed_rows=fixed,
+                   new_differences=regressions, lost_fixed=lost, unlisted_fixed=unlisted,
+                   tiny=tiny, tiny_calc=tiny_calc, failed=failed,
+                   candidate_sha256=hashlib.sha256(source.encode()).hexdigest())
+    if args.record:
+        args.record.write_text(json.dumps(receipt, indent=2) + '\n')
+    print('issue_119_financial_calc: examined=%d main-differ=%d head-differ=%d new-vs-main=%d fixed=%d required-fixed=%d lost-fixed=%d unlisted-fixed=%d tiny=%d/2 failed=%d' % (
+        len(rows), sum(r['main'] != r['calc'] for r in rows), sum(r['candidate'] != r['calc'] for r in rows),
+        len(regressions), len(fixed), len(required), len(lost), len(unlisted), 2 - tiny_bad, failed))
+    return int(failed)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

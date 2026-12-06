@@ -1,0 +1,34 @@
+# Test-only #109 display witness. Never loaded by the shipped sheet.
+# Calc's unlimited-precision General output for small numbers (zformat.cxx
+# 2523-2551): retain up to 15 significant digits, prefer fixed notation down
+# to 1E-9 when rounding to 16 decimal places loses no significant accuracy.
+# Work with digits, rather than scaling by 10^exponent, even at DBL_MIN.
+define _fmt_small(n) as:
+    local a is abs of n
+    local dg is _lo_d2s of [a, 0, 14]
+    local neg is ""
+    if n < 0:
+        neg is "-"
+    local places is 0 - (floor of (_lo_log10 of a))
+    local fixed is false
+    if places <= 9:
+        fixed is _calc_approx_equal of [_calc_round of [a, 16], _calc_round of [a, places + 16]]
+    local out is ""
+    if fixed:
+        out is "0." + (_digits_frac of [dg, (len of dg.d) - dg.e - 1])
+    else:
+        out is char_at of [dg.d, 0]
+        if (len of dg.d) > 1:
+            out is out + "." + (substr of [dg.d, 1, (len of dg.d) - 1])
+    if (index_of of [out, "."]) >= 0:
+        loop while (ends_with of [out, "0"]):
+            out is substr of [out, 0, (len of out) - 1]
+        if (ends_with of [out, "."]):
+            out is substr of [out, 0, (len of out) - 1]
+    if not fixed:
+        local ex is str of (abs of dg.e)
+        if (len of ex) < 2:
+            ex is "0" + ex
+        out is out + "E-" + ex
+    return neg + out
+

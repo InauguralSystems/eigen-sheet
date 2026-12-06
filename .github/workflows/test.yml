@@ -105,6 +105,8 @@ jobs:
           # Use the variant artifact directly, rather than the mutable convenience
           # alias, so the oracle cannot accidentally run a non-zlib profile.
           echo "EIGENSCRIPT=$RUNNER_TEMP/eigs/build/zlib/eigenscript" >> "$GITHUB_ENV"
+      - name: Issue 119 financial source paths vs Calc displayed General text
+        run: python3 tests/issue_119_financial_calc.py
       - name: Differential oracle vs LibreOffice Calc (numeric)
         run: |
           python3 tests/diff_vs_calc.py; rc=$?
