@@ -255,3 +255,41 @@ witnesses that expose their arithmetic under the existing display. Tiny
 General display remains stopped under
 [#109](https://github.com/InauguralSystems/eigen-sheet/issues/109); this port
 does not enable it.
+
+## Financial arithmetic paths (#119, slice 1)
+
+PMT, FV, PV, NPER, IPMT and PPMT now follow the pinned Calc `interpr2.cxx`
+helpers. PMT uses `log1p` and `expm1`; PV retains Calc's negative powers;
+NPER tests `pv+fv==0` before the zero-rate case; advance IPMT/PPMT use
+`FV(per-2)-pmt`. Any nonzero payment type means advance. NPV and IRR use
+deferred compensated sums, skip empty/text referenced cells and retain
+Calc's row-major NPV versus column-major IRR order. IRR uses Calc's 20-step
+Newton iteration; RATE uses its analytic derivative, separate integer and
+fractional paths, and default-guess retries.
+
+The exact source is `tests/vendor/libreoffice-d1b4743f/interpr2-financial.cxx`;
+the inclusive ranges and hash are in its `SOURCE` file. The source-derived
+`tools/accumulation_inventory.py --check` gate covers every `+`/`-` token
+and compensated helper reference in `sheet.eigs`, with owning functions,
+reviewed dispositions and independently checked dispatch aliases.
+
+`tests/issue_119_financial_calc.py` generates its population from these
+source predicates and boundary classes. Its committed JSON records Calc's
+displayed text and pinned-main measurements for every row. Calc result cells
+are explicitly set to General after recalculation, and each shown-text CSV
+field must equal the cell's displayed String. The test requires no new
+mismatch on a row where main matched Calc and retains every measured fixed
+row. It prints every remaining mismatch without normalizing numbers or
+errors. The 390-row population retains 19 fixed rows, including a successful
+RATE default-guess retry with explicit-guess controls. The two PMT
+cancellation examples also run with the #109 tiny display
+in a temporary test module; both show `0` as Calc does.
+
+Full displayed-text parity is still incomplete. The shipped General display
+rounds most nonintegral results to four places, hides tiny residues, and
+differs from Calc's large scientific output. Explicit General renders logical
+control results as `1`/`0` in Calc while eigen-sheet prints `TRUE`/`FALSE`.
+Financial domain and convergence errors retain eigen-sheet tokens such as
+`#NUM!` or `#VALUE!` where Calc displays `Err:502`, `Err:523` or `Err:532`.
+The measured remaining differences are printed individually by the test;
+this slice does not assert arbitrary-input or unsupported matrix parity.

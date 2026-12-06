@@ -1,0 +1,1 @@
+Financial functions use LibreOffice Calc's arithmetic paths: stable PMT logarithms and exponentials, PV powers, NPER cancellation, advance IPMT/PPMT, compensated NPV/IRR sums and analytic RATE iterations. A source-derived arithmetic inventory and displayed-text financial differential guard these paths; the General display is unchanged.
