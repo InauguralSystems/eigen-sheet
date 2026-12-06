@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""#119 financial source paths against recorded AND live Calc displayed text.
+"""#119 financial source paths against recorded AND live Calc results.
 
 Population: cross the predicates in the pinned ScGetPMT/FV/PV, ScNper,
 ScGetIpmt, ScNPV/IRR and RateIteration paths with boundary classes. This
 enumerates source paths, not arbitrary numeric inputs. Both differential
-arms use main's unchanged display. Only the final two PMT witnesses enable
+display arms use main's unchanged display. A separate raw arm compares every
+numeric getValue() bit-for-bit and every error by worksheet category. Calc's
+original error codes are retained in the recording. Only the PMT witnesses enable
 the stopped #109 tiny formatter, in a temporary module inside this test.
 """
 import argparse
@@ -16,6 +18,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import struct
 import sys
 import tempfile
 import time
@@ -27,8 +30,27 @@ BASE = '977766e2bc443b4f367759b3d0bb94cb69ef8782'
 DATA = ROOT / 'tests/issue_119_financial_calc.json'
 VENDOR = ROOT / 'tests/vendor/libreoffice-d1b4743f/interpr2-financial.cxx'
 
+# The sheet exposes worksheet categories, not all of Calc's internal codes.
+# Retain each original Calc code in the fixture; do not merge every error.
+# IllegalArgument/IllegalParameter/NoValue are argument errors; failed numeric
+# operations and nonconvergence are #NUM!. Unknown codes/tokens fail closed.
+CALC_ERROR_KIND = {502: 'argument', 504: 'argument', 519: 'argument',
+                   503: 'numeric', 523: 'numeric', 532: 'division-by-zero',
+                   524: 'reference', 525: 'name', 32767: 'not-available'}
+SHEET_ERROR_KIND = {'#VALUE!': 'argument', '#NUM!': 'numeric',
+                    '#DIV/0!': 'division-by-zero', '#REF!': 'reference',
+                    '#NAME?': 'name', '#N/A': 'not-available'}
 
-def calc_text(cells, cases):
+
+def raw_equal(calc, candidate):
+    if calc['kind'] != candidate['kind']:
+        return False
+    if calc['kind'] == 'number':
+        return calc['bits'] == candidate['bits']
+    return CALC_ERROR_KIND[calc['code']] == SHEET_ERROR_KIND[candidate['token']]
+
+
+def calc_text(cells, cases, raw=False):
     """Formula strings -> xlsx -> Calc -> explicit General -> shown-text CSV.
 
     Financial formulas auto-select currency/percent on import. Reset General
@@ -52,14 +74,14 @@ def calc_text(cells, cases):
     with tempfile.TemporaryDirectory(prefix='sheet-financial-calc-') as tmp:
         base = Path(tmp)
         wb = openpyxl.Workbook()
-        for addr, raw in cells.items():
-            if raw.startswith('='):
-                wb.active[addr] = raw
+        for addr, input_value in cells.items():
+            if input_value.startswith('='):
+                wb.active[addr] = input_value
             else:
                 try:
-                    wb.active[addr] = float(raw)
+                    wb.active[addr] = float(input_value)
                 except ValueError:
-                    wb.active[addr] = raw
+                    wb.active[addr] = input_value
         for c in cases:
             wb.active[c['cell']] = c['formula']
             assert wb.active[c['cell']].data_type == 'f'
@@ -88,11 +110,14 @@ def calc_text(cells, cases):
             doc.calculateAll()
             general = doc.NumberFormats.getStandardFormat(0, Locale('en', 'US', ''))
             sh = doc.Sheets.getByIndex(0)
-            shown = []
+            shown, values = [], []
             for c in cases:
                 cell = sh.getCellRangeByName(c['cell'])
                 cell.NumberFormat = general
                 shown.append(cell.getString())
+                error = cell.getError()
+                values.append(dict(kind='error', code=error) if error else
+                              dict(kind='number', bits=struct.pack('>d', cell.getValue()).hex()))
             doc.storeToURL((base / 'shown.csv').as_uri(), (
                 prop('FilterName', 'Text - txt - csv (StarCalc)'),
                 prop('FilterOptions', '44,34,76,1,,0,false,true,true')))
@@ -101,7 +126,7 @@ def calc_text(cells, cases):
             result = [grid[int(c['cell'][1:]) - 1][ord(c['cell'][0]) - ord('A')] for c in cases]
             assert len(result) == len(cases) > 0 and result == shown, 'CSV differs from displayed String'
             doc.close(True)
-            return version, result
+            return (version, result, values) if raw else (version, result)
         finally:
             if desk is not None:
                 try:
@@ -113,6 +138,52 @@ def calc_text(cells, cases):
             except subprocess.TimeoutExpired:
                 proc.terminate()
                 proc.wait(timeout=15)
+
+
+def sheet_values(cells, cases, source):
+    """Read stored results through f64_bits, never through display or str(float).
+
+    Calc's getValue() exposes logical results as 0/1; unwrap the sheet's
+    logical storage wrapper to the same numeric value before encoding it.
+    Every worksheet error retains its actual token for the error-kind arm.
+    """
+    with tempfile.TemporaryDirectory(prefix='sheet-financial-raw-') as tmp:
+        base = Path(tmp)
+        module = base / 'eigs_modules/sheet'
+        module.mkdir(parents=True)
+        (module / 'sheet.eigs').write_text(source)
+        for name in ('pdf.eigs', 'eigs.json'):
+            shutil.copy(ROOT / name, module / name)
+        lines = ['import sheet', 's is sheet.new_sheet of null']
+        for addr, value in list(cells.items()) + [(c['cell'], c['formula']) for c in cases]:
+            lines.append('sheet.set_cell of [s, %s, %s]' % (json.dumps(addr), json.dumps(value)))
+        lines.append('sheet.recalc of s')
+        for c in cases:
+            addr = json.dumps(c['cell'])
+            lines += ['if (has_key of [s.err, %s]):' % addr,
+                      '    print of ("ERROR|" + s.err[%s])' % addr,
+                      'else:', '    local v is s.vals[%s]' % addr,
+                      '    if (type of v) == "dict":', '        v is v.b',
+                      '    if (type of v) == "num":',
+                      '        print of ("BITS|" + (str of (f64_bits of v)))',
+                      '    else:', '        print of ("NONNUMERIC|" + (str of v))']
+        app = base / 'app.eigs'
+        app.write_text('\n'.join(lines) + '\n')
+        from calc_formula_text import EIGS
+        p = subprocess.run([EIGS, str(app)], cwd=base, capture_output=True, text=True, timeout=180)
+        assert p.returncode == 0, p.stdout + p.stderr
+        outputs = p.stdout.splitlines()
+        assert len(outputs) == len(cases) > 0, 'raw population did not run completely'
+        values = []
+        for value in outputs:
+            tag, payload = value.split('|', 1)
+            if tag == 'BITS':
+                values.append(dict(kind='number', bits=struct.pack('>q', int(payload)).hex()))
+            elif tag == 'ERROR':
+                values.append(dict(kind='error', token=payload))
+            else:
+                values.append(dict(kind='nonnumeric', value=payload))
+        return values
 
 
 def population():
@@ -211,6 +282,20 @@ def population():
                  '2,-250,100,100', '2,-250,100,100,0,0.1',
                  '2,-250,100,100,0,0.3'):
         add('RATE', 'domain/zero-slope/extreme-root/defaults', '=RATE(%s)' % args)
+    # Source-path witnesses from the blind review. These hold the exact
+    # fractional domain clamp, integer validity, IRR step limit/zero cleanup,
+    # and PV's addition order; none relies on four-place display rounding.
+    cells.update(M1='-100', M2='1E10', N1='-100', N2='100.000001')
+    for fn, path, formula in (
+        ('RATE', 'fractional-guess-clamp', '=RATE(0.5,-10,100,5,0,-1.1)'),
+        ('IRR', 'twenty-step-limit', '=IRR(M1:M2)'),
+        ('IRR', 'explicit-zero-guess-cleanup', '=IRR(N1:N2,0)'),
+        ('PV', 'advance-term-order-half-ulp', '=PV(1,2,1,18014398509481984,1)'),
+        ('RATE', 'integer-root-minus-one-invalid', '=RATE(1,0,1,0,0,-1)'),
+        # Directly pin both signs of zero through Calc getValue/f64_bits.
+        ('PMT', 'negative-zero', '=PMT(0,2,0)'),
+        ('NPER', 'positive-zero-cancellation', '=NPER(0,0,100,-100)')):
+        add(fn, path, formula)
     assert len({c['cell'] for c in cases}) == len(cases) > 0
     return cells, cases
 
@@ -239,16 +324,21 @@ def main():
     assert frozen['main_commit'] == BASE
     assert frozen['inputs_sha256'] == inputs_hash(cells, cases), 'population changed since measurement'
     assert frozen['vendor_sha256'] == hashlib.sha256(VENDOR.read_bytes()).hexdigest()
-    version, calc = calc_text(cells, cases)
+    version, calc, calc_values = calc_text(cells, cases, raw=True)
     assert calc == frozen['calc'], 'recorded Calc displayed text changed'
+    assert calc_values == frozen['calc_raw'], 'recorded Calc bits/error codes changed'
     if args.baseline:
         baseline = args.baseline.read_text()
         assert hashlib.sha256(baseline.encode()).hexdigest() == frozen['main_source_sha256']
         assert sheet_text(cells, cases, baseline) == frozen['main'], 'main measurement changed'
     source = args.source.read_text()
     got = sheet_text(cells, cases, source)
-    rows = [dict(c, main=m, calc=w, candidate=g) for c, m, w, g in zip(cases, frozen['main'], calc, got)]
+    stored = sheet_values(cells, cases, source)
+    rows = [dict(c, main=m, calc=w, candidate=g, calc_raw=cv, candidate_raw=sv)
+            for c, m, w, g, cv, sv in zip(cases, frozen['main'], calc, got, calc_values, stored)]
     assert len(rows) == len(cases) == len(frozen['main']) == len(calc) == len(got) > 0
+    assert len(stored) == len(calc_values) == len(rows)
+    raw_bad = [r for r in rows if not raw_equal(r['calc_raw'], r['candidate_raw'])]
     regressions = [r for r in rows if r['main'] == r['calc'] != r['candidate']]
     fixed = [r for r in rows if r['main'] != r['candidate'] == r['calc']]
     required = frozen['fixed_cells']
@@ -271,19 +361,24 @@ def main():
     tiny_bad = sum(a != b for a, b in zip(tiny, tiny_calc))
     for c, g, w in zip(witnesses, tiny, tiny_calc):
         print('TINY ' + json.dumps(dict(c, candidate=g, calc=w), sort_keys=True))
-    failed = bool(regressions or lost or unlisted or tiny_bad)
+    failed = bool(regressions or lost or unlisted or tiny_bad or raw_bad)
+    for r in raw_bad:
+        print('RAW-FAIL ' + json.dumps(r, sort_keys=True))
     for r in regressions + lost + unlisted:
         print('FAIL ' + json.dumps(r, sort_keys=True))
     receipt = dict(examined=len(rows), per_function=dict(Counter(c['function'] for c in cases)),
                    calc_version=version, baseline_commit=BASE, rows=rows, fixed_rows=fixed,
                    new_differences=regressions, lost_fixed=lost, unlisted_fixed=unlisted,
+                   raw_numeric=sum(v['kind'] == 'number' for v in calc_values),
+                   raw_errors=sum(v['kind'] == 'error' for v in calc_values), raw_differences=raw_bad,
                    tiny=tiny, tiny_calc=tiny_calc, failed=failed,
                    candidate_sha256=hashlib.sha256(source.encode()).hexdigest())
     if args.record:
         args.record.write_text(json.dumps(receipt, indent=2) + '\n')
-    print('issue_119_financial_calc: examined=%d main-differ=%d head-differ=%d new-vs-main=%d fixed=%d required-fixed=%d lost-fixed=%d unlisted-fixed=%d tiny=%d/2 failed=%d' % (
+    print('issue_119_financial_calc: examined=%d main-differ=%d head-differ=%d new-vs-main=%d fixed=%d required-fixed=%d lost-fixed=%d unlisted-fixed=%d tiny=%d/2 raw-numeric=%d raw-errors=%d raw-differ=%d failed=%d' % (
         len(rows), sum(r['main'] != r['calc'] for r in rows), sum(r['candidate'] != r['calc'] for r in rows),
-        len(regressions), len(fixed), len(required), len(lost), len(unlisted), 2 - tiny_bad, failed))
+        len(regressions), len(fixed), len(required), len(lost), len(unlisted), 2 - tiny_bad,
+        receipt['raw_numeric'], receipt['raw_errors'], len(raw_bad), failed))
     return int(failed)
 
 

@@ -1779,6 +1779,10 @@ define _eval_factor_raw(st) as:
                 local guess is 0.1
                 if nfa >= 2:
                     guess is _to_num of [st, _arg_scalar of [st, fa[1]]]
+                # Calc retains argument/reference errors before iteration;
+                # do not replace a cashflow error with nonconvergence.
+                if st.err != "":
+                    return 0
                 local ir is _fin_irr of [icf, guess]
                 if not ir.ok:
                     st.err is "#NUM!"
@@ -1815,6 +1819,12 @@ define _eval_factor_raw(st) as:
                 local rg is 0.1
                 if nfa >= 6:
                     rg is _to_num of [st, _arg_scalar of [st, fa[5]]]
+                if st.err != "":
+                    return 0
+                # ScRate rejects nonpositive nper as IllegalArgument.
+                if r0 <= 0:
+                    st.err is "#VALUE!"
+                    return 0
                 local rr is _fin_rate of [r0, r1, r2, r3, r4, rg, nfa < 6]
                 if not rr.ok:
                     st.err is "#NUM!"

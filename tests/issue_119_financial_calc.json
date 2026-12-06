@@ -1,7 +1,7 @@
 {
   "main_commit": "977766e2bc443b4f367759b3d0bb94cb69ef8782",
   "main_source_sha256": "609a9e969dacd070b28fca98ea8c29b6748b2437652e91df9855a33d54f16c8a",
-  "inputs_sha256": "c7da2c8231074d929782337cc0c4f89ba82a70b4ad53fe122e82e8eb0affadf1",
+  "inputs_sha256": "c40e2cfca2d74c941c32983b7c2f34079cb9318a6b413e5bbbf8396e8785c034",
   "vendor_sha256": "0b356da216dff9923f35aea61836656cd071dd87b0578e3f086b19dc7f170ba8",
   "calc_version": "LibreOffice 24.2.7.2 420(Build:2)",
   "cells": {
@@ -34,7 +34,11 @@
     "K3": "400",
     "L1": "0",
     "L2": "0",
-    "L3": "0"
+    "L3": "0",
+    "M1": "-100",
+    "M2": "1E10",
+    "N1": "-100",
+    "N2": "100.000001"
   },
   "cases": [
     {
@@ -2376,6 +2380,48 @@
       "path": "domain/zero-slope/extreme-root/defaults",
       "formula": "=RATE(2,-250,100,100,0,0.3)",
       "cell": "H390"
+    },
+    {
+      "function": "RATE",
+      "path": "fractional-guess-clamp",
+      "formula": "=RATE(0.5,-10,100,5,0,-1.1)",
+      "cell": "H391"
+    },
+    {
+      "function": "IRR",
+      "path": "twenty-step-limit",
+      "formula": "=IRR(M1:M2)",
+      "cell": "H392"
+    },
+    {
+      "function": "IRR",
+      "path": "explicit-zero-guess-cleanup",
+      "formula": "=IRR(N1:N2,0)",
+      "cell": "H393"
+    },
+    {
+      "function": "PV",
+      "path": "advance-term-order-half-ulp",
+      "formula": "=PV(1,2,1,18014398509481984,1)",
+      "cell": "H394"
+    },
+    {
+      "function": "RATE",
+      "path": "integer-root-minus-one-invalid",
+      "formula": "=RATE(1,0,1,0,0,-1)",
+      "cell": "H395"
+    },
+    {
+      "function": "PMT",
+      "path": "negative-zero",
+      "formula": "=PMT(0,2,0)",
+      "cell": "H396"
+    },
+    {
+      "function": "NPER",
+      "path": "positive-zero-cancellation",
+      "formula": "=NPER(0,0,100,-100)",
+      "cell": "H397"
     }
   ],
   "calc": [
@@ -2768,7 +2814,14 @@
     "0.00968924582258194",
     "2",
     "Err:523",
-    "2"
+    "2",
+    "-1",
+    "Err:523",
+    "0",
+    "-4503599627370497",
+    "Err:523",
+    "0",
+    "0"
   ],
   "main": [
     "-105",
@@ -3160,8 +3213,1606 @@
     "0.0097",
     "-1.5",
     "-1.5",
-    "2"
+    "2",
+    "#NUM!",
+    "99999999",
+    "0",
+    "-4503599627370498",
+    "-1",
+    "0",
+    "#NUM!"
   ],
+  "calc_raw": [
+    {
+      "kind": "number",
+      "bits": "c05a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c04a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c04a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c045000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c045000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "beb19db7358bd307"
+    },
+    {
+      "kind": "number",
+      "bits": "beb19db7358bd307"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a4000000abcc8"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a3fffffff768f"
+    },
+    {
+      "kind": "number",
+      "bits": "c04a4000000fd672"
+    },
+    {
+      "kind": "number",
+      "bits": "c04a40000004903b"
+    },
+    {
+      "kind": "number",
+      "bits": "c0450000000eb5d4"
+    },
+    {
+      "kind": "number",
+      "bits": "c04500000005b0db"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaafc85869"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaafc053fd"
+    },
+    {
+      "kind": "number",
+      "bits": "beb1b227829a2f3a"
+    },
+    {
+      "kind": "number",
+      "bits": "beb1b2278292958a"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a433b79890cee"
+    },
+    {
+      "kind": "number",
+      "bits": "c049e1c4d2f9915e"
+    },
+    {
+      "kind": "number",
+      "bits": "c04a24b22018887d"
+    },
+    {
+      "kind": "number",
+      "bits": "c044a88e6efc740a"
+    },
+    {
+      "kind": "number",
+      "bits": "c044ddf9e47889e6"
+    },
+    {
+      "kind": "number",
+      "bits": "bfb4362b69c0149c"
+    },
+    {
+      "kind": "number",
+      "bits": "bfb46a6f157c33d9"
+    },
+    {
+      "kind": "number",
+      "bits": "bfa999999999999a"
+    },
+    {
+      "kind": "number",
+      "bits": "bfa9dbcc48676f32"
+    },
+    {
+      "kind": "number",
+      "bits": "c05cc00000000001"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a22e8ba2e8ba3"
+    },
+    {
+      "kind": "number",
+      "bits": "c04e000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c04b45d1745d1746"
+    },
+    {
+      "kind": "number",
+      "bits": "c04883313ff57c29"
+    },
+    {
+      "kind": "number",
+      "bits": "c04648b868b09f6b"
+    },
+    {
+      "kind": "number",
+      "bits": "c024000000000008"
+    },
+    {
+      "kind": "number",
+      "bits": "c0222e8ba2e8ba44"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "c04ccf3cf3cf3cf4"
+    },
+    {
+      "kind": "number",
+      "bits": "c04e000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c04b45d1745d1746"
+    },
+    {
+      "kind": "number",
+      "bits": "c04b45d1745d1746"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "4047cf3cf3cf3cf4"
+    },
+    {
+      "kind": "number",
+      "bits": "c197d784c80520e8"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c202a05f20280000"
+    },
+    {
+      "kind": "number",
+      "bits": "c202a05f20280000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400022b4b770"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400022bf7437"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00022b4b770"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00022bf7437"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe0002b61e54c"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe0002b6f5145"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a01ddc0cd9"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a01de39996"
+    },
+    {
+      "kind": "number",
+      "bits": "c202b84b23a375d9"
+    },
+    {
+      "kind": "number",
+      "bits": "c202b84b23ab8020"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a3cccccccccd3"
+    },
+    {
+      "kind": "number",
+      "bits": "c059fcccccccccd3"
+    },
+    {
+      "kind": "number",
+      "bits": "c0697cd0e5604193"
+    },
+    {
+      "kind": "number",
+      "bits": "c0693d22d0e5604b"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fa0214c9da32f"
+    },
+    {
+      "kind": "number",
+      "bits": "c06f50baa498fc9c"
+    },
+    {
+      "kind": "number",
+      "bits": "c0c301e6de31f10b"
+    },
+    {
+      "kind": "number",
+      "bits": "c0c2d13e54bc84fa"
+    },
+    {
+      "kind": "number",
+      "bits": "c0c3880000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c0c3560000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a600000000006"
+    },
+    {
+      "kind": "number",
+      "bits": "c05ce00000000007"
+    },
+    {
+      "kind": "number",
+      "bits": "c06b0199999999a0"
+    },
+    {
+      "kind": "number",
+      "bits": "c06da199999999a2"
+    },
+    {
+      "kind": "number",
+      "bits": "c0713676c8832f30"
+    },
+    {
+      "kind": "number",
+      "bits": "c072e4f53ab6724b"
+    },
+    {
+      "kind": "number",
+      "bits": "c3a63a23bdcfa253"
+    },
+    {
+      "kind": "number",
+      "bits": "c3a8705299ee7bb7"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "c06a400000000006"
+    },
+    {
+      "kind": "number",
+      "bits": "c06b0199999999a0"
+    },
+    {
+      "kind": "number",
+      "bits": "c06da199999999a2"
+    },
+    {
+      "kind": "number",
+      "bits": "c06da199999999a2"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c059000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "4065b1b810ecf56f"
+    },
+    {
+      "kind": "number",
+      "bits": "c341c379e58f740a"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c202a05f20280000"
+    },
+    {
+      "kind": "number",
+      "bits": "c202a05f20280000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400022b3a490"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a3fffffff7690"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00022b3a490"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00011598d90"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe0002b608db4"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe0001a0676b4"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a012f153d6"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a012dff9bf"
+    },
+    {
+      "kind": "number",
+      "bits": "c202889c0113aa14"
+    },
+    {
+      "kind": "number",
+      "bits": "c202889c011ba003"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a83e0f83e0fb2"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a433b79890cee"
+    },
+    {
+      "kind": "number",
+      "bits": "c06a048b7aca0294"
+    },
+    {
+      "kind": "number",
+      "bits": "c069c39266c156c8"
+    },
+    {
+      "kind": "number",
+      "bits": "c0703919a413e0b1"
+    },
+    {
+      "kind": "number",
+      "bits": "c0701063b729cfd0"
+    },
+    {
+      "kind": "number",
+      "bits": "c11625b4447187d9"
+    },
+    {
+      "kind": "number",
+      "bits": "c115ed094736b260"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "c057dd1745d1745f"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a22e8ba2e8ba3"
+    },
+    {
+      "kind": "number",
+      "bits": "c06635f34e47ef16"
+    },
+    {
+      "kind": "number",
+      "bits": "c0686152832c6e05"
+    },
+    {
+      "kind": "number",
+      "bits": "c06afe89c40816ee"
+    },
+    {
+      "kind": "number",
+      "bits": "c06da4fbf408e70f"
+    },
+    {
+      "kind": "number",
+      "bits": "c08f3ffffffffff4"
+    },
+    {
+      "kind": "number",
+      "bits": "c0912ffffffffffa"
+    },
+    {
+      "kind": "number",
+      "bits": "c08f400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c091300000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c065b1b810ecf56f"
+    },
+    {
+      "kind": "number",
+      "bits": "c06635f34e47ef16"
+    },
+    {
+      "kind": "number",
+      "bits": "c0686152832c6e05"
+    },
+    {
+      "kind": "number",
+      "bits": "c0686152832c6e05"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "406a400000000006"
+    },
+    {
+      "kind": "number",
+      "bits": "c341c378bb82b9b3"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "4024000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "42374876e8000000"
+    },
+    {
+      "kind": "number",
+      "bits": "4024000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "42374876e8000000"
+    },
+    {
+      "kind": "number",
+      "bits": "402400001b9cb064"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "402400001b9cb064"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "4022f770e0c3f845"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "40a01be52b1e39ad"
+    },
+    {
+      "kind": "number",
+      "bits": "402326331930ea6a"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "40a01de52b1e3122"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "403928aae9c5e2d7"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "401d1714f6039ee6"
+    },
+    {
+      "kind": "number",
+      "bits": "401d1714f6039ee6"
+    },
+    {
+      "kind": "number",
+      "bits": "4019703e3d38ccb2"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "c01d1714f6039ee6"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "be45798ee2308c3a"
+    },
+    {
+      "kind": "number",
+      "bits": "be45718a7632f651"
+    },
+    {
+      "kind": "number",
+      "bits": "be4569860a356068"
+    },
+    {
+      "kind": "number",
+      "bits": "3e002d80609e7e4a"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "be45718a7640062b"
+    },
+    {
+      "kind": "number",
+      "bits": "be4569860a427042"
+    },
+    {
+      "kind": "number",
+      "bits": "3e002d805fcd80a2"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3fefd3b1f24d12a3"
+    },
+    {
+      "kind": "number",
+      "bits": "3fefa79cbee86660"
+    },
+    {
+      "kind": "number",
+      "bits": "bfa97344f0ef30c3"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff012ff5dee096a"
+    },
+    {
+      "kind": "number",
+      "bits": "3feff9778a887c19"
+    },
+    {
+      "kind": "number",
+      "bits": "bfa9b514819719fc"
+    },
+    {
+      "kind": "number",
+      "bits": "c024000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c024000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c024000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c0222e8ba2e8ba2d"
+    },
+    {
+      "kind": "number",
+      "bits": "c0222e8ba2e8ba2d"
+    },
+    {
+      "kind": "number",
+      "bits": "40334f2094f20950"
+    },
+    {
+      "kind": "number",
+      "bits": "c024000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c013fffffffffffc"
+    },
+    {
+      "kind": "number",
+      "bits": "c01b7d42c95ede07"
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "number",
+      "bits": "4059000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "c058ff5c28fa3d61"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaa50b90f8"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaa50f932e"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaa5139564"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaab049c46c"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaafc053fd"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaa5078ec2"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaa50b90f8"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaab041c000"
+    },
+    {
+      "kind": "number",
+      "bits": "bff14362b69c014a"
+    },
+    {
+      "kind": "number",
+      "bits": "bff12d3bafc28a9b"
+    },
+    {
+      "kind": "number",
+      "bits": "bff117311610347a"
+    },
+    {
+      "kind": "number",
+      "bits": "bf9df223c521f0ea"
+    },
+    {
+      "kind": "number",
+      "bits": "bfb46a6f157c33d9"
+    },
+    {
+      "kind": "number",
+      "bits": "bff159a64f45cca8"
+    },
+    {
+      "kind": "number",
+      "bits": "bff14362b69c014a"
+    },
+    {
+      "kind": "number",
+      "bits": "bf9e3f9352c29b6c"
+    },
+    {
+      "kind": "number",
+      "bits": "bd10000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "bd10000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "bd10000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c024000000000008"
+    },
+    {
+      "kind": "number",
+      "bits": "c0222e8ba2e8ba44"
+    },
+    {
+      "kind": "number",
+      "bits": "bd27000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "bd27000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c03c666666666672"
+    },
+    {
+      "kind": "number",
+      "bits": "c047cf3cf3cf3cf4"
+    },
+    {
+      "kind": "number",
+      "bits": "c04b800000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c047d6291b313b85"
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "number",
+      "bits": "c059000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "c197d783380f5e58"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "4034000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "400e0d76abf2ebb0"
+    },
+    {
+      "kind": "number",
+      "bits": "4033ffffffaa19c2"
+    },
+    {
+      "kind": "number",
+      "bits": "4046a23d1a566306"
+    },
+    {
+      "kind": "number",
+      "bits": "400e0d76abf2ebb0"
+    },
+    {
+      "kind": "number",
+      "bits": "40346c0ee5b8469d"
+    },
+    {
+      "kind": "number",
+      "bits": "401cafc2bb67e106"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "3fed1745d1745d17"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 504
+    },
+    {
+      "kind": "number",
+      "bits": "43166bdc834e870f"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f8669f"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f866a2"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f8669f"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f866a2"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f8669c"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f8669f"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f866a2"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f8669f"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f866a2"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f8669c"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc8e1594afee370"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc8e1594afee4bf"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc8e1594afee370"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc8e1594afee4b8"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc8e1594afee4bd"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "bca8ff9904000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "40c3878000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "40c3878000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe0000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "bfee666666666666"
+    },
+    {
+      "kind": "number",
+      "bits": "bfee666666666666"
+    },
+    {
+      "kind": "number",
+      "bits": "bfee666666666666"
+    },
+    {
+      "kind": "number",
+      "bits": "bfee666666666666"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "bfe7116082c45a31"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe7116082c459da"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe7116082c459f3"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "bfe34ab5f01ffc71"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe34ab5f01ffc70"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe34ab5f01ffc70"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "3fb9999999999990"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555556"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555556"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555536"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555556"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555536"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555555"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555555"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555556"
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "bfe427ae28f3339a"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe7116082c45a31"
+    },
+    {
+      "kind": "number",
+      "bits": "3f83d7f48f727895"
+    },
+    {
+      "kind": "number",
+      "bits": "4000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "4000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "bff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c330000000000001"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    }
+  ],
+  "raw_codec": "IEEE-754 binary64 big-endian hex; original Calc getError codes",
   "fixed_cells": [
     "H92",
     "H93",
@@ -3179,8 +4830,16 @@
     "H175",
     "H196",
     "H281",
+    "H326",
+    "H327",
+    "H328",
+    "H329",
+    "H330",
     "H336",
     "H382",
-    "H388"
+    "H388",
+    "H391",
+    "H394",
+    "H397"
   ]
 }
