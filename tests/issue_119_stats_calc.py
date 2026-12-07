@@ -123,6 +123,11 @@ def population():
     cells.update(reviewer['cells'])
     for case in reviewer['cases']:
         add(case['function'], case['path'], case['formula'][1:])
+    fix1 = json.loads((ROOT / 'tests/issue_119_stats_fix1.json').read_text())
+    assert not (set(cells) & set(fix1['cells'])), 'fix1 fixture overlaps original input cells'
+    cells.update(fix1['cells'])
+    for case in fix1['cases']:
+        add(case['function'], case['path'], case['formula'][1:])
     assert len({c['cell'] for c in cases})==len(cases)>0
     return cells,cases
 
@@ -145,7 +150,7 @@ def main():
     assert frozen['inputs_sha256'] == inputs_hash(cells, cases), 'population changed since measurement'
     for name, sha in frozen['vendor_sha256'].items():
         assert hashlib.sha256((VENDOR / name).read_bytes()).hexdigest() == sha, name
-    assert len(frozen['vendor_sha256']) == 10
+    assert len(frozen['vendor_sha256']) == 14
     version, calc, calc_values = calc_text(cells, cases, raw=True)
     drifts = calc_drifts(cases, frozen['calc'], calc, frozen['calc_raw'], calc_values)
     if args.baseline:

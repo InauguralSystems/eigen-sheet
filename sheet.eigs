@@ -1343,10 +1343,9 @@ define _stats_wild_match(s, pattern) as:
         local wild is ch == "*" or ch == "?"
         if ch == "~" and i + 1 < (len of pattern):
             local nextch is char_at of [pattern, i + 1]
-            if nextch == "*" or nextch == "?" or nextch == "~":
-                ch is nextch
-                wild is false
-                i is i + 1
+            ch is nextch
+            wild is false
+            i is i + 1
         append of [tokens, {"ch": ch, "wild": wild}]
         i is i + 1
     local si is 0
@@ -1370,6 +1369,27 @@ define _stats_wild_match(s, pattern) as:
     loop while pi < (len of tokens) and tokens[pi].wild and tokens[pi].ch == "*":
         pi is pi + 1
     return pi == (len of tokens)
+
+# FillInExcelSyntax keeps the original query string beside IsNumberFormat's
+# numeric value. This measured en-US subset handles logical words, spaces and
+# signs; it deliberately does not change the general reader or COUNTIF(S).
+define _stats_query_number(text) as:
+    local normalized is _trim of text
+    local upper is str_upper of normalized
+    if upper == "TRUE":
+        return 1
+    if upper == "FALSE":
+        return 0
+    local sign is 1
+    if (len of normalized) > 0 and ((char_at of [normalized, 0]) == "+" or (char_at of [normalized, 0]) == "-"):
+        if (char_at of [normalized, 0]) == "-":
+            sign is -1
+        normalized is _trim of (substr of [normalized, 1, (len of normalized) - 1])
+        if (len of normalized) == 0 or (char_at of [normalized, 0]) == "+" or (char_at of [normalized, 0]) == "-":
+            return null
+    if (_is_number of normalized) == 1:
+        return sign * (num of normalized)
+    return null
 
 define _stats_query(cell, criterion) as:
     local op is "="
@@ -1396,11 +1416,14 @@ define _stats_query(cell, criterion) as:
         value is cell.v
         if (_is_bool of value) == 1:
             value is value.b
-    local numeric is not by_string or (_is_number of text) == 1
+    local parsed_number is null
+    if by_string:
+        parsed_number is _stats_query_number of text
+    local numeric is not by_string or parsed_number != null
     if numeric and (type of value) == "num":
         local target is criterion
         if by_string:
-            target is num of text
+            target is parsed_number
         elif (_is_bool of target) == 1:
             target is target.b
         local equal is _calc_approx_equal of [value, target]
@@ -1420,6 +1443,12 @@ define _stats_query(cell, criterion) as:
     if not by_string:
         return false
     if op == "=" or op == "<>":
+        # ScQueryEvaluator's text path uses GetInputString with the cell's
+        # logical format, whereas compareByValue above uses its numeric value.
+        if cell.k != "err" and (_is_bool of cell.v) == 1:
+            value is "FALSE"
+            if cell.v.b != 0:
+                value is "TRUE"
         local matched is _stats_wild_match of [str_lower of (_to_text of value), str_lower of text]
         if op == "<>":
             return not matched

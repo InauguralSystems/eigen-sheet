@@ -19,7 +19,7 @@ MEDIAN uses GetMedian's even arithmetic (upper middle plus lower, divided by 2).
 
 The issue permits measurement in place of a plain port. These are explicit alternatives, not claims of complete LibreOffice implementation:
 
-- IF(S) criteria: Calc uses SvNumberFormatter, document search settings and ICU collation/text search. `_stats_query`/`_stats_wild_match` implement the measured number/text/blank/error, approxEqual, ASCII case and wildcard forms for this application's fixed worksheet model. Locale/date/percent criterion parsing and alternate regexp/document settings are not transliterated. The permanent population measures each of the four functions separately.
+- IF(S) criteria: Calc uses SvNumberFormatter, document search settings and ICU collation/text search. `_stats_query`/`_stats_wild_match` are measured alternatives for the fixed worksheet model, held to the cases in the permanent population for each of the four functions. This includes logical words and cells, ASCII spaces/signs on numeric criteria, approxEqual and wildcard escapes. Locale/date/percent/currency parsing, numeric input-string formatting, ICU ordering and alternate regexp/document settings are not transliterated.
 - MEDIAN/PERCENTILE selection: `_stats_select` models libstdc++ introselect (median-of-three partition, insertion finish, heap fallback) instead of calling C++ nth_element. GetMedian and GetPercentile then use the source's first lower-partition maximum / upper-partition minimum scans. This selection implementation is a measured alternative: sorting was refuted by signed-zero tie probes. The repaired reader retains zero signs. Independent 144-row and 880-row zero-tie populations match the local Calc stored bits; permanent coverage retains the independent source paths, all 124 independently generated scalar tie cases and all four-zero reference patterns.
 - SUMPRODUCT matrix transport: typed cell states replace Calc's special error NaNs and ElementNaN. This is measured through numeric/text/blank/error cells, scalar/single/double references, reverse products and dimensions. It does not implement upstream external/reference-list arrays absent from this parser.
 
@@ -27,7 +27,7 @@ No worksheet function in the requested first group is silently deferred. These a
 
 ## Exact upstream excerpts
 
-Headers are retained; all excerpt body lines are byte-for-byte upstream. Existing Kahan and approxSub/approxFloor excerpts are reused. `SOURCE` and format_code_classes.py check all 30 vendor hashes.
+Headers are retained; all excerpt body lines are byte-for-byte upstream. Existing Kahan and approxSub/approxFloor excerpts are reused. `SOURCE` and format_code_classes.py check all 34 vendor hashes.
 
 | Local file | Upstream file and inclusive lines | SHA256 |
 |---|---|---|
@@ -41,6 +41,30 @@ Headers are retained; all excerpt body lines are byte-for-byte upstream. Existin
 | `interpr4-stats-read.cxx` | `sc/source/core/tool/interpr4.cxx`: 179-283, 1804-1809 | `d1824d36550a6e82692f6d380cb1bb88de2f40fb2b36460747138acec6e1dbee` |
 | `interpre-stats.hxx` | `sc/source/core/inc/interpre.hxx`: 62-68, 1016-1017, 1150-1166 | `aa78d091ffec6cc6914ca6ac60f7200e66a03c67fd3b4ea5b041fb1c494849c1` |
 | `queryiter-stats.cxx` | `sc/source/core/data/queryiter.cxx`: 124-178, 872-904, 1321-1341 | `6cca0abdd69399c6e0d6364c82233faca273d5602efd2fdf1db7912b91682742` |
+| `cellform-stats-input.cxx` | `sc/source/core/tool/cellform.cxx`: 129-183 | `0847c9185adca2954b21ac75cd49e03664da54daf8692fbc77ace38089c36243` |
+| `zforlist-stats-input.cxx` | `svl/source/numbers/zforlist.cxx`: 1656-1720 | `683ae50fe98340de0f1495e502aea00ef1d4623580e4288b7bde7fb8f9e55fb3` |
+| `zforfind-stats-input.cxx` | `svl/source/numbers/zforfind.cxx`: 573-596, 2380-2405, 2968-2990, 3400-3434, 3853-3881, 4100-4119 | `eaa46bf31ae2431aa5334e9cb9d8b726ed8d4b2418a85c96324e0aa579adc7ae` |
+| `textsearch-stats-input.cxx` | `i18npool/source/search/textsearch.cxx`: 1193-1218 | `8223125af1b55a19064ad1be18f58f95c516accb6fe3f008e1fb92d37038374b` |
+
+## Criteria input rules (fix round 1)
+
+ScQueryEvaluator::isQueryByValue/compareByValue (`queryevaluator.cxx:150-281`) read a numeric formula result, including logical 1/0. For text equality/wildcards, getCellString (`:285-335`) instead calls ScCellFormat::GetInputString (`cellform.cxx:129-183`) with the cell format and filtering enabled. SvNumberFormatter::GetInputLineString (`zforlist.cxx:1656-1720`) retains that format; the logical output branch (`zformat.cxx:2482-2490`, already vendored) produces TRUE/FALSE. Thus numeric 1 and logical TRUE agree on numeric queries but differ on `T*` and `1*`. This does not change COUNTIF(S).
+
+FillInExcelSyntax (`queryparam.cxx:204-298`) extracts the operator, retains the original criterion string, and calls IsNumberFormat to set a separate ByValue/mfVal. The scanner uppercases its input (`zforfind.cxx:3853-3881`), recognizes logical words after stripping spaces (`:573-596,3400-3434`) and produces 1/0 (`:4100-4119`). ScanStartString/ScanEndString (`:2380-2405,2968-2990`) accept surrounding blanks and a leading sign. `_stats_query_number` models these measured ASCII forms without changing `_is_number` or replacing the original string used for text-cell matching.
+
+TextSearch::WildcardSrchFrwrd (`textsearch.cxx:1193-1218`) consumes the character after an escape unconditionally when one exists. The matcher therefore drops `~` before an ordinary letter as well as before `*`, `?` and `~`; a final unpaired escape remains literal.
+
+The permanent additions cross all four conditional functions with logical/numeric/text cells, each comparison operator and logical/numeric/string criteria; escape subjects and positions; and spaced/signed numeric forms. Separate numeric SUMPRODUCT rows distinguish forward products by stored bits. A 64-element median-of-three killer reaches rank 16 through the selection heap fallback (`PERCENTILE(BD1:BD64,16/63)`); a scratch mutation of that fallback is required to fail the live test.
+
+Measured alternatives remaining (not transliterated):
+
+- `"50%"`: locale/percent recognition remains outside the implemented criterion parser.
+- `"$1"`: currency recognition remains outside the implemented criterion parser.
+- ICU collation for `<`/`>` on text (also `<=`/`>=`): the comparator uses the application's text ordering.
+- Non-ASCII criteria: Unicode case folding, wildcard code points and collation are unverified.
+- Numeric input-string formatting: for example `"1E+16*"` on a 1E16 cell remains different from Calc.
+
+Each residual is outside the permanent raw-parity population; no arbitrary-input query parity is claimed.
 
 ## Development measurements
 

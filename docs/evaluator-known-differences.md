@@ -345,8 +345,8 @@ are outside the measured population. These are explicit measurement alternatives
 under #119, not unrestricted Calc parity. COUNTIF(S), pivot and status reducers
 keep their separate existing paths.
 
-`tests/issue_119_stats_calc.py` records and checks 1230 source-path rows, with
-873 numeric stored values compared bit-for-bit to live Calc and 357 error
+`tests/issue_119_stats_calc.py` records and checks 3340 source-path rows, with
+2551 numeric stored values compared bit-for-bit to live Calc and 789 error
 results compared by the same categories as the financial test. A recording
 change prints CALC-DRIFT; head-versus-live raw inequality still fails. Both
 ordinary and test-only tiny display arms preserve main-match coverage and
@@ -355,7 +355,7 @@ display columns with `--baseline`. Twelve tiny witnesses cover the function
 groups, including the exact AVERAGE(0.1,0.2,-0.3) cancellation. The production
 display and shared test-only tiny formatter are unchanged.
 
-At the local measurement, 102 ordinary display differences remain: 23 error-spelling
+In the original 1230-row population, 102 ordinary display differences remain: 23 error-spelling
 rows, 10 hidden tiny numeric results, and 69 other numeric precision/notation
 rows. The tiny arm leaves 92 display differences. Every one is printed by the
 test and retained in the receipt; raw-differ=0. Ordinary fixed rows=273,
@@ -376,3 +376,19 @@ where Calc prints Err:504. Unmatched IF(S) value-range errors do not propagate.
 The historical error-precedence tables above remain measurements of their
 stated old Main source; the corresponding statistical first-range-error cases
 are now covered by the live test.
+
+The fix-round population adds logical cells and words, every comparison operator,
+ASCII spaces/signs on numeric criteria, and wildcard escapes before ordinary
+letters and special characters. Logical cells retain 1/0 for numeric queries and
+TRUE/FALSE for text queries, following Calc's separate value and input-string
+paths. COUNTIF(S) keep their existing behavior. Numeric SUMPRODUCT argument-order
+rows and an adversarial selection input hold the formerly unreached heap path.
+
+The following criteria behavior remains measured or explicitly unverified,
+rather than a transliteration of Calc's formatter/search services:
+
+- `"50%"`: percent parsing is not implemented in the conditional-sum/average criterion reader.
+- `"$1"`: currency parsing is not implemented in that reader.
+- ICU collation for `<`/`>` on text, including `<=`/`>=`, is not implemented.
+- Non-ASCII criterion case folding, wildcard handling and ordering remain unverified.
+- Numeric input-string formatting differs, for example `"1E+16*"` against a 1E16 cell.

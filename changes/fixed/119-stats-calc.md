@@ -1,1 +1,2 @@
 Align AVERAGE, conditional sums and averages, SUMPRODUCT, variance/standard deviation, MEDIAN and PERCENTILE with pinned Calc arithmetic and source-path measurements, guarded by live stored-value and display comparisons.
+Conditional sums and averages now distinguish logical cells' numeric values from their TRUE/FALSE query strings, recognize logical words and spaced/signed numeric criteria, and escape ordinary letters with `~` as Calc does. Permanent live-Calc rows also witness numeric SUMPRODUCT argument order and the selection heap fallback.
