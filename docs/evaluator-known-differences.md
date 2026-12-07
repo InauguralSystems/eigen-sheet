@@ -290,7 +290,8 @@ mismatch on a row where main matched Calc and retains every measured fixed
 row. It prints every remaining mismatch without normalizing numbers or
 errors. Display checks retain the recorded main results and fixed-row list;
 where live Calc's displayed text drifts from the recording, that row uses the
-live display instead. A separate arm compares every numeric row bit-for-bit
+live display instead. Rows where main matches live Calc are also protected;
+CI re-measures the recorded main column from its pinned base source. A separate arm compares every numeric row bit-for-bit
 with live Calc's `getValue()` on the same machine, including both signs of zero,
 and compares worksheet error
 categories through explicit code/token mappings. Original Calc codes remain
@@ -301,7 +302,8 @@ Recorded raw values remain provenance: a difference from live Calc prints a
 `CALC-DRIFT` row and count without itself failing the test. It does not replace
 the strict head-versus-live comparison with a tolerance.
 These categories do not preserve every distinction in Calc's internal error
-codes. The 415-row population retains 40 displayed-text fixed rows, including a successful
+codes. The 417-row population retains 42 displayed-text fixed rows, including text-guess
+precedence over IRR range errors and a successful
 RATE default-guess retry with explicit-guess controls. The two PMT
 cancellation examples also run with the #109 tiny display
 in a temporary test module; both show `0` as Calc does.
