@@ -356,6 +356,12 @@ def population():
     for args in ('V1:W2,V3', 'V3,X1:Y2', 'AA1:AA4,X3', 'X3,AB1:AB4',
                  'V1:W2,"text"', '"text",V1:W2'):
         add('NPV', 'first-argument-error/scalar-and-range', '=NPV(0.1,%s)' % args)
+    # ScIRR 1427 reads the optional guess before traversing the range.
+    # Text guesses must win over range errors for both range dimensions;
+    # D4 is the existing text cell (C1 remains numeric for the NPV rows).
+    cells.update(AE1='-100', AE2='=1/0', AE3='=NA()', AE4='60', AE5='60')
+    for formula in ('=IRR(V1:W2,"x")', '=IRR(AE1:AE5,D4)'):
+        add('IRR', 'text-guess-before-range-error/dimensions', formula)
     assert len({c['cell'] for c in cases}) == len(cases) > 0
     return cells, cases
 

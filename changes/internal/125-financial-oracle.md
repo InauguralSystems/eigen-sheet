@@ -1,0 +1,1 @@
+- The financial Calc oracle covers text guesses before IRR range errors in rectangular and single-column ranges (#125).

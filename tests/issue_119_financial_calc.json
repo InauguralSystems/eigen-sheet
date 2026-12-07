@@ -1,7 +1,7 @@
 {
   "main_commit": "977766e2bc443b4f367759b3d0bb94cb69ef8782",
   "main_source_sha256": "609a9e969dacd070b28fca98ea8c29b6748b2437652e91df9855a33d54f16c8a",
-  "inputs_sha256": "441962262de12d619f2e6de02aed9d306e83fb10dd6130c6d606278024cac352",
+  "inputs_sha256": "688d8db63e19e4e0a353e260a3e7c2ad358bf73516322ca25531558305cc302f",
   "vendor_sha256": "0b356da216dff9923f35aea61836656cd071dd87b0578e3f086b19dc7f170ba8",
   "calc_version": "LibreOffice 24.2.7.2 420(Build:2)",
   "cells": {
@@ -56,7 +56,12 @@
     "AB3": "=1/0",
     "AB4": "60",
     "V3": "=1/0",
-    "X3": "=NA()"
+    "X3": "=NA()",
+    "AE1": "-100",
+    "AE2": "=1/0",
+    "AE3": "=NA()",
+    "AE4": "60",
+    "AE5": "60"
   },
   "cases": [
     {
@@ -2548,6 +2553,18 @@
       "path": "first-argument-error/scalar-and-range",
       "formula": "=NPV(0.1,\"text\",V1:W2)",
       "cell": "H415"
+    },
+    {
+      "function": "IRR",
+      "path": "text-guess-before-range-error/dimensions",
+      "formula": "=IRR(V1:W2,\"x\")",
+      "cell": "H416"
+    },
+    {
+      "function": "IRR",
+      "path": "text-guess-before-range-error/dimensions",
+      "formula": "=IRR(AE1:AE5,D4)",
+      "cell": "H417"
     }
   ],
   "calc": [
@@ -2965,7 +2982,9 @@
     "#DIV/0!",
     "#N/A",
     "#N/A",
-    "Err:504"
+    "Err:504",
+    "#VALUE!",
+    "#VALUE!"
   ],
   "main": [
     "-105",
@@ -3382,7 +3401,9 @@
     "#N/A",
     "#DIV/0!",
     "#DIV/0!",
-    "#DIV/0!"
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A"
   ],
   "calc_raw": [
     {
@@ -5044,6 +5065,14 @@
     {
       "kind": "error",
       "code": 504
+    },
+    {
+      "kind": "error",
+      "code": 519
+    },
+    {
+      "kind": "error",
+      "code": 519
     }
   ],
   "raw_codec": "IEEE-754 binary64 big-endian hex; original Calc getError codes",
@@ -5087,6 +5116,8 @@
     "H411",
     "H412",
     "H413",
-    "H414"
+    "H414",
+    "H416",
+    "H417"
   ]
 }
