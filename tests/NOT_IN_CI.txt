@@ -13,3 +13,4 @@ tests/format_code_bindings.py  # metadata/body helper checked by format_code_sec
 tests/format_code_support_sample.py  # run by hand against LibreOffice 24.2.7.2 with a fixed builder seed and an independent critic seed; hosted Calc versions vary
 tests/format_code_plants.py  # one-time red/restored calibration when the formatter grammar or its checks change; serial mutation of the working tree
 tests/issue_119_criteria_matrix.py  # input generator and live Calc input postcondition imported and executed by CI's issue_119_stats_calc.py; no standalone entry point or expected-result implementation
+tests/issue_119_stats_critic_deps.py  # all four live Calc entry/order variants are imported and executed by CI's issue_119_stats_calc.py; standalone mode runs that same dependency arm for diagnosis and fault plants

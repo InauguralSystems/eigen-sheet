@@ -258,7 +258,10 @@ def main():
             print(prefix + 'FAIL ' + json.dumps(row, sort_keys=True))
     for row in drifts.values():
         print('CALC-DRIFT ' + json.dumps(row, sort_keys=True))
-    failed = bool(known_bad or raw_bad or groups[0] or groups[2] or groups[3] or tiny_groups[0]
+    from issue_119_stats_critic_deps import check as check_dependencies
+    dependency_rows, dependency_bad = check_dependencies(
+        source, args.baseline.read_text() if args.baseline else None, raw_equal)
+    failed = bool(dependency_bad or known_bad or raw_bad or groups[0] or groups[2] or groups[3] or tiny_groups[0]
                   or tiny_groups[2] or tiny_groups[3] or witness_bad)
     receipt = dict(examined=len(cases), per_function=dict(Counter(c['function'] for c in cases)),
         calc_version=version, baseline_commit=BASE, rows=rows, raw_differences=raw_bad,
@@ -269,7 +272,8 @@ def main():
         tiny_lost=tiny_groups[2], tiny_unlisted=tiny_groups[3], tiny_witness_bad=witness_bad,
         calc_drifts=list(drifts.values()), calc_drift_count=len(drifts), failed=failed,
         candidate_sha256=hashlib.sha256(source.encode()).hexdigest(),
-        criteria_known_differ=known_rows, criteria_known_differ_changed=known_bad)
+        criteria_known_differ=known_rows, criteria_known_differ_changed=known_bad,
+        dependency_rows=dependency_rows, dependency_failures=dependency_bad)
     if args.record:
         args.record.write_text(json.dumps(receipt, indent=2) + '\n')
     print('issue_119_stats_calc: examined=%d raw-numeric=%d raw-errors=%d raw-differ=%d '
