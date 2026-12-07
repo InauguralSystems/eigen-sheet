@@ -134,6 +134,8 @@ def population():
     cells.update(matrix_cells)
     for case in matrix_cases:
         add(case['function'], case['path'], case['formula'][1:])
+    add('SUMIF', 'referee/first-group-more-than-three-digits',
+        'SUMIF(CA1:CA21,"1000,000",CB1:CB21)')
     assert len({c['cell'] for c in cases})==len(cases)>0
     return cells,cases
 
