@@ -118,6 +118,11 @@ def population():
             add(fn,'numeric-limits/signed-zero',f'{fn}({args})')
     for k in ('0','0.5','1'):
         add('PERCENTILE','tiny/order-statistics',f'PERCENTILE(I1:J2,{k})')
+    reviewer = json.loads((ROOT / 'tests/issue_119_stats_reviewer.json').read_text())
+    assert not (set(cells) & set(reviewer['cells'])), 'review fixture overlaps original input cells'
+    cells.update(reviewer['cells'])
+    for case in reviewer['cases']:
+        add(case['function'], case['path'], case['formula'][1:])
     assert len({c['cell'] for c in cases})==len(cases)>0
     return cells,cases
 

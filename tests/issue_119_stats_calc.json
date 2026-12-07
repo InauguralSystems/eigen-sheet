@@ -1,7 +1,7 @@
 {
   "main_commit": "15f0a9e4a1651ba6b32bd56340b3a7acb81bcc92",
   "main_source_sha256": "f30b65e92cac6b68fd67b25744631e47a8144f7bff5790ddb58eef438c5069ef",
-  "inputs_sha256": "c3ca268da2ff00ed3ddd2dea2c946c1161956bcb80282701c5222f29f3aa2690",
+  "inputs_sha256": "323b449fc34b814ba23fdd98c5fbc5d9ed5a01f5120dfcb54601c43d033c2b65",
   "calc_version": "LibreOffice 24.2.7.2 420(Build:2)",
   "vendor_sha256": {
     "interpr1-stats.cxx": "7b268c3dd46c5b1a09e29c5151fd36ff3d4f6666ebf59b87fa5d8dd28811126c",
@@ -117,7 +117,95 @@
     "U8": "80",
     "U9": "90",
     "U10": "100",
-    "U11": "110"
+    "U11": "110",
+    "V1": "=-0",
+    "V2": "=0*-1",
+    "V3": "=-1E-300*1E-300",
+    "V4": "0",
+    "V5": "1",
+    "V6": "-1",
+    "W1": "=1/0",
+    "W2": "=NA()",
+    "X1": "=NA()",
+    "X2": "=1/0",
+    "Y1": "1",
+    "Y2": "1",
+    "Y3": "1",
+    "Y4": "1",
+    "Y5": "1",
+    "Y6": "1",
+    "Z1": "text",
+    "Z2": "text",
+    "AA1": "1E308",
+    "AA2": "1E-308",
+    "AB1": "1",
+    "AB2": "1",
+    "AC1": "1",
+    "AC2": "1",
+    "V1000": "=0",
+    "V1001": "=0",
+    "V1002": "=0",
+    "V1003": "=0",
+    "V1008": "=-0",
+    "V1009": "=0",
+    "V1010": "=0",
+    "V1011": "=0",
+    "V1016": "=0",
+    "V1017": "=-0",
+    "V1018": "=0",
+    "V1019": "=0",
+    "V1024": "=-0",
+    "V1025": "=-0",
+    "V1026": "=0",
+    "V1027": "=0",
+    "V1032": "=0",
+    "V1033": "=0",
+    "V1034": "=-0",
+    "V1035": "=0",
+    "V1040": "=-0",
+    "V1041": "=0",
+    "V1042": "=-0",
+    "V1043": "=0",
+    "V1048": "=0",
+    "V1049": "=-0",
+    "V1050": "=-0",
+    "V1051": "=0",
+    "V1056": "=-0",
+    "V1057": "=-0",
+    "V1058": "=-0",
+    "V1059": "=0",
+    "V1064": "=0",
+    "V1065": "=0",
+    "V1066": "=0",
+    "V1067": "=-0",
+    "V1072": "=-0",
+    "V1073": "=0",
+    "V1074": "=0",
+    "V1075": "=-0",
+    "V1080": "=0",
+    "V1081": "=-0",
+    "V1082": "=0",
+    "V1083": "=-0",
+    "V1088": "=-0",
+    "V1089": "=-0",
+    "V1090": "=0",
+    "V1091": "=-0",
+    "V1096": "=0",
+    "V1097": "=0",
+    "V1098": "=-0",
+    "V1099": "=-0",
+    "V1104": "=-0",
+    "V1105": "=0",
+    "V1106": "=-0",
+    "V1107": "=-0",
+    "V1112": "=0",
+    "V1113": "=-0",
+    "V1114": "=-0",
+    "V1115": "=-0",
+    "V1120": "=-0",
+    "V1121": "=-0",
+    "V1122": "=-0",
+    "V1123": "=-0"
   },
   "cases": [
     {
@@ -5411,6 +5499,2094 @@
       "path": "tiny/order-statistics",
       "formula": "=PERCENTILE(I1:J2,1)",
       "cell": "H882"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(-0)",
+      "cell": "H883"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(-0)",
+      "cell": "H884"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(-0)",
+      "cell": "H885"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(-0)",
+      "cell": "H886"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(-0)",
+      "cell": "H887"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-0,0)",
+      "cell": "H888"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-0,0.5)",
+      "cell": "H889"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-0,1)",
+      "cell": "H890"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(-0.0)",
+      "cell": "H891"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(-0.0)",
+      "cell": "H892"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(-0.0)",
+      "cell": "H893"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(-0.0)",
+      "cell": "H894"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(-0.0)",
+      "cell": "H895"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-0.0,0)",
+      "cell": "H896"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-0.0,0.5)",
+      "cell": "H897"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-0.0,1)",
+      "cell": "H898"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(V1)",
+      "cell": "H899"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(V1)",
+      "cell": "H900"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(V1)",
+      "cell": "H901"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(V1)",
+      "cell": "H902"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(V1)",
+      "cell": "H903"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1,0)",
+      "cell": "H904"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1,0.5)",
+      "cell": "H905"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1,1)",
+      "cell": "H906"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(V2)",
+      "cell": "H907"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(V2)",
+      "cell": "H908"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(V2)",
+      "cell": "H909"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(V2)",
+      "cell": "H910"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(V2)",
+      "cell": "H911"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V2,0)",
+      "cell": "H912"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V2,0.5)",
+      "cell": "H913"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V2,1)",
+      "cell": "H914"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(V3)",
+      "cell": "H915"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(V3)",
+      "cell": "H916"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(V3)",
+      "cell": "H917"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(V3)",
+      "cell": "H918"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(V3)",
+      "cell": "H919"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V3,0)",
+      "cell": "H920"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V3,0.5)",
+      "cell": "H921"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V3,1)",
+      "cell": "H922"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(V1:V3)",
+      "cell": "H923"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(V1:V3)",
+      "cell": "H924"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(V1:V3)",
+      "cell": "H925"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(V1:V3)",
+      "cell": "H926"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(V1:V3)",
+      "cell": "H927"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1:V3,0)",
+      "cell": "H928"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1:V3,0.5)",
+      "cell": "H929"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1:V3,1)",
+      "cell": "H930"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(V1:V4)",
+      "cell": "H931"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(V1:V4)",
+      "cell": "H932"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(V1:V4)",
+      "cell": "H933"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(V1:V4)",
+      "cell": "H934"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(V1:V4)",
+      "cell": "H935"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1:V4,0)",
+      "cell": "H936"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1:V4,0.5)",
+      "cell": "H937"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1:V4,1)",
+      "cell": "H938"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(-1,-0,1)",
+      "cell": "H939"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(-1,-0,1)",
+      "cell": "H940"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(-1,-0,1)",
+      "cell": "H941"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(-1,-0,1)",
+      "cell": "H942"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(-1,-0,1)",
+      "cell": "H943"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-1,-0,1,0)",
+      "cell": "H944"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-1,-0,1,0.5)",
+      "cell": "H945"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-1,-0,1,1)",
+      "cell": "H946"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(1,-0,-1)",
+      "cell": "H947"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(1,-0,-1)",
+      "cell": "H948"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(1,-0,-1)",
+      "cell": "H949"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(1,-0,-1)",
+      "cell": "H950"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(1,-0,-1)",
+      "cell": "H951"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(1,-0,-1,0)",
+      "cell": "H952"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(1,-0,-1,0.5)",
+      "cell": "H953"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(1,-0,-1,1)",
+      "cell": "H954"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(V6,V1,V5)",
+      "cell": "H955"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(V6,V1,V5)",
+      "cell": "H956"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(V6,V1,V5)",
+      "cell": "H957"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(V6,V1,V5)",
+      "cell": "H958"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(V6,V1,V5)",
+      "cell": "H959"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V6,V1,V5,0)",
+      "cell": "H960"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V6,V1,V5,0.5)",
+      "cell": "H961"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V6,V1,V5,1)",
+      "cell": "H962"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(1/0,NA())",
+      "cell": "H963"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(NA(),1/0)",
+      "cell": "H964"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(\"x\",1/0)",
+      "cell": "H965"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(1/0,\"x\")",
+      "cell": "H966"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(W1:W2,X1:X2)",
+      "cell": "H967"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(W1,X1)",
+      "cell": "H968"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(W1:W1,X1:X1)",
+      "cell": "H969"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(W1:W2,Z1:Z2)",
+      "cell": "H970"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(1/0,NA())",
+      "cell": "H971"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(NA(),1/0)",
+      "cell": "H972"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(W1:X2)",
+      "cell": "H973"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(W2:X2)",
+      "cell": "H974"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(1E308,1E308,-1E308,-1E308)",
+      "cell": "H975"
+    },
+    {
+      "function": "VAR",
+      "path": "independent-review/source-path",
+      "formula": "=VAR(1/0,NA())",
+      "cell": "H976"
+    },
+    {
+      "function": "VAR",
+      "path": "independent-review/source-path",
+      "formula": "=VAR(NA(),1/0)",
+      "cell": "H977"
+    },
+    {
+      "function": "VAR",
+      "path": "independent-review/source-path",
+      "formula": "=VAR(W1:X2)",
+      "cell": "H978"
+    },
+    {
+      "function": "VAR",
+      "path": "independent-review/source-path",
+      "formula": "=VAR(W2:X2)",
+      "cell": "H979"
+    },
+    {
+      "function": "VAR",
+      "path": "independent-review/source-path",
+      "formula": "=VAR(1E308,1E308,-1E308,-1E308)",
+      "cell": "H980"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(1/0,NA())",
+      "cell": "H981"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(NA(),1/0)",
+      "cell": "H982"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(W1:X2)",
+      "cell": "H983"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(W2:X2)",
+      "cell": "H984"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(1E308,1E308,-1E308,-1E308)",
+      "cell": "H985"
+    },
+    {
+      "function": "STDEV",
+      "path": "independent-review/source-path",
+      "formula": "=STDEV(1/0,NA())",
+      "cell": "H986"
+    },
+    {
+      "function": "STDEV",
+      "path": "independent-review/source-path",
+      "formula": "=STDEV(NA(),1/0)",
+      "cell": "H987"
+    },
+    {
+      "function": "STDEV",
+      "path": "independent-review/source-path",
+      "formula": "=STDEV(W1:X2)",
+      "cell": "H988"
+    },
+    {
+      "function": "STDEV",
+      "path": "independent-review/source-path",
+      "formula": "=STDEV(W2:X2)",
+      "cell": "H989"
+    },
+    {
+      "function": "STDEV",
+      "path": "independent-review/source-path",
+      "formula": "=STDEV(1E308,1E308,-1E308,-1E308)",
+      "cell": "H990"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(1/0,NA())",
+      "cell": "H991"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(NA(),1/0)",
+      "cell": "H992"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(W1:X2)",
+      "cell": "H993"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(W2:X2)",
+      "cell": "H994"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(1E308,1E308,-1E308,-1E308)",
+      "cell": "H995"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(1/0,NA())",
+      "cell": "H996"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(NA(),1/0)",
+      "cell": "H997"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(W1:X2)",
+      "cell": "H998"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(W2:X2)",
+      "cell": "H999"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(1E308,1E308,-1E308,-1E308)",
+      "cell": "H1000"
+    },
+    {
+      "function": "SUMIF",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIF(Y1,1,V1)",
+      "cell": "H1001"
+    },
+    {
+      "function": "SUMIF",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIF(Y1:Y3,1,V1:V3)",
+      "cell": "H1002"
+    },
+    {
+      "function": "SUMIF",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIF(Y1:Y4,1,V1:V4)",
+      "cell": "H1003"
+    },
+    {
+      "function": "SUMIF",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIF(AB1:AC2,1,W1:X2)",
+      "cell": "H1004"
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIF(Y1,1,V1)",
+      "cell": "H1005"
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIF(Y1:Y3,1,V1:V3)",
+      "cell": "H1006"
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIF(Y1:Y4,1,V1:V4)",
+      "cell": "H1007"
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIF(AB1:AC2,1,W1:X2)",
+      "cell": "H1008"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(V1,Y1,1)",
+      "cell": "H1009"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(V1:V3,Y1:Y3,1)",
+      "cell": "H1010"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(V1:V4,Y1:Y4,1)",
+      "cell": "H1011"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(W1:X2,AB1:AC2,1)",
+      "cell": "H1012"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(V1,Y1,1)",
+      "cell": "H1013"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(V1:V3,Y1:Y3,1)",
+      "cell": "H1014"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(V1:V4,Y1:Y4,1)",
+      "cell": "H1015"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(W1:X2,AB1:AC2,1)",
+      "cell": "H1016"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(W1,Y1,0,Y2,1/0)",
+      "cell": "H1017"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(W1,Y1,1/0,Y2,NA())",
+      "cell": "H1018"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(W1,Y1,NA(),Y2,1/0)",
+      "cell": "H1019"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(W1,Y1,0,Y2,W1)",
+      "cell": "H1020"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(W1,Y1,0,Y2,X1)",
+      "cell": "H1021"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(W1,Y1,0,Y2,1/0)",
+      "cell": "H1022"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(W1,Y1,1/0,Y2,NA())",
+      "cell": "H1023"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(W1,Y1,NA(),Y2,1/0)",
+      "cell": "H1024"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(W1,Y1,0,Y2,W1)",
+      "cell": "H1025"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(W1,Y1,0,Y2,X1)",
+      "cell": "H1026"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0)",
+      "cell": "H1027"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,1)",
+      "cell": "H1028"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0)",
+      "cell": "H1029"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,1)",
+      "cell": "H1030"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0)",
+      "cell": "H1031"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,1)",
+      "cell": "H1032"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0)",
+      "cell": "H1033"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,1)",
+      "cell": "H1034"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0)",
+      "cell": "H1035"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,1)",
+      "cell": "H1036"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0)",
+      "cell": "H1037"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,1)",
+      "cell": "H1038"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0)",
+      "cell": "H1039"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,1)",
+      "cell": "H1040"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0)",
+      "cell": "H1041"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,1)",
+      "cell": "H1042"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0)",
+      "cell": "H1043"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,1)",
+      "cell": "H1044"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0)",
+      "cell": "H1045"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,1)",
+      "cell": "H1046"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0)",
+      "cell": "H1047"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,1)",
+      "cell": "H1048"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0)",
+      "cell": "H1049"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,1)",
+      "cell": "H1050"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0)",
+      "cell": "H1051"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,1)",
+      "cell": "H1052"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0)",
+      "cell": "H1053"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,1)",
+      "cell": "H1054"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0,0)",
+      "cell": "H1055"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,0,1)",
+      "cell": "H1056"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0,-0)",
+      "cell": "H1057"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,-0,1)",
+      "cell": "H1058"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0,0)",
+      "cell": "H1059"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,0,1)",
+      "cell": "H1060"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0,-0)",
+      "cell": "H1061"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,-0,1)",
+      "cell": "H1062"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0,0)",
+      "cell": "H1063"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,0,1)",
+      "cell": "H1064"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0,-0)",
+      "cell": "H1065"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,-0,1)",
+      "cell": "H1066"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0,0)",
+      "cell": "H1067"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,0,1)",
+      "cell": "H1068"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0,-0)",
+      "cell": "H1069"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,-0,1)",
+      "cell": "H1070"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0,0)",
+      "cell": "H1071"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,0,1)",
+      "cell": "H1072"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0,-0)",
+      "cell": "H1073"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,-0,1)",
+      "cell": "H1074"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0,0)",
+      "cell": "H1075"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,0,1)",
+      "cell": "H1076"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0,-0)",
+      "cell": "H1077"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,-0,1)",
+      "cell": "H1078"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0,0)",
+      "cell": "H1079"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,0,1)",
+      "cell": "H1080"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0,-0)",
+      "cell": "H1081"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,-0,1)",
+      "cell": "H1082"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0,0)",
+      "cell": "H1083"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,0,1)",
+      "cell": "H1084"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0,-0)",
+      "cell": "H1085"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,-0,1)",
+      "cell": "H1086"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0,0,0)",
+      "cell": "H1087"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,0,0,1)",
+      "cell": "H1088"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0,0,-0)",
+      "cell": "H1089"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,0,-0,1)",
+      "cell": "H1090"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0,-0,0)",
+      "cell": "H1091"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,-0,0,1)",
+      "cell": "H1092"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0,-0,-0)",
+      "cell": "H1093"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,-0,-0,1)",
+      "cell": "H1094"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0,0,0)",
+      "cell": "H1095"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,0,0,1)",
+      "cell": "H1096"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0,0,-0)",
+      "cell": "H1097"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,0,-0,1)",
+      "cell": "H1098"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0,-0,0)",
+      "cell": "H1099"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,-0,0,1)",
+      "cell": "H1100"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0,-0,-0)",
+      "cell": "H1101"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,-0,-0,1)",
+      "cell": "H1102"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0,0,0)",
+      "cell": "H1103"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,0,0,1)",
+      "cell": "H1104"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0,0,-0)",
+      "cell": "H1105"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,0,-0,1)",
+      "cell": "H1106"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0,-0,0)",
+      "cell": "H1107"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,-0,0,1)",
+      "cell": "H1108"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0,-0,-0)",
+      "cell": "H1109"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,-0,-0,1)",
+      "cell": "H1110"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0,0,0)",
+      "cell": "H1111"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,0,0,1)",
+      "cell": "H1112"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0,0,-0)",
+      "cell": "H1113"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,0,-0,1)",
+      "cell": "H1114"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0,-0,0)",
+      "cell": "H1115"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,-0,0,1)",
+      "cell": "H1116"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0,-0,-0)",
+      "cell": "H1117"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,-0,-0,1)",
+      "cell": "H1118"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0,0,0)",
+      "cell": "H1119"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,0,0,1)",
+      "cell": "H1120"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0,0,-0)",
+      "cell": "H1121"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,0,-0,1)",
+      "cell": "H1122"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0,-0,0)",
+      "cell": "H1123"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,-0,0,1)",
+      "cell": "H1124"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0,-0,-0)",
+      "cell": "H1125"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,-0,-0,1)",
+      "cell": "H1126"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0,0,0)",
+      "cell": "H1127"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,0,0,1)",
+      "cell": "H1128"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0,0,-0)",
+      "cell": "H1129"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,0,-0,1)",
+      "cell": "H1130"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0,-0,0)",
+      "cell": "H1131"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,-0,0,1)",
+      "cell": "H1132"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0,-0,-0)",
+      "cell": "H1133"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,-0,-0,1)",
+      "cell": "H1134"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0,0,0)",
+      "cell": "H1135"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,0,0,1)",
+      "cell": "H1136"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0,0,-0)",
+      "cell": "H1137"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,0,-0,1)",
+      "cell": "H1138"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0,-0,0)",
+      "cell": "H1139"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,-0,0,1)",
+      "cell": "H1140"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0,-0,-0)",
+      "cell": "H1141"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,-0,-0,1)",
+      "cell": "H1142"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0,0,0)",
+      "cell": "H1143"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,0,0,1)",
+      "cell": "H1144"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0,0,-0)",
+      "cell": "H1145"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,0,-0,1)",
+      "cell": "H1146"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0,-0,0)",
+      "cell": "H1147"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,-0,0,1)",
+      "cell": "H1148"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0,-0,-0)",
+      "cell": "H1149"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,-0,-0,1)",
+      "cell": "H1150"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1000:V1003)",
+      "cell": "H1151"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1000:V1003,0)",
+      "cell": "H1152"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1000:V1003,0.25)",
+      "cell": "H1153"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1000:V1003,0.5)",
+      "cell": "H1154"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1000:V1003,1)",
+      "cell": "H1155"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1008:V1011)",
+      "cell": "H1156"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1008:V1011,0)",
+      "cell": "H1157"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1008:V1011,0.25)",
+      "cell": "H1158"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1008:V1011,0.5)",
+      "cell": "H1159"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1008:V1011,1)",
+      "cell": "H1160"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1016:V1019)",
+      "cell": "H1161"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1016:V1019,0)",
+      "cell": "H1162"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1016:V1019,0.25)",
+      "cell": "H1163"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1016:V1019,0.5)",
+      "cell": "H1164"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1016:V1019,1)",
+      "cell": "H1165"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1024:V1027)",
+      "cell": "H1166"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1024:V1027,0)",
+      "cell": "H1167"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1024:V1027,0.25)",
+      "cell": "H1168"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1024:V1027,0.5)",
+      "cell": "H1169"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1024:V1027,1)",
+      "cell": "H1170"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1032:V1035)",
+      "cell": "H1171"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1032:V1035,0)",
+      "cell": "H1172"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1032:V1035,0.25)",
+      "cell": "H1173"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1032:V1035,0.5)",
+      "cell": "H1174"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1032:V1035,1)",
+      "cell": "H1175"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1040:V1043)",
+      "cell": "H1176"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1040:V1043,0)",
+      "cell": "H1177"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1040:V1043,0.25)",
+      "cell": "H1178"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1040:V1043,0.5)",
+      "cell": "H1179"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1040:V1043,1)",
+      "cell": "H1180"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1048:V1051)",
+      "cell": "H1181"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1048:V1051,0)",
+      "cell": "H1182"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1048:V1051,0.25)",
+      "cell": "H1183"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1048:V1051,0.5)",
+      "cell": "H1184"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1048:V1051,1)",
+      "cell": "H1185"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1056:V1059)",
+      "cell": "H1186"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1056:V1059,0)",
+      "cell": "H1187"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1056:V1059,0.25)",
+      "cell": "H1188"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1056:V1059,0.5)",
+      "cell": "H1189"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1056:V1059,1)",
+      "cell": "H1190"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1064:V1067)",
+      "cell": "H1191"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1064:V1067,0)",
+      "cell": "H1192"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1064:V1067,0.25)",
+      "cell": "H1193"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1064:V1067,0.5)",
+      "cell": "H1194"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1064:V1067,1)",
+      "cell": "H1195"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1072:V1075)",
+      "cell": "H1196"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1072:V1075,0)",
+      "cell": "H1197"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1072:V1075,0.25)",
+      "cell": "H1198"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1072:V1075,0.5)",
+      "cell": "H1199"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1072:V1075,1)",
+      "cell": "H1200"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1080:V1083)",
+      "cell": "H1201"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1080:V1083,0)",
+      "cell": "H1202"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1080:V1083,0.25)",
+      "cell": "H1203"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1080:V1083,0.5)",
+      "cell": "H1204"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1080:V1083,1)",
+      "cell": "H1205"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1088:V1091)",
+      "cell": "H1206"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1088:V1091,0)",
+      "cell": "H1207"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1088:V1091,0.25)",
+      "cell": "H1208"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1088:V1091,0.5)",
+      "cell": "H1209"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1088:V1091,1)",
+      "cell": "H1210"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1096:V1099)",
+      "cell": "H1211"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1096:V1099,0)",
+      "cell": "H1212"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1096:V1099,0.25)",
+      "cell": "H1213"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1096:V1099,0.5)",
+      "cell": "H1214"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1096:V1099,1)",
+      "cell": "H1215"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1104:V1107)",
+      "cell": "H1216"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1104:V1107,0)",
+      "cell": "H1217"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1104:V1107,0.25)",
+      "cell": "H1218"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1104:V1107,0.5)",
+      "cell": "H1219"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1104:V1107,1)",
+      "cell": "H1220"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1112:V1115)",
+      "cell": "H1221"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1112:V1115,0)",
+      "cell": "H1222"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1112:V1115,0.25)",
+      "cell": "H1223"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1112:V1115,0.5)",
+      "cell": "H1224"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1112:V1115,1)",
+      "cell": "H1225"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1120:V1123)",
+      "cell": "H1226"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1120:V1123,0)",
+      "cell": "H1227"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1120:V1123,0.25)",
+      "cell": "H1228"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1120:V1123,0.5)",
+      "cell": "H1229"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1120:V1123,1)",
+      "cell": "H1230"
     }
   ],
   "main": [
@@ -6295,7 +8471,355 @@
     "0",
     "-1",
     "0",
-    "1"
+    "1",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0.6667",
+    "0.8165",
+    "0",
+    "-1",
+    "-1",
+    "-1",
+    "0",
+    "0",
+    "0.6667",
+    "0.8165",
+    "0",
+    "1",
+    "1",
+    "1",
+    "0",
+    "0",
+    "0.6667",
+    "0.8165",
+    "0",
+    "-1",
+    "-1",
+    "-1",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#NUM!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#NUM!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#NUM!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#NUM!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#NUM!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "0",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0"
   ],
   "main_tiny": [
     "1.85037170770859E-17",
@@ -7179,7 +9703,355 @@
     "0",
     "-1",
     "5E-16",
-    "1"
+    "1",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0.6667",
+    "0.8165",
+    "0",
+    "-1",
+    "-1",
+    "-1",
+    "0",
+    "0",
+    "0.6667",
+    "0.8165",
+    "0",
+    "1",
+    "1",
+    "1",
+    "0",
+    "0",
+    "0.6667",
+    "0.8165",
+    "0",
+    "-1",
+    "-1",
+    "-1",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#NUM!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#NUM!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#NUM!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#NUM!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#NUM!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "0",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0"
   ],
   "calc": [
     "0",
@@ -8063,7 +10935,355 @@
     "0",
     "-1",
     "5E-16",
-    "1"
+    "1",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0.666666666666667",
+    "0.816496580927726",
+    "0",
+    "Err:504",
+    "Err:504",
+    "Err:504",
+    "0",
+    "0",
+    "0.666666666666667",
+    "0.816496580927726",
+    "0",
+    "Err:504",
+    "Err:504",
+    "Err:504",
+    "0",
+    "0",
+    "0.666666666666667",
+    "0.816496580927726",
+    "0",
+    "Err:504",
+    "Err:504",
+    "Err:504",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "0",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#N/A",
+    "#NUM!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#N/A",
+    "#NUM!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#N/A",
+    "#NUM!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#N/A",
+    "#NUM!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#N/A",
+    "#NUM!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#N/A",
+    "0",
+    "0",
+    "0",
+    "0",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "#DIV/0!",
+    "0",
+    "0",
+    "0",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#DIV/0!",
+    "#N/A",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0"
   ],
   "calc_raw": [
     {
@@ -11593,6 +14813,1398 @@
     {
       "kind": "number",
       "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3fe5555555555555"
+    },
+    {
+      "kind": "number",
+      "bits": "3fea20bd700c2c3e"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 504
+    },
+    {
+      "kind": "error",
+      "code": 504
+    },
+    {
+      "kind": "error",
+      "code": 504
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3fe5555555555555"
+    },
+    {
+      "kind": "number",
+      "bits": "3fea20bd700c2c3e"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 504
+    },
+    {
+      "kind": "error",
+      "code": 504
+    },
+    {
+      "kind": "error",
+      "code": 504
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3fe5555555555555"
+    },
+    {
+      "kind": "number",
+      "bits": "3fea20bd700c2c3e"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 504
+    },
+    {
+      "kind": "error",
+      "code": 504
+    },
+    {
+      "kind": "error",
+      "code": 504
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
     }
   ],
   "fixed_cells": [
@@ -11857,7 +16469,18 @@
     "H837",
     "H838",
     "H841",
-    "H842"
+    "H842",
+    "H967",
+    "H970",
+    "H974",
+    "H977",
+    "H979",
+    "H984",
+    "H987",
+    "H989",
+    "H994",
+    "H999",
+    "H1026"
   ],
   "tiny_fixed_cells": [
     "H1",
@@ -12137,7 +16760,18 @@
     "H837",
     "H838",
     "H841",
-    "H842"
+    "H842",
+    "H967",
+    "H970",
+    "H974",
+    "H977",
+    "H979",
+    "H984",
+    "H987",
+    "H989",
+    "H994",
+    "H999",
+    "H1026"
   ],
   "tiny_witnesses": [
     "H1",

@@ -810,6 +810,7 @@ define _ss(vals) as:
 # sequence reader used by MEDIAN/PERCENTILE reverses that stack first.
 # Keep this separate from the reader for SUM, counts and pivot.
 define _stats_values(st, args, reverse) as:
+    # Numeric conversion must retain -0 for MEDIAN/PERCENTILE selection.
     local values is []
     for ai in range of (len of args):
         local index is ai
@@ -818,9 +819,9 @@ define _stats_values(st, args, reverse) as:
         local arg is args[index]
         if arg.r == 0:
             if (type of arg.v) == "num":
-                append of [values, arg.v + 0.0]
+                append of [values, arg.v * 1.0]
             elif (_is_bool of arg.v) == 1:
-                append of [values, arg.v.b + 0.0]
+                append of [values, arg.v.b * 1.0]
             else:
                 st.err is "#VALUE!"
                 return values
@@ -837,24 +838,133 @@ define _stats_values(st, args, reverse) as:
                         # is not part of a statistical numeric sequence.
                         local addr is _cell_addr of [c, r]
                         if (_cell_is_num of [st.cells, addr]) == 1:
-                            append of [values, value + 0.0]
+                            append of [values, value * 1.0]
                     elif (_is_bool of value) == 1:
-                        append of [values, value.b + 0.0]
+                        append of [values, value.b * 1.0]
                     r is r + 1
                 c is c + 1
     return values
 
-# GetMedian (interpr3.cxx:3366-3399): upper plus lower middle, divided by 2.
-# Selection uses sort instead of nth_element; pinned by the Calc population.
+# Calc's GetMedian/GetPercentile call std::nth_element. Equal +0/-0 values
+# make selection order observable through getValue bits. These measured
+# selection mechanics follow libstdc++ introselect (including its heap fallback)
+# rather than sorting equal elements; see docs/issue-119-stats-source.md.
+define _stats_swap(values, left, right) as:
+    local value is values[left]
+    values[left] is values[right]
+    values[right] is value
+    return null
+
+define _stats_heap_adjust(values, first, hole, count, value) as:
+    local top is hole
+    local child is hole
+    loop while child < (floor of ((count - 1) / 2)):
+        child is 2 * (child + 1)
+        if values[first + child] < values[first + child - 1]:
+            child is child - 1
+        values[first + hole] is values[first + child]
+        hole is child
+    if (count % 2) == 0 and child == (floor of ((count - 2) / 2)):
+        child is 2 * (child + 1)
+        values[first + hole] is values[first + child - 1]
+        hole is child - 1
+    local parent is floor of ((hole - 1) / 2)
+    loop while hole > top and values[first + parent] < value:
+        values[first + hole] is values[first + parent]
+        hole is parent
+        parent is floor of ((hole - 1) / 2)
+    values[first + hole] is value
+    return null
+
+define _stats_heap_select(values, first, nth, last) as:
+    local count is nth + 1 - first
+    if count >= 2:
+        local parent is floor of ((count - 2) / 2)
+        loop while parent >= 0:
+            local value is values[first + parent]
+            _stats_heap_adjust of [values, first, parent, count, value]
+            parent is parent - 1
+    local i is nth + 1
+    loop while i < last:
+        if values[i] < values[first]:
+            local value is values[i]
+            values[i] is values[first]
+            _stats_heap_adjust of [values, first, 0, count, value]
+        i is i + 1
+    _stats_swap of [values, first, nth]
+    return null
+
+define _stats_select(values, nth) as:
+    local first is 0
+    local last is len of values
+    local size is last
+    local depth is 0
+    loop while size > 1:
+        size is floor of (size / 2)
+        depth is depth + 2
+    loop while last - first > 3:
+        if depth == 0:
+            return _stats_heap_select of [values, first, nth, last]
+        depth is depth - 1
+        local a is first + 1
+        local b is first + (floor of ((last - first) / 2))
+        local c is last - 1
+        local median is b
+        if values[a] < values[b]:
+            if values[b] < values[c]:
+                median is b
+            elif values[a] < values[c]:
+                median is c
+            else:
+                median is a
+        elif values[a] < values[c]:
+            median is a
+        elif values[b] < values[c]:
+            median is c
+        _stats_swap of [values, first, median]
+        local left is first + 1
+        local right is last
+        loop while true:
+            loop while values[left] < values[first]:
+                left is left + 1
+            right is right - 1
+            loop while values[first] < values[right]:
+                right is right - 1
+            if left >= right:
+                break
+            _stats_swap of [values, left, right]
+            left is left + 1
+        if left <= nth:
+            first is left
+        else:
+            last is left
+    local i is first + 1
+    loop while i < last:
+        local value is values[i]
+        local j is i
+        loop while j > first and value < values[j - 1]:
+            values[j] is values[j - 1]
+            j is j - 1
+        values[j] is value
+        i is i + 1
+    return null
+
+# GetMedian (interpr3.cxx:3366-3399): upper median, then first maximum
+# in the lower partition. Do not sort or erase the sign of a zero.
 define _median(vals) as:
     local n is len of vals
     if n == 0:
         return 0
-    local s is sort of vals
     local mid is floor of (n / 2)
+    _stats_select of [vals, mid]
+    local upper is vals[mid]
     if (n % 2) == 1:
-        return s[mid]
-    return (s[mid] + s[mid - 1]) / 2
+        return upper
+    local lower is vals[0]
+    for i in range of mid:
+        if vals[i] > lower:
+            lower is vals[i]
+    return (upper + lower) / 2
 
 # Most frequent value + how often it occurs (caller raises #N/A if < 2).
 define _mode(vals) as:
@@ -2383,6 +2493,9 @@ define _eval_factor_raw(st) as:
                 return better + 1
             # PERCENTILE(range, k) — inclusive (Calc PERCENTILE / .INC), linear
             # interpolation between sorted order statistics.
+            if nca != 2:
+                st.err is "#VALUE!"
+                return 0
             # ScPercentile/GetPercentile (interpr3.cxx:3400-3427,3459-3480)
             # reads alpha before its numeric sequence.
             local k is _to_num of [st, _arg_scalar of [st, ca[1]]]
@@ -2391,7 +2504,7 @@ define _eval_factor_raw(st) as:
             if k < 0 or k > 1:
                 st.err is "#VALUE!"
                 return 0
-            local pvals is sort of (_stats_values of [st, ([ca[0]]), false])
+            local pvals is _stats_values of [st, ([ca[0]]), false]
             local pn is len of pvals
             if st.err != "":
                 return 0
@@ -2405,9 +2518,16 @@ define _eval_factor_raw(st) as:
             local pos is k * (pn - 1)
             local lo is _calc_approx_floor of pos
             local frac is pos - lo
+            _stats_select of [pvals, lo]
             if frac <= 0:
                 return pvals[lo]
-            return pvals[lo] + frac * (pvals[lo + 1] - pvals[lo])
+            local upper is pvals[lo + 1]
+            local pi is lo + 2
+            loop while pi < pn:
+                if pvals[pi] < upper:
+                    upper is pvals[pi]
+                pi is pi + 1
+            return pvals[lo] + frac * (upper - pvals[lo])
         # text functions: scalar comma-separated args (not ranges).
         if fname == "LEN" or fname == "UPPER" or fname == "LOWER" or fname == "TRIM" or fname == "LEFT" or fname == "RIGHT" or fname == "MID" or fname == "CONCATENATE" or fname == "FIND" or fname == "SEARCH" or fname == "SUBSTITUTE" or fname == "REPLACE" or fname == "REPT" or fname == "PROPER" or fname == "EXACT" or fname == "CHAR" or fname == "CODE" or fname == "VALUE" or fname == "TEXTJOIN" or fname == "TEXT":
             local targs is []
