@@ -306,10 +306,9 @@ define _deps_if_extent(toks, start) as:
         return null
     return _stats_if_extent of [refs[0], refs[2]]
 
-# Ordering hints for the effective SUMIF/AVERAGEIF result rectangle. They
-# never establish a static cycle: unmatched cells and skipped IF branches
-# do not read the extension. Registered UDFs only read explicit arguments.
-define _deps_soft(toks, udfs) as:
+# All explicit references plus the effective SUMIF/AVERAGEIF result range.
+# Registered UDFs shadow builtins and only read their explicit arguments.
+define _deps(toks, udfs) as:
     local out is []
     local i is 0
     loop while i < (len of toks):
@@ -320,15 +319,6 @@ define _deps_soft(toks, udfs) as:
                 local ec is _range_cells of [_cell_addr of [extended.c1, extended.r1], _cell_addr of [extended.c2, extended.r2]]
                 for addr in ec:
                     append of [out, addr]
-        i is i + 1
-    return out
-
-# Explicit references retain their existing hard dependency/cycle semantics.
-define _deps(toks, udfs) as:
-    local out is []
-    local i is 0
-    loop while i < (len of toks):
-        local tk is toks[i]
         if tk.t == "cell":
             # a cell followed by ':' cell is a range endpoint pair
             if (i + 2) < (len of toks) and toks[i + 1].t == "colon" and toks[i + 2].t == "cell":
@@ -1629,18 +1619,6 @@ define _stats_if(st, fname, args) as:
                 if selected and not (_stats_query of [_stats_element of [st, ranges[ki], col, row], criteria[ki]]):
                     selected is false
             if selected:
-                # A selected extension formula may need evaluation first.
-                # Defer a new demand; a read back into the active demand stack
-                # is the cycle, before the blank-cell fallback can supply 0.
-                if values.r == 1:
-                    local addr is _cell_addr of [values.c1 + col, values.r1 + row]
-                    if not (has_key of [st.vals, addr]) and (has_key of [st.cells, addr]):
-                        local raw is st.cells[addr]
-                        if (len of raw) > 0 and (char_at of [raw, 0]) == "=":
-                            if st.waiting == "" and not (has_key of [st.active, addr]):
-                                st.waiting is addr
-                            st.err is "#CYCLE"
-                            return 0
                 local cell is _stats_element of [st, values, col, row]
                 if cell.k == "err":
                     st.err is cell.e
@@ -3568,24 +3546,8 @@ define _is_number(s) as:
         return exp_digits
     return seen
 
-# Calc's measured cycle catch point is independent of insertion order.
-# Stable row then column sorts give column-major roots without a grid-size
-# encoding or arithmetic on values. Other sheets keep their original order.
-define _recalc_row(addr) as:
-    return (_addr_parts of addr).row
-
-define _recalc_col(addr) as:
-    return _col_to_num of (_addr_parts of addr).col
-
-define _order_soft(order, soft, formulas) as:
-    for addr in order:
-        for d in soft[addr]:
-            if (has_key of [formulas, d]):
-                return sort_by of [sort_by of [order, _recalc_row], _recalc_col]
-    return order
-
-# Recompute every cell. Only explicit (hard) dependency cycles are marked
-# statically. Extended result cells supply order; _stats_if checks their reads.
+# Recompute every cell. Literals resolve immediately; formulas evaluate in
+# dependency (topological) order; cells on a dependency cycle get #CYCLE.
 define recalc(sheet) as:
     sheet.vals is {}
     sheet.err is {}
@@ -3593,7 +3555,6 @@ define recalc(sheet) as:
     local addrs is keys of sheet.cells
     local formula_toks is {}
     local formula_deps is {}
-    local formula_soft is {}
     local pending is []
     # classify
     for i in range of (len of addrs):
@@ -3603,7 +3564,6 @@ define recalc(sheet) as:
             local toks is _expand_names of [_tokenize of (substr of [raw, 1, (len of raw) - 1]), sheet.names]
             dict_set of [formula_toks, addr, toks]
             dict_set of [formula_deps, addr, _deps of [toks, sheet.udfs]]
-            dict_set of [formula_soft, addr, _deps_soft of [toks, sheet.udfs]]
             append of [pending, addr]
         elif (_is_number of raw) == 1:
             dict_set of [sheet.vals, addr, _cell_number of raw]
@@ -3641,75 +3601,44 @@ define recalc(sheet) as:
             append of [queue, pending[i]]
     local done is {}
     local qi is 0
+    # ONE reusable evaluator state (see _eval_st) — created after sheet.vals /
+    # sheet.err are reset, so it references the live dicts recalc fills in.
+    local st is {"toks": [], "i": 0, "vals": sheet.vals, "cells": sheet.cells, "err": "", "self_col": 0, "self_row": 0, "errs": sheet.err, "udfs": sheet.udfs, "now": 0 - 1}
     loop while qi < (len of queue):
         local addr is queue[qi]
         qi is qi + 1
         dict_set of [done, addr, 1]
-        for dp in dependents[addr]:
-            indeg[dp] is indeg[dp] - 1
+        local v is 0
+        try:
+            v is _eval_st of [st, formula_toks[addr], addr]
+        catch eval_error:
+            # The last net, and a narrow one. Only an arithmetic failure (the
+            # runtime's `value` kind: an integer overflow, a function that
+            # refuses a value that is not finite, a division by zero) becomes
+            # this cell's #NUM! and lets the other cells be computed. Anything
+            # else (an undefined name, a bad index, a type mismatch) is a fault
+            # in this program and is raised again, so that a test sees it.
+            if (type of eval_error) == "dict" and eval_error.kind == "value":
+                st.err is "#NUM!"
+            else:
+                throw of eval_error
+        if st.err != "":
+            dict_set of [sheet.err, addr, st.err]
+            dict_set of [sheet.vals, addr, 0]
+        else:
+            dict_set of [sheet.vals, addr, v]
+        append of [sheet.order, addr]
+        local deps2 is dependents[addr]
+        for j in range of (len of deps2):
+            local dp is deps2[j]
+            dict_set of [indeg, dp, indeg[dp] - 1]
             if indeg[dp] == 0:
                 append of [queue, dp]
-    # The original hard graph alone decides static cycle membership.
-    for addr in pending:
-        if not (has_key of [done, addr]):
-            dict_set of [sheet.err, addr, "#CYCLE"]
-            dict_set of [sheet.vals, addr, 0]
-    queue is _order_soft of [queue, formula_soft, formula_toks]
-    # Iterative demand stack: hard prerequisites first, then the actual
-    # selected soft read. Active reads yield #CYCLE to the existing evaluator,
-    # so IFERROR/ISERROR can handle it before the waiting caller resumes.
-    # Reuse ONE evaluator state, avoiding recursive evaluator-state allocation.
-    local active is {}
-    local stack is []
-    local st is {"toks": [], "i": 0, "vals": sheet.vals, "cells": sheet.cells, "err": "", "self_col": 0, "self_row": 0, "errs": sheet.err, "udfs": sheet.udfs, "now": 0 - 1, "waiting": "", "active": active}
-    for root in queue:
-        if (has_key of [sheet.vals, root]):
-            continue
-        append of [stack, root]
-        dict_set of [active, root, 1]
-        loop while (len of stack) > 0:
-            local addr is stack[(len of stack) - 1]
-            local blocked is false
-            for d in formula_deps[addr]:
-                if (has_key of [formula_toks, d]) and not (has_key of [sheet.vals, d]) and not (has_key of [active, d]):
-                    append of [stack, d]
-                    dict_set of [active, d, 1]
-                    blocked is true
-                    break
-            if blocked:
-                continue
-            # A hard read back into this demand stack arose through a soft
-            # edge. Expose its cycle only for this evaluation, through the
-            # unchanged error readers; skipped branches never read the marker.
-            local temporary is []
-            for d in formula_deps[addr]:
-                if (has_key of [active, d]) and not (has_key of [sheet.err, d]):
-                    dict_set of [sheet.err, d, "#CYCLE"]
-                    append of [temporary, d]
-            st.waiting is ""
-            local v is 0
-            try:
-                v is _eval_st of [st, formula_toks[addr], addr]
-            catch eval_error:
-                # Only arithmetic failures become #NUM!; program faults raise.
-                if (type of eval_error) == "dict" and eval_error.kind == "value":
-                    st.err is "#NUM!"
-                else:
-                    throw of eval_error
-            for d in temporary:
-                dict_remove of [sheet.err, d]
-            if st.waiting != "" and (list_contains of [formula_soft[addr], st.waiting]):
-                append of [stack, st.waiting]
-                dict_set of [active, st.waiting, 1]
-                continue
-            if st.err != "":
-                dict_set of [sheet.err, addr, st.err]
-                dict_set of [sheet.vals, addr, 0]
-            else:
-                dict_set of [sheet.vals, addr, v]
-            append of [sheet.order, addr]
-            list_truncate of [stack, (len of stack) - 1]
-            dict_remove of [active, addr]
+    # any formula never dequeued is on (or downstream of) a dependency cycle
+    for i in range of (len of pending):
+        if not (has_key of [done, pending[i]]):
+            dict_set of [sheet.err, pending[i], "#CYCLE"]
+            dict_set of [sheet.vals, pending[i], 0]
     return sheet
 
 define get(sheet, addr) as:
