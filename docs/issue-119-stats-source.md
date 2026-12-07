@@ -19,7 +19,7 @@ MEDIAN uses GetMedian's even arithmetic (upper middle plus lower, divided by 2).
 
 The issue permits measurement in place of a plain port. These are explicit alternatives, not claims of complete LibreOffice implementation:
 
-- IF(S) criteria: Calc uses SvNumberFormatter, document search settings and ICU collation/text search. `_stats_query`/`_stats_wild_match` are measured alternatives for the fixed worksheet model, held to the cases in the permanent population for each of the four functions. This includes logical words and cells, ASCII spaces/signs on numeric criteria, approxEqual and wildcard escapes. Locale/date/percent/currency parsing, numeric input-string formatting, ICU ordering and alternate regexp/document settings are not transliterated.
+- IF(S) criteria: Calc uses SvNumberFormatter, document search settings and ICU collation/text search. The criteria reader is measured on the listed row paths; not claimed equal to Calc; equal to or better than main on the three reviews' populations. Operand-recognition residuals belong to #130; the SUMIF(S)/AVERAGEIF(S) entry in #119 stays unchecked until #130 closes. The row paths and known differences are listed in the criteria matrix disclosure below.
 - MEDIAN/PERCENTILE selection: `_stats_select` models libstdc++ introselect (median-of-three partition, insertion finish, heap fallback) instead of calling C++ nth_element. GetMedian and GetPercentile then use the source's first lower-partition maximum / upper-partition minimum scans. This selection implementation is a measured alternative: sorting was refuted by signed-zero tie probes. The repaired reader retains zero signs. Independent 144-row and 880-row zero-tie populations match the local Calc stored bits; permanent coverage retains the independent source paths, all 124 independently generated scalar tie cases and all four-zero reference patterns.
 - SUMPRODUCT matrix transport: typed cell states replace Calc's special error NaNs and ElementNaN. This is measured through numeric/text/blank/error cells, scalar/single/double references, reverse products and dimensions. It does not implement upstream external/reference-list arrays absent from this parser.
 
@@ -52,7 +52,7 @@ Headers are retained; all excerpt body lines are byte-for-byte upstream. Existin
 
 ScQueryEvaluator::isQueryByValue/compareByValue (`queryevaluator.cxx:150-298`) read a numeric formula result, including logical 1/0. For text equality/wildcards, getCellString (`:301-332`) instead calls ScCellFormat::GetInputString (`cellform.cxx:129-183`) with the cell format and filtering enabled. SvNumberFormatter::GetInputLineString (`zforlist.cxx:1656-1720`) retains that format; the logical output branch (`zformat.cxx:2482-2490`, already vendored) produces TRUE/FALSE. Thus numeric 1 and logical TRUE agree on numeric queries but differ on `T*` and `1*`. This does not change COUNTIF(S).
 
-FillInExcelSyntax (`queryparam.cxx:204-298`) extracts the operator, retains the original criterion string, and calls IsNumberFormat to set a separate ByValue/mfVal. The scanner uppercases its input (`zforfind.cxx:3853-3881`), recognizes logical words after stripping spaces (`:573-596,3400-3434`) and produces 1/0 (`:4100-4119`). GetSign and ScanStartString/ScanEndString (`:905-934,2380-2392,2968-3050`) accept surrounding ASCII spaces, a single leading or trailing sign, and negative parentheses. GetThousandSep (`:535-569`) supplies en-US groups of three digits. `_stats_query_number` models these measured ASCII forms without changing `_is_number` or replacing the original string used for text-cell matching.
+FillInExcelSyntax (`queryparam.cxx:204-298`) extracts the operator, retains the original criterion string, and calls IsNumberFormat to set a separate ByValue/mfVal. The scanner uppercases its input (`zforfind.cxx:3853-3881`), recognizes logical words after stripping spaces (`:573-596,3400-3434`) and produces 1/0 (`:4100-4119`). GetSign and ScanStartString/ScanEndString (`:905-934,2380-2392,2968-3050`) accept surrounding ASCII spaces, a single leading or trailing sign, and negative parentheses. The measured `suffix` rule is absent from GetThousandSep (`:535-569`) and differs from Calc for a comma group after '.' (#130). `_stats_query_number` retains the original string used for text-cell matching. It is not a transliteration of Calc's number input scanner.
 
 TextSearch::WildcardSrchFrwrd (`textsearch.cxx:1193-1218`) consumes the character after an escape unconditionally when one exists. The matcher therefore drops `~` before an ordinary letter as well as before `*`, `?` and `~`; a final unpaired escape remains literal.
 
@@ -64,6 +64,17 @@ The full grouped cross product includes nonvacuous 1000/-1000 targets and
 all six named error cells. The heap fallback's signed-zero ties are
 unmeasured; no permanent row distinguishes a correct stable insertion
 sort on that fallback. Partition/insertion tie rows still hold.
+
+Known-differ row paths in `tests/issue_119_stats_calc.json`:
+
+- Comma group after '.': `known-differ/pop8/*`, `known-differ/pop6b/H2281`, `H2253` (#130); the measured `suffix` rule is absent from the cited excerpt.
+- Fractions: `known-differ/pop6b/H2365`, `H2337`, `known-differ/pop7/H37` (#130).
+- Times: `known-differ/pop6b/H1037`, `H1021`, `known-differ/pop7/H73` (#130).
+- En-US dates: `known-differ/pop6b/H2393` (#130).
+- ±1E400 overflow: `known-differ/pop6b/H69`, `known-differ/pop7/H112` (#130).
+- ICU ordering: `known-differ/pop6b/H97` (outside #130's scanner work; see #130).
+
+every criterion operand string outside these rows is unmeasured
 
 ## Development measurements
 

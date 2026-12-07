@@ -51,27 +51,40 @@ literal `"="` and `"<>"` query physical empty/nonempty
 
 `zforfind.cxx:905-934,2380-2392,2968-3050` supplies the sign state:
 one leading or trailing sign; an opening parenthesis means negative and
-requires a closing parenthesis. `:535-569` recognizes en-US groups of
-three digits. `_stats_query_number` implements these ASCII forms for the
-statistical IF(S) reader. COUNTIF(S) retains its existing reader (#129).
+requires a closing parenthesis. The `suffix` rule in `_stats_query_number`
+is measured, is absent from `zforfind :535-569`, and differs from Calc for
+a comma group after '.'. Operand recognition is tracked in #130.
+COUNTIF(S) retains its existing reader (#129).
 
 ## Measured alternatives and limits
 
-Each measured line names permanent row paths; unmeasured lines claim no
-coverage. These are measurement alternatives under #119, rather than
-complete transliterations of formatter, ICU or C++ library services.
+The criteria reader is measured on the listed row paths; not claimed equal
+to Calc; equal to or better than main on the three reviews' populations.
+The SUMIF(S)/AVERAGEIF(S) entry in #119 stays unchecked until #130 closes.
+Each measured line names permanent row paths; unmeasured lines claim no coverage.
 
 - Query type/operator routing, including errors and logical text under both equality operators: `fix2/matrix/*`, `fix2/scalar-query`, `fix2/error-spelling/*`, `fix2/critic-pop5`.
-- ASCII logical words, surrounding spaces, one leading/trailing sign, negative parentheses and en-US comma grouping: `fix2/matrix/*/{true,false,leading-plus,trailing-minus,parenthesis,thousands}` and the other operand forms in `OPERANDS`; malformed equality neighbours: `fix2/scanner-neighbour/*`.
+- ASCII logical words, surrounding spaces, one leading/trailing sign, negative parentheses and the listed thousands forms: `fix2/matrix/*/{true,false,leading-plus,trailing-minus,parenthesis,thousands}` and the other operand forms in `OPERANDS`; malformed equality neighbours: `fix2/scanner-neighbour/*`.
 - ASCII case-insensitive wildcard matching and tilde escapes: `fix1` escape rows and `fix2/matrix/*/{wildcard,numeric-wildcard,all-wildcard}`. This is a measured matcher, not Calc's text-search service.
 - ASCII relational text comparisons are measured on the matrix's literal strings. ICU collation beyond those rows is unmeasured and is not implemented; punctuation ordering can differ.
 - Percent (`"50%"`) and currency (`"$1"`) parsing are unmeasured by the permanent parity population and are not implemented in this criterion reader.
 - Numeric input-string formatting beyond the recorded values is unmeasured; for example `"1E+16*"` against a 1E16 cell is outside this population.
 - Calc internal errors whose input strings are `Err:nnn`, instead of one of the six named errors, are unmeasured on the equality text path.
-- Alternate locale/date parsing and document regexp/search settings are unmeasured and are not transliterated.
+- Alternate locales and document regexp/search settings are unmeasured and are not transliterated.
 - Non-ASCII and tab criteria are unmeasured.
 - Introselect partition/insertion signed-zero ties are measured by the existing `selection`/zero-tie rows. Heap fallback is measured by `fix1/selection/heap-killer` against gross breakage. Its signed-zero tie order is unmeasured: no permanent row distinguishes replacing the heap fallback with a correct stable insertion sort. No claim of heap tie parity is made.
 - SUMPRODUCT's typed matrix/error transport is measured by its existing reader/error-order rows and `fix1/numeric-product-order`; it replaces Calc's NaN payload mechanism. External/reference-list arrays remain unmeasured and absent from this parser.
+
+Known differences frozen in `criteria_known_differ` in `tests/issue_119_stats_calc.json`:
+
+- Comma group after '.': `known-differ/pop8/*`, `known-differ/pop6b/H2281` and `H2253`; the measured `suffix` rule differs from Calc (#130).
+- Fractions: `known-differ/pop6b/H2365`, `H2337` and `known-differ/pop7/H37` (#130).
+- Times: `known-differ/pop6b/H1037`, `H1021` and `known-differ/pop7/H73` (#130).
+- En-US dates: `known-differ/pop6b/H2393` (#130).
+- ±1E400 overflow: `known-differ/pop6b/H69` and `known-differ/pop7/H112` (#130).
+- ICU ordering: `known-differ/pop6b/H97`; this separate residual is outside #130's scanner work (#130).
+
+every criterion operand string outside these rows is unmeasured
 
 COUNTIF(S) (#129), PERCENTILE with text TRUE as k, non-ASCII and tab criteria
 are outside this fix round. Production display is unchanged.

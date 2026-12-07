@@ -1403,8 +1403,8 @@ define _stats_query_number(text) as:
         if (char_at of [normalized, (len of normalized) - 1]) == "-":
             sign is -1
         normalized is _trim of (substr of [normalized, 0, (len of normalized) - 1])
-    # GetThousandSep: en-US grouping uses groups of exactly three digits.
-    # Keep decimal/exponent syntax for _is_number; commas only precede it.
+    # Measured suffix rule, absent from zforfind :535-569; not a port.
+    # It differs from Calc for a comma group after '.'; see #130.
     if (index_of of [normalized, ","]) >= 0:
         local clean is ""
         local digits is 0

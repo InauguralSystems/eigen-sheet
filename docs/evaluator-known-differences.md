@@ -384,10 +384,21 @@ TRUE/FALSE for text queries, following Calc's separate value and input-string
 paths. COUNTIF(S) keep their existing behavior. Numeric SUMPRODUCT argument-order
 rows and an adversarial selection input hold the formerly unreached heap path.
 
-The current disclosure, including the source-derived criteria matrix and
-each measured or unmeasured alternative, is in
-[the criteria matrix report](issue-119-criteria-matrix.md). The matrix checks
-error-cell relational exclusion, logical text under both equality
-operators, trailing signs, parentheses and nonvacuous thousands separators.
+The criteria reader is measured on the listed row paths; not claimed equal
+to Calc; equal to or better than main on the three reviews' populations.
+The [criteria matrix disclosure](issue-119-criteria-matrix.md) names the paths.
+Its measured `suffix` rule is absent from zforfind :535-569 and differs from
+Calc for a comma group after '.'. Frozen known-differ rows are in
+`tests/issue_119_stats_calc.json`:
+
+- Comma group after '.': `known-differ/pop8/*`, `known-differ/pop6b/H2281`, `H2253` (#130).
+- Fractions: `known-differ/pop6b/H2365`, `H2337`, `known-differ/pop7/H37` (#130).
+- Times: `known-differ/pop6b/H1037`, `H1021`, `known-differ/pop7/H73` (#130).
+- En-US dates: `known-differ/pop6b/H2393` (#130).
+- ±1E400 overflow: `known-differ/pop6b/H69`, `known-differ/pop7/H112` (#130).
+- ICU ordering: `known-differ/pop6b/H97` (outside #130's scanner work; see #130).
+
+every criterion operand string outside these rows is unmeasured
 The heap fallback's signed-zero ties, non-ASCII and tab criteria remain
-unmeasured. COUNTIF(S) remains outside this slice (#129).
+unmeasured. COUNTIF(S) remains outside this slice (#129). The #119
+SUMIF(S)/AVERAGEIF(S) entry stays unchecked until #130 closes.
