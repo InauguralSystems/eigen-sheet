@@ -345,8 +345,8 @@ are outside the measured population. These are explicit measurement alternatives
 under #119, not unrestricted Calc parity. COUNTIF(S), pivot and status reducers
 keep their separate existing paths.
 
-`tests/issue_119_stats_calc.py` records and checks 3340 source-path rows, with
-2551 numeric stored values compared bit-for-bit to live Calc and 789 error
+`tests/issue_119_stats_calc.py` records and checks 4382 source-path rows, with
+3556 numeric stored values compared bit-for-bit to live Calc and 826 error
 results compared by the same categories as the financial test. A recording
 change prints CALC-DRIFT; head-versus-live raw inequality still fails. Both
 ordinary and test-only tiny display arms preserve main-match coverage and
@@ -384,11 +384,10 @@ TRUE/FALSE for text queries, following Calc's separate value and input-string
 paths. COUNTIF(S) keep their existing behavior. Numeric SUMPRODUCT argument-order
 rows and an adversarial selection input hold the formerly unreached heap path.
 
-The following criteria behavior remains measured or explicitly unverified,
-rather than a transliteration of Calc's formatter/search services:
-
-- `"50%"`: percent parsing is not implemented in the conditional-sum/average criterion reader.
-- `"$1"`: currency parsing is not implemented in that reader.
-- ICU collation for `<`/`>` on text, including `<=`/`>=`, is not implemented.
-- Non-ASCII criterion case folding, wildcard handling and ordering remain unverified.
-- Numeric input-string formatting differs, for example `"1E+16*"` against a 1E16 cell.
+The current disclosure, including the source-derived criteria matrix and
+each measured or unmeasured alternative, is in
+[the criteria matrix report](issue-119-criteria-matrix.md). The matrix checks
+error-cell relational exclusion, logical text under both equality
+operators, trailing signs, parentheses and nonvacuous thousands separators.
+The heap fallback's signed-zero ties, non-ASCII and tab criteria remain
+unmeasured. COUNTIF(S) remains outside this slice (#129).

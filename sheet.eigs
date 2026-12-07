@@ -1371,8 +1371,9 @@ define _stats_wild_match(s, pattern) as:
     return pi == (len of tokens)
 
 # FillInExcelSyntax keeps the original query string beside IsNumberFormat's
-# numeric value. This measured en-US subset handles logical words, spaces and
-# signs; it deliberately does not change the general reader or COUNTIF(S).
+# numeric value. This measured en-US subset handles logical words, ASCII
+# spaces, signs, parentheses and comma grouping. See the scanner excerpts;
+# this reader is private to statistical IF(S), separate from COUNTIF(S).
 define _stats_query_number(text) as:
     local normalized is _trim of text
     local upper is str_upper of normalized
@@ -1381,12 +1382,55 @@ define _stats_query_number(text) as:
     if upper == "FALSE":
         return 0
     local sign is 1
-    if (len of normalized) > 0 and ((char_at of [normalized, 0]) == "+" or (char_at of [normalized, 0]) == "-"):
-        if (char_at of [normalized, 0]) == "-":
+    local signed is false
+    local parenthesis is false
+    if (len of normalized) > 0 and ((char_at of [normalized, 0]) == "+" or (char_at of [normalized, 0]) == "-" or (char_at of [normalized, 0]) == "("):
+        signed is true
+        parenthesis is (char_at of [normalized, 0]) == "("
+        if (char_at of [normalized, 0]) != "+":
             sign is -1
         normalized is _trim of (substr of [normalized, 1, (len of normalized) - 1])
-        if (len of normalized) == 0 or (char_at of [normalized, 0]) == "+" or (char_at of [normalized, 0]) == "-":
+        if (len of normalized) == 0 or (char_at of [normalized, 0]) == "+" or (char_at of [normalized, 0]) == "-" or (char_at of [normalized, 0]) == "(":
             return null
+    # GetSign / ScanEndString: one sign only; '(' requires its closing ')'.
+    if parenthesis:
+        if (char_at of [normalized, (len of normalized) - 1]) != ")":
+            return null
+        normalized is _trim of (substr of [normalized, 0, (len of normalized) - 1])
+    elif (len of normalized) > 0 and ((char_at of [normalized, (len of normalized) - 1]) == "+" or (char_at of [normalized, (len of normalized) - 1]) == "-"):
+        if signed:
+            return null
+        if (char_at of [normalized, (len of normalized) - 1]) == "-":
+            sign is -1
+        normalized is _trim of (substr of [normalized, 0, (len of normalized) - 1])
+    # GetThousandSep: en-US grouping uses groups of exactly three digits.
+    # Keep decimal/exponent syntax for _is_number; commas only precede it.
+    if (index_of of [normalized, ","]) >= 0:
+        local clean is ""
+        local digits is 0
+        local grouped is false
+        local suffix is false
+        for i in range of (len of normalized):
+            local ch is char_at of [normalized, i]
+            if ch == ",":
+                if suffix or digits == 0 or (grouped and digits != 3):
+                    return null
+                grouped is true
+                digits is 0
+            else:
+                if not suffix:
+                    if ch == "." or ch == "e" or ch == "E":
+                        if grouped and digits != 3:
+                            return null
+                        suffix is true
+                    elif ch >= "0" and ch <= "9":
+                        digits is digits + 1
+                    else:
+                        return null
+                clean is clean + ch
+        if not suffix and digits != 3:
+            return null
+        normalized is clean
     if (_is_number of normalized) == 1:
         return sign * (num of normalized)
     return null
@@ -1453,7 +1497,9 @@ define _stats_query(cell, criterion) as:
         if op == "<>":
             return not matched
         return matched
-    if (type of value) != "str":
+    # isQueryByString requires hasString() for relational operators. Error
+    # formulas have no string result even though equality uses their name.
+    if (type of value) != "str" or cell.k == "err":
         return false
     return _compare of [value, text, op]
 

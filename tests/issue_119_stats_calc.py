@@ -128,6 +128,12 @@ def population():
     cells.update(fix1['cells'])
     for case in fix1['cases']:
         add(case['function'], case['path'], case['formula'][1:])
+    from issue_119_criteria_matrix import population as criteria_population
+    matrix_cells, matrix_cases = criteria_population()
+    assert not (set(cells) & set(matrix_cells)), 'criteria matrix overlaps previous inputs'
+    cells.update(matrix_cells)
+    for case in matrix_cases:
+        add(case['function'], case['path'], case['formula'][1:])
     assert len({c['cell'] for c in cases})==len(cases)>0
     return cells,cases
 
@@ -135,6 +141,12 @@ def display_rows(cases, main, recorded, live, got):
     assert len(cases) == len(main) == len(recorded) == len(live) == len(got) > 0
     return [dict(c, main=m, recorded_calc=r, calc=w, candidate=g)
             for c, m, r, w, g in zip(cases, main, recorded, live, got)]
+
+
+def raw_failures(cases, calc_values, stored):
+    assert len(cases) == len(calc_values) == len(stored) > 0
+    return [dict(c, calc_raw=w, candidate_raw=g)
+            for c, w, g in zip(cases, calc_values, stored) if not raw_equal(w, g)]
 
 
 def main():
@@ -150,8 +162,9 @@ def main():
     assert frozen['inputs_sha256'] == inputs_hash(cells, cases), 'population changed since measurement'
     for name, sha in frozen['vendor_sha256'].items():
         assert hashlib.sha256((VENDOR / name).read_bytes()).hexdigest() == sha, name
-    assert len(frozen['vendor_sha256']) == 14
-    version, calc, calc_values = calc_text(cells, cases, raw=True)
+    assert len(frozen['vendor_sha256']) == 16
+    from issue_119_criteria_matrix import check_inputs
+    version, calc, calc_values = calc_text(cells, cases, raw=True, check_inputs=check_inputs)
     drifts = calc_drifts(cases, frozen['calc'], calc, frozen['calc_raw'], calc_values)
     if args.baseline:
         baseline = args.baseline.read_text()
@@ -167,7 +180,7 @@ def main():
                  recorded_calc=rw, recorded_calc_raw=rv)
             for c,m,w,g,cv,sv,rw,rv in zip(cases,frozen['main'],calc,got,calc_values,
                 stored,frozen['calc'],frozen['calc_raw'])]
-    raw_bad = [r for r in rows if not raw_equal(r['calc_raw'], r['candidate_raw'])]
+    raw_bad = raw_failures(cases, calc_values, stored)
     normal_rows = display_rows(cases, frozen['main'], frozen['calc'], calc, got)
     tiny_rows = display_rows(cases, frozen['main_tiny'], frozen['calc'], calc, tiny)
     groups = display_checks(normal_rows, frozen['fixed_cells'])

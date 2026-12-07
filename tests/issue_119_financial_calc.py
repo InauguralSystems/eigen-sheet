@@ -100,7 +100,7 @@ def display_drift_checks():
         ['required-stale'], ['different-recorded']]
 
 
-def calc_text(cells, cases, raw=False):
+def calc_text(cells, cases, raw=False, check_inputs=None):
     """Formula strings -> xlsx -> Calc -> explicit General -> shown-text CSV.
 
     Financial formulas auto-select currency/percent on import. Reset General
@@ -160,6 +160,8 @@ def calc_text(cells, cases, raw=False):
             doc.calculateAll()
             general = doc.NumberFormats.getStandardFormat(0, Locale('en', 'US', ''))
             sh = doc.Sheets.getByIndex(0)
+            if check_inputs is not None:
+                check_inputs(doc, sh)
             shown, values = [], []
             for c in cases:
                 cell = sh.getCellRangeByName(c['cell'])

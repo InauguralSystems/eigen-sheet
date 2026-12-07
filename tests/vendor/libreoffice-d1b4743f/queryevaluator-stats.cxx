@@ -17,7 +17,27 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-// Upstream sc/source/core/data/queryevaluator.cxx:154-335
+// Upstream sc/source/core/data/queryevaluator.cxx:55-68
+bool ScQueryEvaluator::isTextMatchOp(ScQueryOp eOp)
+{
+    if (isPartialTextMatchOp(eOp))
+        return true;
+
+    switch (eOp)
+    {
+        // these operators can be used for either textural or value comparison.
+        case SC_EQUAL:
+        case SC_NOT_EQUAL:
+            return true;
+        default:;
+    }
+    return false;
+
+// Upstream sc/source/core/data/queryevaluator.cxx:150-335
+bool ScQueryEvaluator::isQueryByValue(ScQueryOp eOp, ScQueryEntry::QueryType eType,
+                                      const ScRefCellValue& rCell)
+{
+    if (eType == ScQueryEntry::ByString || isPartialTextMatchOp(eOp))
         return false;
 
     return isQueryByValueForCell(rCell);
@@ -463,7 +483,7 @@ std::pair<bool, bool> ScQueryEvaluator::processEntry(SCROW nRow, SCCOL nCol, ScR
         return aRes;
     }
 
-// Upstream sc/source/core/data/queryevaluator.cxx:780-826
+// Upstream sc/source/core/data/queryevaluator.cxx:780-825
     for (const auto& rItem : rItems)
     {
         if (rItem.meType == ScQueryEntry::ByTextColor)
@@ -510,4 +530,3 @@ std::pair<bool, bool> ScQueryEvaluator::processEntry(SCROW nRow, SCCOL nCol, ScR
     }
     return aRes;
 }
-

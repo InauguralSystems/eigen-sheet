@@ -27,7 +27,7 @@ No worksheet function in the requested first group is silently deferred. These a
 
 ## Exact upstream excerpts
 
-Headers are retained; all excerpt body lines are byte-for-byte upstream. Existing Kahan and approxSub/approxFloor excerpts are reused. `SOURCE` and format_code_classes.py check all 34 vendor hashes.
+Headers are retained; all excerpt body lines are byte-for-byte upstream. Existing Kahan and approxSub/approxFloor excerpts are reused. `SOURCE` and format_code_classes.py check all 36 vendor hashes.
 
 | Local file | Upstream file and inclusive lines | SHA256 |
 |---|---|---|
@@ -37,34 +37,33 @@ Headers are retained; all excerpt body lines are byte-for-byte upstream. Existin
 | `interpr5-sumproduct.cxx` | `sc/source/core/tool/interpr5.cxx`: 302-599, 1676-1735 | `e8c67917d1989f5fb069f0a719b592de05995c803a9f81b77fd76ce697b9f05d` |
 | `scmatrix-sumproduct.cxx` | `sc/source/core/tool/scmatrix.cxx`: 1919-2094, 2209-2227, 2636-2642 | `1b4a44f3824e9bfb6354ac931cfbd87e751325075026906fa350f98961645175` |
 | `queryparam-stats.cxx` | `sc/source/core/tool/queryparam.cxx`: 204-298 | `2ae0234287b583fde15bf68e75305a78562ca21f97f2b22b8294a9c6e25d4213` |
-| `queryevaluator-stats.cxx` | `sc/source/core/data/queryevaluator.cxx`: 154-335, 350-590, 641-657, 780-826 | `6be14d77622a626258a9b402492c2112dadb160a35a6a9e2a6b5b604781983fa` |
+| `queryevaluator-stats.cxx` | `sc/source/core/data/queryevaluator.cxx`: 55-68, 150-335, 350-590, 641-657, 780-825 | `a5c8a89c621a2133500c5bf59c1d5fadb9f10ae00692a138e8f11a12ca511e75` |
 | `interpr4-stats-read.cxx` | `sc/source/core/tool/interpr4.cxx`: 179-283, 1804-1809 | `d1824d36550a6e82692f6d380cb1bb88de2f40fb2b36460747138acec6e1dbee` |
 | `interpre-stats.hxx` | `sc/source/core/inc/interpre.hxx`: 62-68, 1016-1017, 1150-1166 | `aa78d091ffec6cc6914ca6ac60f7200e66a03c67fd3b4ea5b041fb1c494849c1` |
 | `queryiter-stats.cxx` | `sc/source/core/data/queryiter.cxx`: 124-178, 872-904, 1321-1341 | `6cca0abdd69399c6e0d6364c82233faca273d5602efd2fdf1db7912b91682742` |
 | `cellform-stats-input.cxx` | `sc/source/core/tool/cellform.cxx`: 129-183 | `0847c9185adca2954b21ac75cd49e03664da54daf8692fbc77ace38089c36243` |
 | `zforlist-stats-input.cxx` | `svl/source/numbers/zforlist.cxx`: 1656-1720 | `683ae50fe98340de0f1495e502aea00ef1d4623580e4288b7bde7fb8f9e55fb3` |
-| `zforfind-stats-input.cxx` | `svl/source/numbers/zforfind.cxx`: 573-596, 2380-2405, 2968-2990, 3400-3434, 3853-3881, 4100-4119 | `eaa46bf31ae2431aa5334e9cb9d8b726ed8d4b2418a85c96324e0aa579adc7ae` |
+| `zforfind-stats-input.cxx` | `svl/source/numbers/zforfind.cxx`: 535-569, 573-596, 905-934, 2380-2392, 2968-3050, 3400-3434, 3853-3881, 4100-4119 | `18da7c730ab289648dfcd03e08c02c0d5727bc1c96626d703aa5f3e3ad35ad49` |
 | `textsearch-stats-input.cxx` | `i18npool/source/search/textsearch.cxx`: 1193-1218 | `8223125af1b55a19064ad1be18f58f95c516accb6fe3f008e1fb92d37038374b` |
+| `cellvalue-stats.cxx` | `sc/source/core/data/cellvalue.cxx`: 161-185 | `f7c0c5b0753a2baa898acd6f4bd714faece8d4043106168f7983ac1946edd16f` |
+| `formularesult-stats.cxx` | `sc/source/core/tool/formularesult.cxx`: 297-329 | `7736b98ce7fb7038887964c6caa366161ccd0fccc90be943ef941a0d1488e48b` |
 
-## Criteria input rules (fix round 1)
+## Criteria input rules
 
-ScQueryEvaluator::isQueryByValue/compareByValue (`queryevaluator.cxx:150-281`) read a numeric formula result, including logical 1/0. For text equality/wildcards, getCellString (`:285-335`) instead calls ScCellFormat::GetInputString (`cellform.cxx:129-183`) with the cell format and filtering enabled. SvNumberFormatter::GetInputLineString (`zforlist.cxx:1656-1720`) retains that format; the logical output branch (`zformat.cxx:2482-2490`, already vendored) produces TRUE/FALSE. Thus numeric 1 and logical TRUE agree on numeric queries but differ on `T*` and `1*`. This does not change COUNTIF(S).
+ScQueryEvaluator::isQueryByValue/compareByValue (`queryevaluator.cxx:150-298`) read a numeric formula result, including logical 1/0. For text equality/wildcards, getCellString (`:301-332`) instead calls ScCellFormat::GetInputString (`cellform.cxx:129-183`) with the cell format and filtering enabled. SvNumberFormatter::GetInputLineString (`zforlist.cxx:1656-1720`) retains that format; the logical output branch (`zformat.cxx:2482-2490`, already vendored) produces TRUE/FALSE. Thus numeric 1 and logical TRUE agree on numeric queries but differ on `T*` and `1*`. This does not change COUNTIF(S).
 
-FillInExcelSyntax (`queryparam.cxx:204-298`) extracts the operator, retains the original criterion string, and calls IsNumberFormat to set a separate ByValue/mfVal. The scanner uppercases its input (`zforfind.cxx:3853-3881`), recognizes logical words after stripping spaces (`:573-596,3400-3434`) and produces 1/0 (`:4100-4119`). ScanStartString/ScanEndString (`:2380-2405,2968-2990`) accept surrounding blanks and a leading sign. `_stats_query_number` models these measured ASCII forms without changing `_is_number` or replacing the original string used for text-cell matching.
+FillInExcelSyntax (`queryparam.cxx:204-298`) extracts the operator, retains the original criterion string, and calls IsNumberFormat to set a separate ByValue/mfVal. The scanner uppercases its input (`zforfind.cxx:3853-3881`), recognizes logical words after stripping spaces (`:573-596,3400-3434`) and produces 1/0 (`:4100-4119`). GetSign and ScanStartString/ScanEndString (`:905-934,2380-2392,2968-3050`) accept surrounding ASCII spaces, a single leading or trailing sign, and negative parentheses. GetThousandSep (`:535-569`) supplies en-US groups of three digits. `_stats_query_number` models these measured ASCII forms without changing `_is_number` or replacing the original string used for text-cell matching.
 
 TextSearch::WildcardSrchFrwrd (`textsearch.cxx:1193-1218`) consumes the character after an escape unconditionally when one exists. The matcher therefore drops `~` before an ordinary letter as well as before `*`, `?` and `~`; a final unpaired escape remains literal.
 
 The permanent additions cross all four conditional functions with logical/numeric/text cells, each comparison operator and logical/numeric/string criteria; escape subjects and positions; and spaced/signed numeric forms. Separate numeric SUMPRODUCT rows distinguish forward products by stored bits. A 64-element median-of-three killer reaches rank 16 through the selection heap fallback (`PERCENTILE(BD1:BD64,16/63)`); a scratch mutation of that fallback is required to fail the live test.
 
-Measured alternatives remaining (not transliterated):
-
-- `"50%"`: locale/percent recognition remains outside the implemented criterion parser.
-- `"$1"`: currency recognition remains outside the implemented criterion parser.
-- ICU collation for `<`/`>` on text (also `<=`/`>=`): the comparator uses the application's text ordering.
-- Non-ASCII criteria: Unicode case folding, wildcard code points and collation are unverified.
-- Numeric input-string formatting: for example `"1E+16*"` on a 1E16 cell remains different from Calc.
-
-Each residual is outside the permanent raw-parity population; no arbitrary-input query parity is claimed.
+The current measured forms, row paths and explicit unmeasured limits are
+listed in [the criteria matrix disclosure](issue-119-criteria-matrix.md).
+The full grouped cross product includes nonvacuous 1000/-1000 targets and
+all six named error cells. The heap fallback's signed-zero ties are
+unmeasured; no permanent row distinguishes a correct stable insertion
+sort on that fallback. Partition/insertion tie rows still hold.
 
 ## Development measurements
 
