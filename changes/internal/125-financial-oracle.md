@@ -1,1 +1,2 @@
 - The financial Calc oracle covers text guesses before IRR range errors in rectangular and single-column ranges (#125).
+- CI fetches the financial fixture's pinned base revision and re-measures its recorded main display column with `--baseline` (#125).

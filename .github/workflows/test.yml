@@ -105,8 +105,14 @@ jobs:
           # Use the variant artifact directly, rather than the mutable convenience
           # alias, so the oracle cannot accidentally run a non-zlib profile.
           echo "EIGENSCRIPT=$RUNNER_TEMP/eigs/build/zlib/eigenscript" >> "$GITHUB_ENV"
-      - name: Issue 119 financial source paths vs Calc displayed General text
-        run: python3 tests/issue_119_financial_calc.py
+      - name: Issue 119 financial source paths vs Calc and re-measured baseline
+        run: |
+          # checkout@v4 is shallow: fetch the fixture's pinned base revision,
+          # then extract its sheet.eigs to re-measure every recorded main cell.
+          base_commit=$(python3 -c 'import json, os; print(json.load(open(os.environ["GITHUB_WORKSPACE"] + "/tests/issue_119_financial_calc.json"))["main_commit"])')
+          git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin "$base_commit"
+          git -C "$GITHUB_WORKSPACE" show "$base_commit:sheet.eigs" > "$RUNNER_TEMP/issue119-main.eigs"
+          python3 tests/issue_119_financial_calc.py --baseline "$RUNNER_TEMP/issue119-main.eigs"
       - name: Differential oracle vs LibreOffice Calc (numeric)
         run: |
           python3 tests/diff_vs_calc.py; rc=$?
