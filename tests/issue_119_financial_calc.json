@@ -1,0 +1,5092 @@
+{
+  "main_commit": "977766e2bc443b4f367759b3d0bb94cb69ef8782",
+  "main_source_sha256": "609a9e969dacd070b28fca98ea8c29b6748b2437652e91df9855a33d54f16c8a",
+  "inputs_sha256": "441962262de12d619f2e6de02aed9d306e83fb10dd6130c6d606278024cac352",
+  "vendor_sha256": "0b356da216dff9923f35aea61836656cd071dd87b0578e3f086b19dc7f170ba8",
+  "calc_version": "LibreOffice 24.2.7.2 420(Build:2)",
+  "cells": {
+    "A1": "-100",
+    "A2": "60",
+    "A3": "60",
+    "B1": "100",
+    "B2": "200",
+    "B3": "300",
+    "C1": "0.1",
+    "C2": "0.2",
+    "C3": "-0.3",
+    "D1": "-100",
+    "D3": "60",
+    "D4": "text",
+    "D5": "60",
+    "E1": "-100",
+    "F1": "50",
+    "E2": "25",
+    "F2": "75",
+    "G1": "=1/0",
+    "G2": "=TRUE()",
+    "G3": "=\"7\"",
+    "I1": "-100",
+    "I2": "100",
+    "J1": "-100",
+    "J2": "1000000",
+    "K1": "-800",
+    "K2": "-400",
+    "K3": "400",
+    "L1": "0",
+    "L2": "0",
+    "L3": "0",
+    "M1": "-100",
+    "M2": "1E10",
+    "N1": "-100",
+    "N2": "100.000001",
+    "V1": "-100",
+    "V2": "=1/0",
+    "W1": "=NA()",
+    "W2": "60",
+    "X1": "-100",
+    "X2": "=NA()",
+    "Y1": "=1/0",
+    "Y2": "60",
+    "AA1": "-100",
+    "AA2": "=1/0",
+    "AA3": "=NA()",
+    "AA4": "60",
+    "AB1": "-100",
+    "AB2": "=NA()",
+    "AB3": "=1/0",
+    "AB4": "60",
+    "V3": "=1/0",
+    "X3": "=NA()"
+  },
+  "cases": [
+    {
+      "function": "PMT",
+      "path": "rate=0/nper=1/type=0",
+      "formula": "=PMT(0,1,100,5,0)",
+      "cell": "H1"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0/nper=1/type=1",
+      "formula": "=PMT(0,1,100,5,1)",
+      "cell": "H2"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0/nper=2/type=0",
+      "formula": "=PMT(0,2,100,5,0)",
+      "cell": "H3"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0/nper=2/type=1",
+      "formula": "=PMT(0,2,100,5,1)",
+      "cell": "H4"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0/nper=2.5/type=0",
+      "formula": "=PMT(0,2.5,100,5,0)",
+      "cell": "H5"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0/nper=2.5/type=1",
+      "formula": "=PMT(0,2.5,100,5,1)",
+      "cell": "H6"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0/nper=360/type=0",
+      "formula": "=PMT(0,360,100,5,0)",
+      "cell": "H7"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0/nper=360/type=1",
+      "formula": "=PMT(0,360,100,5,1)",
+      "cell": "H8"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0/nper=100000000/type=0",
+      "formula": "=PMT(0,100000000,100,5,0)",
+      "cell": "H9"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0/nper=100000000/type=1",
+      "formula": "=PMT(0,100000000,100,5,1)",
+      "cell": "H10"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=1E-10/nper=1/type=0",
+      "formula": "=PMT(1E-10,1,100,5,0)",
+      "cell": "H11"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=1E-10/nper=1/type=1",
+      "formula": "=PMT(1E-10,1,100,5,1)",
+      "cell": "H12"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=1E-10/nper=2/type=0",
+      "formula": "=PMT(1E-10,2,100,5,0)",
+      "cell": "H13"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=1E-10/nper=2/type=1",
+      "formula": "=PMT(1E-10,2,100,5,1)",
+      "cell": "H14"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=1E-10/nper=2.5/type=0",
+      "formula": "=PMT(1E-10,2.5,100,5,0)",
+      "cell": "H15"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=1E-10/nper=2.5/type=1",
+      "formula": "=PMT(1E-10,2.5,100,5,1)",
+      "cell": "H16"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=1E-10/nper=360/type=0",
+      "formula": "=PMT(1E-10,360,100,5,0)",
+      "cell": "H17"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=1E-10/nper=360/type=1",
+      "formula": "=PMT(1E-10,360,100,5,1)",
+      "cell": "H18"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=1E-10/nper=100000000/type=0",
+      "formula": "=PMT(1E-10,100000000,100,5,0)",
+      "cell": "H19"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=1E-10/nper=100000000/type=1",
+      "formula": "=PMT(1E-10,100000000,100,5,1)",
+      "cell": "H20"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=-0.01/nper=1/type=0",
+      "formula": "=PMT(-0.01,1,100,5,0)",
+      "cell": "H21"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=-0.01/nper=1/type=1",
+      "formula": "=PMT(-0.01,1,100,5,1)",
+      "cell": "H22"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=-0.01/nper=2/type=0",
+      "formula": "=PMT(-0.01,2,100,5,0)",
+      "cell": "H23"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=-0.01/nper=2/type=1",
+      "formula": "=PMT(-0.01,2,100,5,1)",
+      "cell": "H24"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=-0.01/nper=2.5/type=0",
+      "formula": "=PMT(-0.01,2.5,100,5,0)",
+      "cell": "H25"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=-0.01/nper=2.5/type=1",
+      "formula": "=PMT(-0.01,2.5,100,5,1)",
+      "cell": "H26"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=-0.01/nper=360/type=0",
+      "formula": "=PMT(-0.01,360,100,5,0)",
+      "cell": "H27"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=-0.01/nper=360/type=1",
+      "formula": "=PMT(-0.01,360,100,5,1)",
+      "cell": "H28"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=-0.01/nper=100000000/type=0",
+      "formula": "=PMT(-0.01,100000000,100,5,0)",
+      "cell": "H29"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=-0.01/nper=100000000/type=1",
+      "formula": "=PMT(-0.01,100000000,100,5,1)",
+      "cell": "H30"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0.1/nper=1/type=0",
+      "formula": "=PMT(0.1,1,100,5,0)",
+      "cell": "H31"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0.1/nper=1/type=1",
+      "formula": "=PMT(0.1,1,100,5,1)",
+      "cell": "H32"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0.1/nper=2/type=0",
+      "formula": "=PMT(0.1,2,100,5,0)",
+      "cell": "H33"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0.1/nper=2/type=1",
+      "formula": "=PMT(0.1,2,100,5,1)",
+      "cell": "H34"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0.1/nper=2.5/type=0",
+      "formula": "=PMT(0.1,2.5,100,5,0)",
+      "cell": "H35"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0.1/nper=2.5/type=1",
+      "formula": "=PMT(0.1,2.5,100,5,1)",
+      "cell": "H36"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0.1/nper=360/type=0",
+      "formula": "=PMT(0.1,360,100,5,0)",
+      "cell": "H37"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0.1/nper=360/type=1",
+      "formula": "=PMT(0.1,360,100,5,1)",
+      "cell": "H38"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0.1/nper=100000000/type=0",
+      "formula": "=PMT(0.1,100000000,100,5,0)",
+      "cell": "H39"
+    },
+    {
+      "function": "PMT",
+      "path": "rate=0.1/nper=100000000/type=1",
+      "formula": "=PMT(0.1,100000000,100,5,1)",
+      "cell": "H40"
+    },
+    {
+      "function": "PMT",
+      "path": "defaults/bool/domain",
+      "formula": "=PMT(0.1,2,100)",
+      "cell": "H41"
+    },
+    {
+      "function": "PMT",
+      "path": "defaults/bool/domain",
+      "formula": "=PMT(0.1,2,100,5)",
+      "cell": "H42"
+    },
+    {
+      "function": "PMT",
+      "path": "defaults/bool/domain",
+      "formula": "=PMT(0.1,2,100,5,2)",
+      "cell": "H43"
+    },
+    {
+      "function": "PMT",
+      "path": "defaults/bool/domain",
+      "formula": "=PMT(0.1,2,100,5,-1)",
+      "cell": "H44"
+    },
+    {
+      "function": "PMT",
+      "path": "defaults/bool/domain",
+      "formula": "=PMT(0,0,100)",
+      "cell": "H45"
+    },
+    {
+      "function": "PMT",
+      "path": "defaults/bool/domain",
+      "formula": "=PMT(-1,2,100)",
+      "cell": "H46"
+    },
+    {
+      "function": "PMT",
+      "path": "defaults/bool/domain",
+      "formula": "=PMT(-1.1,2.5,100)",
+      "cell": "H47"
+    },
+    {
+      "function": "PMT",
+      "path": "defaults/bool/domain",
+      "formula": "=PMT(0.1,-2,100)",
+      "cell": "H48"
+    },
+    {
+      "function": "PMT",
+      "path": "defaults/bool/domain",
+      "formula": "=PMT(1E-10,10000,1E12)",
+      "cell": "H49"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0/nper=1/type=0",
+      "formula": "=FV(0,1,100,5,0)",
+      "cell": "H50"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0/nper=1/type=1",
+      "formula": "=FV(0,1,100,5,1)",
+      "cell": "H51"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0/nper=2/type=0",
+      "formula": "=FV(0,2,100,5,0)",
+      "cell": "H52"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0/nper=2/type=1",
+      "formula": "=FV(0,2,100,5,1)",
+      "cell": "H53"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0/nper=2.5/type=0",
+      "formula": "=FV(0,2.5,100,5,0)",
+      "cell": "H54"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0/nper=2.5/type=1",
+      "formula": "=FV(0,2.5,100,5,1)",
+      "cell": "H55"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0/nper=360/type=0",
+      "formula": "=FV(0,360,100,5,0)",
+      "cell": "H56"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0/nper=360/type=1",
+      "formula": "=FV(0,360,100,5,1)",
+      "cell": "H57"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0/nper=100000000/type=0",
+      "formula": "=FV(0,100000000,100,5,0)",
+      "cell": "H58"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0/nper=100000000/type=1",
+      "formula": "=FV(0,100000000,100,5,1)",
+      "cell": "H59"
+    },
+    {
+      "function": "FV",
+      "path": "rate=1E-10/nper=1/type=0",
+      "formula": "=FV(1E-10,1,100,5,0)",
+      "cell": "H60"
+    },
+    {
+      "function": "FV",
+      "path": "rate=1E-10/nper=1/type=1",
+      "formula": "=FV(1E-10,1,100,5,1)",
+      "cell": "H61"
+    },
+    {
+      "function": "FV",
+      "path": "rate=1E-10/nper=2/type=0",
+      "formula": "=FV(1E-10,2,100,5,0)",
+      "cell": "H62"
+    },
+    {
+      "function": "FV",
+      "path": "rate=1E-10/nper=2/type=1",
+      "formula": "=FV(1E-10,2,100,5,1)",
+      "cell": "H63"
+    },
+    {
+      "function": "FV",
+      "path": "rate=1E-10/nper=2.5/type=0",
+      "formula": "=FV(1E-10,2.5,100,5,0)",
+      "cell": "H64"
+    },
+    {
+      "function": "FV",
+      "path": "rate=1E-10/nper=2.5/type=1",
+      "formula": "=FV(1E-10,2.5,100,5,1)",
+      "cell": "H65"
+    },
+    {
+      "function": "FV",
+      "path": "rate=1E-10/nper=360/type=0",
+      "formula": "=FV(1E-10,360,100,5,0)",
+      "cell": "H66"
+    },
+    {
+      "function": "FV",
+      "path": "rate=1E-10/nper=360/type=1",
+      "formula": "=FV(1E-10,360,100,5,1)",
+      "cell": "H67"
+    },
+    {
+      "function": "FV",
+      "path": "rate=1E-10/nper=100000000/type=0",
+      "formula": "=FV(1E-10,100000000,100,5,0)",
+      "cell": "H68"
+    },
+    {
+      "function": "FV",
+      "path": "rate=1E-10/nper=100000000/type=1",
+      "formula": "=FV(1E-10,100000000,100,5,1)",
+      "cell": "H69"
+    },
+    {
+      "function": "FV",
+      "path": "rate=-0.01/nper=1/type=0",
+      "formula": "=FV(-0.01,1,100,5,0)",
+      "cell": "H70"
+    },
+    {
+      "function": "FV",
+      "path": "rate=-0.01/nper=1/type=1",
+      "formula": "=FV(-0.01,1,100,5,1)",
+      "cell": "H71"
+    },
+    {
+      "function": "FV",
+      "path": "rate=-0.01/nper=2/type=0",
+      "formula": "=FV(-0.01,2,100,5,0)",
+      "cell": "H72"
+    },
+    {
+      "function": "FV",
+      "path": "rate=-0.01/nper=2/type=1",
+      "formula": "=FV(-0.01,2,100,5,1)",
+      "cell": "H73"
+    },
+    {
+      "function": "FV",
+      "path": "rate=-0.01/nper=2.5/type=0",
+      "formula": "=FV(-0.01,2.5,100,5,0)",
+      "cell": "H74"
+    },
+    {
+      "function": "FV",
+      "path": "rate=-0.01/nper=2.5/type=1",
+      "formula": "=FV(-0.01,2.5,100,5,1)",
+      "cell": "H75"
+    },
+    {
+      "function": "FV",
+      "path": "rate=-0.01/nper=360/type=0",
+      "formula": "=FV(-0.01,360,100,5,0)",
+      "cell": "H76"
+    },
+    {
+      "function": "FV",
+      "path": "rate=-0.01/nper=360/type=1",
+      "formula": "=FV(-0.01,360,100,5,1)",
+      "cell": "H77"
+    },
+    {
+      "function": "FV",
+      "path": "rate=-0.01/nper=100000000/type=0",
+      "formula": "=FV(-0.01,100000000,100,5,0)",
+      "cell": "H78"
+    },
+    {
+      "function": "FV",
+      "path": "rate=-0.01/nper=100000000/type=1",
+      "formula": "=FV(-0.01,100000000,100,5,1)",
+      "cell": "H79"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0.1/nper=1/type=0",
+      "formula": "=FV(0.1,1,100,5,0)",
+      "cell": "H80"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0.1/nper=1/type=1",
+      "formula": "=FV(0.1,1,100,5,1)",
+      "cell": "H81"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0.1/nper=2/type=0",
+      "formula": "=FV(0.1,2,100,5,0)",
+      "cell": "H82"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0.1/nper=2/type=1",
+      "formula": "=FV(0.1,2,100,5,1)",
+      "cell": "H83"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0.1/nper=2.5/type=0",
+      "formula": "=FV(0.1,2.5,100,5,0)",
+      "cell": "H84"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0.1/nper=2.5/type=1",
+      "formula": "=FV(0.1,2.5,100,5,1)",
+      "cell": "H85"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0.1/nper=360/type=0",
+      "formula": "=FV(0.1,360,100,5,0)",
+      "cell": "H86"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0.1/nper=360/type=1",
+      "formula": "=FV(0.1,360,100,5,1)",
+      "cell": "H87"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0.1/nper=100000000/type=0",
+      "formula": "=FV(0.1,100000000,100,5,0)",
+      "cell": "H88"
+    },
+    {
+      "function": "FV",
+      "path": "rate=0.1/nper=100000000/type=1",
+      "formula": "=FV(0.1,100000000,100,5,1)",
+      "cell": "H89"
+    },
+    {
+      "function": "FV",
+      "path": "defaults/bool/domain",
+      "formula": "=FV(0.1,2,100)",
+      "cell": "H90"
+    },
+    {
+      "function": "FV",
+      "path": "defaults/bool/domain",
+      "formula": "=FV(0.1,2,100,5)",
+      "cell": "H91"
+    },
+    {
+      "function": "FV",
+      "path": "defaults/bool/domain",
+      "formula": "=FV(0.1,2,100,5,2)",
+      "cell": "H92"
+    },
+    {
+      "function": "FV",
+      "path": "defaults/bool/domain",
+      "formula": "=FV(0.1,2,100,5,-1)",
+      "cell": "H93"
+    },
+    {
+      "function": "FV",
+      "path": "defaults/bool/domain",
+      "formula": "=FV(0,0,100)",
+      "cell": "H94"
+    },
+    {
+      "function": "FV",
+      "path": "defaults/bool/domain",
+      "formula": "=FV(-1,2,100)",
+      "cell": "H95"
+    },
+    {
+      "function": "FV",
+      "path": "defaults/bool/domain",
+      "formula": "=FV(-1.1,2.5,100)",
+      "cell": "H96"
+    },
+    {
+      "function": "FV",
+      "path": "defaults/bool/domain",
+      "formula": "=FV(0.1,-2,100)",
+      "cell": "H97"
+    },
+    {
+      "function": "FV",
+      "path": "defaults/bool/domain",
+      "formula": "=FV(1E-10,10000,1E12)",
+      "cell": "H98"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0/nper=1/type=0",
+      "formula": "=PV(0,1,100,5,0)",
+      "cell": "H99"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0/nper=1/type=1",
+      "formula": "=PV(0,1,100,5,1)",
+      "cell": "H100"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0/nper=2/type=0",
+      "formula": "=PV(0,2,100,5,0)",
+      "cell": "H101"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0/nper=2/type=1",
+      "formula": "=PV(0,2,100,5,1)",
+      "cell": "H102"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0/nper=2.5/type=0",
+      "formula": "=PV(0,2.5,100,5,0)",
+      "cell": "H103"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0/nper=2.5/type=1",
+      "formula": "=PV(0,2.5,100,5,1)",
+      "cell": "H104"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0/nper=360/type=0",
+      "formula": "=PV(0,360,100,5,0)",
+      "cell": "H105"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0/nper=360/type=1",
+      "formula": "=PV(0,360,100,5,1)",
+      "cell": "H106"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0/nper=100000000/type=0",
+      "formula": "=PV(0,100000000,100,5,0)",
+      "cell": "H107"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0/nper=100000000/type=1",
+      "formula": "=PV(0,100000000,100,5,1)",
+      "cell": "H108"
+    },
+    {
+      "function": "PV",
+      "path": "rate=1E-10/nper=1/type=0",
+      "formula": "=PV(1E-10,1,100,5,0)",
+      "cell": "H109"
+    },
+    {
+      "function": "PV",
+      "path": "rate=1E-10/nper=1/type=1",
+      "formula": "=PV(1E-10,1,100,5,1)",
+      "cell": "H110"
+    },
+    {
+      "function": "PV",
+      "path": "rate=1E-10/nper=2/type=0",
+      "formula": "=PV(1E-10,2,100,5,0)",
+      "cell": "H111"
+    },
+    {
+      "function": "PV",
+      "path": "rate=1E-10/nper=2/type=1",
+      "formula": "=PV(1E-10,2,100,5,1)",
+      "cell": "H112"
+    },
+    {
+      "function": "PV",
+      "path": "rate=1E-10/nper=2.5/type=0",
+      "formula": "=PV(1E-10,2.5,100,5,0)",
+      "cell": "H113"
+    },
+    {
+      "function": "PV",
+      "path": "rate=1E-10/nper=2.5/type=1",
+      "formula": "=PV(1E-10,2.5,100,5,1)",
+      "cell": "H114"
+    },
+    {
+      "function": "PV",
+      "path": "rate=1E-10/nper=360/type=0",
+      "formula": "=PV(1E-10,360,100,5,0)",
+      "cell": "H115"
+    },
+    {
+      "function": "PV",
+      "path": "rate=1E-10/nper=360/type=1",
+      "formula": "=PV(1E-10,360,100,5,1)",
+      "cell": "H116"
+    },
+    {
+      "function": "PV",
+      "path": "rate=1E-10/nper=100000000/type=0",
+      "formula": "=PV(1E-10,100000000,100,5,0)",
+      "cell": "H117"
+    },
+    {
+      "function": "PV",
+      "path": "rate=1E-10/nper=100000000/type=1",
+      "formula": "=PV(1E-10,100000000,100,5,1)",
+      "cell": "H118"
+    },
+    {
+      "function": "PV",
+      "path": "rate=-0.01/nper=1/type=0",
+      "formula": "=PV(-0.01,1,100,5,0)",
+      "cell": "H119"
+    },
+    {
+      "function": "PV",
+      "path": "rate=-0.01/nper=1/type=1",
+      "formula": "=PV(-0.01,1,100,5,1)",
+      "cell": "H120"
+    },
+    {
+      "function": "PV",
+      "path": "rate=-0.01/nper=2/type=0",
+      "formula": "=PV(-0.01,2,100,5,0)",
+      "cell": "H121"
+    },
+    {
+      "function": "PV",
+      "path": "rate=-0.01/nper=2/type=1",
+      "formula": "=PV(-0.01,2,100,5,1)",
+      "cell": "H122"
+    },
+    {
+      "function": "PV",
+      "path": "rate=-0.01/nper=2.5/type=0",
+      "formula": "=PV(-0.01,2.5,100,5,0)",
+      "cell": "H123"
+    },
+    {
+      "function": "PV",
+      "path": "rate=-0.01/nper=2.5/type=1",
+      "formula": "=PV(-0.01,2.5,100,5,1)",
+      "cell": "H124"
+    },
+    {
+      "function": "PV",
+      "path": "rate=-0.01/nper=360/type=0",
+      "formula": "=PV(-0.01,360,100,5,0)",
+      "cell": "H125"
+    },
+    {
+      "function": "PV",
+      "path": "rate=-0.01/nper=360/type=1",
+      "formula": "=PV(-0.01,360,100,5,1)",
+      "cell": "H126"
+    },
+    {
+      "function": "PV",
+      "path": "rate=-0.01/nper=100000000/type=0",
+      "formula": "=PV(-0.01,100000000,100,5,0)",
+      "cell": "H127"
+    },
+    {
+      "function": "PV",
+      "path": "rate=-0.01/nper=100000000/type=1",
+      "formula": "=PV(-0.01,100000000,100,5,1)",
+      "cell": "H128"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0.1/nper=1/type=0",
+      "formula": "=PV(0.1,1,100,5,0)",
+      "cell": "H129"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0.1/nper=1/type=1",
+      "formula": "=PV(0.1,1,100,5,1)",
+      "cell": "H130"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0.1/nper=2/type=0",
+      "formula": "=PV(0.1,2,100,5,0)",
+      "cell": "H131"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0.1/nper=2/type=1",
+      "formula": "=PV(0.1,2,100,5,1)",
+      "cell": "H132"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0.1/nper=2.5/type=0",
+      "formula": "=PV(0.1,2.5,100,5,0)",
+      "cell": "H133"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0.1/nper=2.5/type=1",
+      "formula": "=PV(0.1,2.5,100,5,1)",
+      "cell": "H134"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0.1/nper=360/type=0",
+      "formula": "=PV(0.1,360,100,5,0)",
+      "cell": "H135"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0.1/nper=360/type=1",
+      "formula": "=PV(0.1,360,100,5,1)",
+      "cell": "H136"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0.1/nper=100000000/type=0",
+      "formula": "=PV(0.1,100000000,100,5,0)",
+      "cell": "H137"
+    },
+    {
+      "function": "PV",
+      "path": "rate=0.1/nper=100000000/type=1",
+      "formula": "=PV(0.1,100000000,100,5,1)",
+      "cell": "H138"
+    },
+    {
+      "function": "PV",
+      "path": "defaults/bool/domain",
+      "formula": "=PV(0.1,2,100)",
+      "cell": "H139"
+    },
+    {
+      "function": "PV",
+      "path": "defaults/bool/domain",
+      "formula": "=PV(0.1,2,100,5)",
+      "cell": "H140"
+    },
+    {
+      "function": "PV",
+      "path": "defaults/bool/domain",
+      "formula": "=PV(0.1,2,100,5,2)",
+      "cell": "H141"
+    },
+    {
+      "function": "PV",
+      "path": "defaults/bool/domain",
+      "formula": "=PV(0.1,2,100,5,-1)",
+      "cell": "H142"
+    },
+    {
+      "function": "PV",
+      "path": "defaults/bool/domain",
+      "formula": "=PV(0,0,100)",
+      "cell": "H143"
+    },
+    {
+      "function": "PV",
+      "path": "defaults/bool/domain",
+      "formula": "=PV(-1,2,100)",
+      "cell": "H144"
+    },
+    {
+      "function": "PV",
+      "path": "defaults/bool/domain",
+      "formula": "=PV(-1.1,2.5,100)",
+      "cell": "H145"
+    },
+    {
+      "function": "PV",
+      "path": "defaults/bool/domain",
+      "formula": "=PV(0.1,-2,100)",
+      "cell": "H146"
+    },
+    {
+      "function": "PV",
+      "path": "defaults/bool/domain",
+      "formula": "=PV(1E-10,10000,1E12)",
+      "cell": "H147"
+    },
+    {
+      "function": "PMT",
+      "path": "pv-fv-cancellation/type=0",
+      "formula": "=PMT(0.1,2,100,-121,0)",
+      "cell": "H148"
+    },
+    {
+      "function": "PMT",
+      "path": "pv-fv-cancellation/type=0",
+      "formula": "=PMT(0.1,2,100,-121,0)=0",
+      "cell": "H149"
+    },
+    {
+      "function": "PMT",
+      "path": "pv-fv-cancellation/type=0",
+      "formula": "=1/PMT(0.1,2,100,-121,0)",
+      "cell": "H150"
+    },
+    {
+      "function": "PMT",
+      "path": "pv-fv-cancellation/type=1",
+      "formula": "=PMT(0.1,2,100,-121,1)",
+      "cell": "H151"
+    },
+    {
+      "function": "PMT",
+      "path": "pv-fv-cancellation/type=1",
+      "formula": "=PMT(0.1,2,100,-121,1)=0",
+      "cell": "H152"
+    },
+    {
+      "function": "PMT",
+      "path": "pv-fv-cancellation/type=1",
+      "formula": "=1/PMT(0.1,2,100,-121,1)",
+      "cell": "H153"
+    },
+    {
+      "function": "PMT",
+      "path": "issue-example/default-type",
+      "formula": "=PMT(0.1,2,100,-121)",
+      "cell": "H154"
+    },
+    {
+      "function": "PMT",
+      "path": "pv-fv-cancellation/type=0",
+      "formula": "=PMT(0.1,2,1,-1.21,0)",
+      "cell": "H155"
+    },
+    {
+      "function": "PMT",
+      "path": "pv-fv-cancellation/type=0",
+      "formula": "=PMT(0.1,2,1,-1.21,0)=0",
+      "cell": "H156"
+    },
+    {
+      "function": "PMT",
+      "path": "pv-fv-cancellation/type=0",
+      "formula": "=1/PMT(0.1,2,1,-1.21,0)",
+      "cell": "H157"
+    },
+    {
+      "function": "PMT",
+      "path": "pv-fv-cancellation/type=1",
+      "formula": "=PMT(0.1,2,1,-1.21,1)",
+      "cell": "H158"
+    },
+    {
+      "function": "PMT",
+      "path": "pv-fv-cancellation/type=1",
+      "formula": "=PMT(0.1,2,1,-1.21,1)=0",
+      "cell": "H159"
+    },
+    {
+      "function": "PMT",
+      "path": "pv-fv-cancellation/type=1",
+      "formula": "=1/PMT(0.1,2,1,-1.21,1)",
+      "cell": "H160"
+    },
+    {
+      "function": "PMT",
+      "path": "issue-example/default-type",
+      "formula": "=PMT(0.1,2,1,-1.21)",
+      "cell": "H161"
+    },
+    {
+      "function": "PMT",
+      "path": "near-zero-denominator/one-period/type=0",
+      "formula": "=(PMT(1E-10,1,100,0,0)+100.00000001)=0",
+      "cell": "H162"
+    },
+    {
+      "function": "PMT",
+      "path": "near-zero-denominator/one-period/type=0",
+      "formula": "=1/(PMT(1E-10,1,100,0,0)+100.00000001)",
+      "cell": "H163"
+    },
+    {
+      "function": "PMT",
+      "path": "near-zero-denominator/one-period/type=1",
+      "formula": "=(PMT(1E-10,1,100,0,1)+100)=0",
+      "cell": "H164"
+    },
+    {
+      "function": "PMT",
+      "path": "near-zero-denominator/one-period/type=1",
+      "formula": "=1/(PMT(1E-10,1,100,0,1)+100)",
+      "cell": "H165"
+    },
+    {
+      "function": "PMT",
+      "path": "near-zero-denominator/one-period/type=0",
+      "formula": "=(PMT(-1E-10,1,100,0,0)+99.99999999)=0",
+      "cell": "H166"
+    },
+    {
+      "function": "PMT",
+      "path": "near-zero-denominator/one-period/type=0",
+      "formula": "=1/(PMT(-1E-10,1,100,0,0)+99.99999999)",
+      "cell": "H167"
+    },
+    {
+      "function": "PMT",
+      "path": "near-zero-denominator/one-period/type=1",
+      "formula": "=(PMT(-1E-10,1,100,0,1)+100)=0",
+      "cell": "H168"
+    },
+    {
+      "function": "PMT",
+      "path": "near-zero-denominator/one-period/type=1",
+      "formula": "=1/(PMT(-1E-10,1,100,0,1)+100)",
+      "cell": "H169"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(0,-10,100,0,0)",
+      "cell": "H170"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(0,0,100,-100,0)",
+      "cell": "H171"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(0,-10,100,-100,0)",
+      "cell": "H172"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(0,-10,1E12,0,0)",
+      "cell": "H173"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(0,-10,100,0,1)",
+      "cell": "H174"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(0,0,100,-100,1)",
+      "cell": "H175"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(0,-10,100,-100,1)",
+      "cell": "H176"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(0,-10,1E12,0,1)",
+      "cell": "H177"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(1E-10,-10,100,0,0)",
+      "cell": "H178"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(1E-10,0,100,-100,0)",
+      "cell": "H179"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(1E-10,-10,100,-100,0)",
+      "cell": "H180"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(1E-10,-10,1E12,0,0)",
+      "cell": "H181"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(1E-10,-10,100,0,1)",
+      "cell": "H182"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(1E-10,0,100,-100,1)",
+      "cell": "H183"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(1E-10,-10,100,-100,1)",
+      "cell": "H184"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(1E-10,-10,1E12,0,1)",
+      "cell": "H185"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(-0.01,-10,100,0,0)",
+      "cell": "H186"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(-0.01,0,100,-100,0)",
+      "cell": "H187"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(-0.01,-10,100,-100,0)",
+      "cell": "H188"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(-0.01,-10,1E12,0,0)",
+      "cell": "H189"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(-0.01,-10,100,0,1)",
+      "cell": "H190"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(-0.01,0,100,-100,1)",
+      "cell": "H191"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(-0.01,-10,100,-100,1)",
+      "cell": "H192"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(-0.01,-10,1E12,0,1)",
+      "cell": "H193"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(0.1,-10,100,0,0)",
+      "cell": "H194"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(0.1,0,100,-100,0)",
+      "cell": "H195"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(0.1,-10,100,-100,0)",
+      "cell": "H196"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=0",
+      "formula": "=NPER(0.1,-10,1E12,0,0)",
+      "cell": "H197"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(0.1,-10,100,0,1)",
+      "cell": "H198"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(0.1,0,100,-100,1)",
+      "cell": "H199"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(0.1,-10,100,-100,1)",
+      "cell": "H200"
+    },
+    {
+      "function": "NPER",
+      "path": "cancel/zero-rate/log/type=1",
+      "formula": "=NPER(0.1,-10,1E12,0,1)",
+      "cell": "H201"
+    },
+    {
+      "function": "NPER",
+      "path": "defaults/bool/domain",
+      "formula": "=NPER(0.1,-20,100)",
+      "cell": "H202"
+    },
+    {
+      "function": "NPER",
+      "path": "defaults/bool/domain",
+      "formula": "=NPER(0.1,-20,100,0)",
+      "cell": "H203"
+    },
+    {
+      "function": "NPER",
+      "path": "defaults/bool/domain",
+      "formula": "=NPER(0.1,-20,100,0,2)",
+      "cell": "H204"
+    },
+    {
+      "function": "NPER",
+      "path": "defaults/bool/domain",
+      "formula": "=NPER(0,0,100)",
+      "cell": "H205"
+    },
+    {
+      "function": "NPER",
+      "path": "defaults/bool/domain",
+      "formula": "=NPER(-1,-10,100)",
+      "cell": "H206"
+    },
+    {
+      "function": "NPER",
+      "path": "defaults/bool/domain",
+      "formula": "=NPER(-1.1,-10,100)",
+      "cell": "H207"
+    },
+    {
+      "function": "NPER",
+      "path": "defaults/bool/domain",
+      "formula": "=NPER(0.1,10,100)",
+      "cell": "H208"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0/per=1/type=0",
+      "formula": "=IPMT(0,1,360,100,5,0)",
+      "cell": "H209"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0/per=1.5/type=0",
+      "formula": "=IPMT(0,1.5,360,100,5,0)",
+      "cell": "H210"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0/per=2/type=0",
+      "formula": "=IPMT(0,2,360,100,5,0)",
+      "cell": "H211"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0/per=360/type=0",
+      "formula": "=IPMT(0,360,360,100,5,0)",
+      "cell": "H212"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0/per=1/type=1",
+      "formula": "=IPMT(0,1,360,100,5,1)",
+      "cell": "H213"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0/per=1.5/type=1",
+      "formula": "=IPMT(0,1.5,360,100,5,1)",
+      "cell": "H214"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0/per=2/type=1",
+      "formula": "=IPMT(0,2,360,100,5,1)",
+      "cell": "H215"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0/per=360/type=1",
+      "formula": "=IPMT(0,360,360,100,5,1)",
+      "cell": "H216"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=1E-10/per=1/type=0",
+      "formula": "=IPMT(1E-10,1,360,100,5,0)",
+      "cell": "H217"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=1E-10/per=1.5/type=0",
+      "formula": "=IPMT(1E-10,1.5,360,100,5,0)",
+      "cell": "H218"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=1E-10/per=2/type=0",
+      "formula": "=IPMT(1E-10,2,360,100,5,0)",
+      "cell": "H219"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=1E-10/per=360/type=0",
+      "formula": "=IPMT(1E-10,360,360,100,5,0)",
+      "cell": "H220"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=1E-10/per=1/type=1",
+      "formula": "=IPMT(1E-10,1,360,100,5,1)",
+      "cell": "H221"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=1E-10/per=1.5/type=1",
+      "formula": "=IPMT(1E-10,1.5,360,100,5,1)",
+      "cell": "H222"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=1E-10/per=2/type=1",
+      "formula": "=IPMT(1E-10,2,360,100,5,1)",
+      "cell": "H223"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=1E-10/per=360/type=1",
+      "formula": "=IPMT(1E-10,360,360,100,5,1)",
+      "cell": "H224"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=-0.01/per=1/type=0",
+      "formula": "=IPMT(-0.01,1,360,100,5,0)",
+      "cell": "H225"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=-0.01/per=1.5/type=0",
+      "formula": "=IPMT(-0.01,1.5,360,100,5,0)",
+      "cell": "H226"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=-0.01/per=2/type=0",
+      "formula": "=IPMT(-0.01,2,360,100,5,0)",
+      "cell": "H227"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=-0.01/per=360/type=0",
+      "formula": "=IPMT(-0.01,360,360,100,5,0)",
+      "cell": "H228"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=-0.01/per=1/type=1",
+      "formula": "=IPMT(-0.01,1,360,100,5,1)",
+      "cell": "H229"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=-0.01/per=1.5/type=1",
+      "formula": "=IPMT(-0.01,1.5,360,100,5,1)",
+      "cell": "H230"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=-0.01/per=2/type=1",
+      "formula": "=IPMT(-0.01,2,360,100,5,1)",
+      "cell": "H231"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=-0.01/per=360/type=1",
+      "formula": "=IPMT(-0.01,360,360,100,5,1)",
+      "cell": "H232"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0.1/per=1/type=0",
+      "formula": "=IPMT(0.1,1,360,100,5,0)",
+      "cell": "H233"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0.1/per=1.5/type=0",
+      "formula": "=IPMT(0.1,1.5,360,100,5,0)",
+      "cell": "H234"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0.1/per=2/type=0",
+      "formula": "=IPMT(0.1,2,360,100,5,0)",
+      "cell": "H235"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0.1/per=360/type=0",
+      "formula": "=IPMT(0.1,360,360,100,5,0)",
+      "cell": "H236"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0.1/per=1/type=1",
+      "formula": "=IPMT(0.1,1,360,100,5,1)",
+      "cell": "H237"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0.1/per=1.5/type=1",
+      "formula": "=IPMT(0.1,1.5,360,100,5,1)",
+      "cell": "H238"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0.1/per=2/type=1",
+      "formula": "=IPMT(0.1,2,360,100,5,1)",
+      "cell": "H239"
+    },
+    {
+      "function": "IPMT",
+      "path": "rate=0.1/per=360/type=1",
+      "formula": "=IPMT(0.1,360,360,100,5,1)",
+      "cell": "H240"
+    },
+    {
+      "function": "IPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=IPMT(0.1,1,2,100)",
+      "cell": "H241"
+    },
+    {
+      "function": "IPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=IPMT(0.1,2,2,100,5)",
+      "cell": "H242"
+    },
+    {
+      "function": "IPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=IPMT(0.1,1.5,2,100,5,2)",
+      "cell": "H243"
+    },
+    {
+      "function": "IPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=IPMT(0.1,0,2,100)",
+      "cell": "H244"
+    },
+    {
+      "function": "IPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=IPMT(0.1,3,2,100)",
+      "cell": "H245"
+    },
+    {
+      "function": "IPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=IPMT(0,1,0,100)",
+      "cell": "H246"
+    },
+    {
+      "function": "IPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=IPMT(-1,1,2,100)",
+      "cell": "H247"
+    },
+    {
+      "function": "IPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=IPMT(-1.1,1.5,2,100)",
+      "cell": "H248"
+    },
+    {
+      "function": "IPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=IPMT(1E-10,2,10000,1E12)",
+      "cell": "H249"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0/per=1/type=0",
+      "formula": "=PPMT(0,1,360,100,5,0)",
+      "cell": "H250"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0/per=1.5/type=0",
+      "formula": "=PPMT(0,1.5,360,100,5,0)",
+      "cell": "H251"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0/per=2/type=0",
+      "formula": "=PPMT(0,2,360,100,5,0)",
+      "cell": "H252"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0/per=360/type=0",
+      "formula": "=PPMT(0,360,360,100,5,0)",
+      "cell": "H253"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0/per=1/type=1",
+      "formula": "=PPMT(0,1,360,100,5,1)",
+      "cell": "H254"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0/per=1.5/type=1",
+      "formula": "=PPMT(0,1.5,360,100,5,1)",
+      "cell": "H255"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0/per=2/type=1",
+      "formula": "=PPMT(0,2,360,100,5,1)",
+      "cell": "H256"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0/per=360/type=1",
+      "formula": "=PPMT(0,360,360,100,5,1)",
+      "cell": "H257"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=1E-10/per=1/type=0",
+      "formula": "=PPMT(1E-10,1,360,100,5,0)",
+      "cell": "H258"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=1E-10/per=1.5/type=0",
+      "formula": "=PPMT(1E-10,1.5,360,100,5,0)",
+      "cell": "H259"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=1E-10/per=2/type=0",
+      "formula": "=PPMT(1E-10,2,360,100,5,0)",
+      "cell": "H260"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=1E-10/per=360/type=0",
+      "formula": "=PPMT(1E-10,360,360,100,5,0)",
+      "cell": "H261"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=1E-10/per=1/type=1",
+      "formula": "=PPMT(1E-10,1,360,100,5,1)",
+      "cell": "H262"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=1E-10/per=1.5/type=1",
+      "formula": "=PPMT(1E-10,1.5,360,100,5,1)",
+      "cell": "H263"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=1E-10/per=2/type=1",
+      "formula": "=PPMT(1E-10,2,360,100,5,1)",
+      "cell": "H264"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=1E-10/per=360/type=1",
+      "formula": "=PPMT(1E-10,360,360,100,5,1)",
+      "cell": "H265"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=-0.01/per=1/type=0",
+      "formula": "=PPMT(-0.01,1,360,100,5,0)",
+      "cell": "H266"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=-0.01/per=1.5/type=0",
+      "formula": "=PPMT(-0.01,1.5,360,100,5,0)",
+      "cell": "H267"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=-0.01/per=2/type=0",
+      "formula": "=PPMT(-0.01,2,360,100,5,0)",
+      "cell": "H268"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=-0.01/per=360/type=0",
+      "formula": "=PPMT(-0.01,360,360,100,5,0)",
+      "cell": "H269"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=-0.01/per=1/type=1",
+      "formula": "=PPMT(-0.01,1,360,100,5,1)",
+      "cell": "H270"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=-0.01/per=1.5/type=1",
+      "formula": "=PPMT(-0.01,1.5,360,100,5,1)",
+      "cell": "H271"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=-0.01/per=2/type=1",
+      "formula": "=PPMT(-0.01,2,360,100,5,1)",
+      "cell": "H272"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=-0.01/per=360/type=1",
+      "formula": "=PPMT(-0.01,360,360,100,5,1)",
+      "cell": "H273"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0.1/per=1/type=0",
+      "formula": "=PPMT(0.1,1,360,100,5,0)",
+      "cell": "H274"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0.1/per=1.5/type=0",
+      "formula": "=PPMT(0.1,1.5,360,100,5,0)",
+      "cell": "H275"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0.1/per=2/type=0",
+      "formula": "=PPMT(0.1,2,360,100,5,0)",
+      "cell": "H276"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0.1/per=360/type=0",
+      "formula": "=PPMT(0.1,360,360,100,5,0)",
+      "cell": "H277"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0.1/per=1/type=1",
+      "formula": "=PPMT(0.1,1,360,100,5,1)",
+      "cell": "H278"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0.1/per=1.5/type=1",
+      "formula": "=PPMT(0.1,1.5,360,100,5,1)",
+      "cell": "H279"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0.1/per=2/type=1",
+      "formula": "=PPMT(0.1,2,360,100,5,1)",
+      "cell": "H280"
+    },
+    {
+      "function": "PPMT",
+      "path": "rate=0.1/per=360/type=1",
+      "formula": "=PPMT(0.1,360,360,100,5,1)",
+      "cell": "H281"
+    },
+    {
+      "function": "PPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=PPMT(0.1,1,2,100)",
+      "cell": "H282"
+    },
+    {
+      "function": "PPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=PPMT(0.1,2,2,100,5)",
+      "cell": "H283"
+    },
+    {
+      "function": "PPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=PPMT(0.1,1.5,2,100,5,2)",
+      "cell": "H284"
+    },
+    {
+      "function": "PPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=PPMT(0.1,0,2,100)",
+      "cell": "H285"
+    },
+    {
+      "function": "PPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=PPMT(0.1,3,2,100)",
+      "cell": "H286"
+    },
+    {
+      "function": "PPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=PPMT(0,1,0,100)",
+      "cell": "H287"
+    },
+    {
+      "function": "PPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=PPMT(-1,1,2,100)",
+      "cell": "H288"
+    },
+    {
+      "function": "PPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=PPMT(-1.1,1.5,2,100)",
+      "cell": "H289"
+    },
+    {
+      "function": "PPMT",
+      "path": "defaults/bool/per-domain/rate-domain",
+      "formula": "=PPMT(1E-10,2,10000,1E12)",
+      "cell": "H290"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(0,0.1,0.2,-0.3)",
+      "cell": "H291"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(0,C1:C3)",
+      "cell": "H292"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(0,A1:A3)",
+      "cell": "H293"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(0.1,A1:A3)",
+      "cell": "H294"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(1E-10,A1:A3)",
+      "cell": "H295"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(-0.1,A1:A3)",
+      "cell": "H296"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(0.1,D1:D5)",
+      "cell": "H297"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(0.1,E1:F2)",
+      "cell": "H298"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(0.1,A1,A2:A3,5)",
+      "cell": "H299"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(0.1,G1)",
+      "cell": "H300"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(0.1,G2:G3)",
+      "cell": "H301"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(-1,A1:A3)",
+      "cell": "H302"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(0.1,\"text\")",
+      "cell": "H303"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(0.1,1E16,1,-1E16)",
+      "cell": "H304"
+    },
+    {
+      "function": "NPV",
+      "path": "scalar/reference/order/domain",
+      "formula": "=NPV(0,1E16,1,-1E16)",
+      "cell": "H305"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(A1:A3)",
+      "cell": "H306"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(A1:A3,0)",
+      "cell": "H307"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(A1:A3,-1)",
+      "cell": "H308"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(A1:A3,-0.5)",
+      "cell": "H309"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(A1:A3,0.9)",
+      "cell": "H310"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(B1:B3)",
+      "cell": "H311"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(B1:B3,0)",
+      "cell": "H312"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(B1:B3,-1)",
+      "cell": "H313"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(B1:B3,-0.5)",
+      "cell": "H314"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(B1:B3,0.9)",
+      "cell": "H315"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(D1:D5)",
+      "cell": "H316"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(D1:D5,0)",
+      "cell": "H317"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(D1:D5,-1)",
+      "cell": "H318"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(D1:D5,-0.5)",
+      "cell": "H319"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(D1:D5,0.9)",
+      "cell": "H320"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(E1:F2)",
+      "cell": "H321"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(E1:F2,0)",
+      "cell": "H322"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(E1:F2,-1)",
+      "cell": "H323"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(E1:F2,-0.5)",
+      "cell": "H324"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(E1:F2,0.9)",
+      "cell": "H325"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(G1:G3)",
+      "cell": "H326"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(G1:G3,0)",
+      "cell": "H327"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(G1:G3,-1)",
+      "cell": "H328"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(G1:G3,-0.5)",
+      "cell": "H329"
+    },
+    {
+      "function": "IRR",
+      "path": "range/guess/convergence",
+      "formula": "=IRR(G1:G3,0.9)",
+      "cell": "H330"
+    },
+    {
+      "function": "IRR",
+      "path": "zero-adjust/large-root/zero-derivative",
+      "formula": "=IRR(I1:I2)",
+      "cell": "H331"
+    },
+    {
+      "function": "IRR",
+      "path": "zero-adjust/large-root/zero-derivative",
+      "formula": "=IRR(I1:I2,0)",
+      "cell": "H332"
+    },
+    {
+      "function": "IRR",
+      "path": "zero-adjust/large-root/zero-derivative",
+      "formula": "=IRR(J1:J2)",
+      "cell": "H333"
+    },
+    {
+      "function": "IRR",
+      "path": "zero-adjust/large-root/zero-derivative",
+      "formula": "=IRR(J1:J2,0)",
+      "cell": "H334"
+    },
+    {
+      "function": "IRR",
+      "path": "zero-adjust/large-root/zero-derivative",
+      "formula": "=IRR(K1:K3)",
+      "cell": "H335"
+    },
+    {
+      "function": "IRR",
+      "path": "zero-adjust/large-root/zero-derivative",
+      "formula": "=IRR(K1:K3,0)",
+      "cell": "H336"
+    },
+    {
+      "function": "IRR",
+      "path": "zero-adjust/large-root/zero-derivative",
+      "formula": "=IRR(L1:L3)",
+      "cell": "H337"
+    },
+    {
+      "function": "IRR",
+      "path": "zero-adjust/large-root/zero-derivative",
+      "formula": "=IRR(L1:L3,0)",
+      "cell": "H338"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(1,-10,100,5,0)",
+      "cell": "H339"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(1,-10,100,5,0,0)",
+      "cell": "H340"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(1,-10,100,5,0,-0.01)",
+      "cell": "H341"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(1,-10,100,5,0,-1.1)",
+      "cell": "H342"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(1,-10,100,5,1)",
+      "cell": "H343"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(1,-10,100,5,1,0)",
+      "cell": "H344"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(1,-10,100,5,1,-0.01)",
+      "cell": "H345"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(1,-10,100,5,1,-1.1)",
+      "cell": "H346"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2,-10,100,5,0)",
+      "cell": "H347"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2,-10,100,5,0,0)",
+      "cell": "H348"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2,-10,100,5,0,-0.01)",
+      "cell": "H349"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2,-10,100,5,0,-1.1)",
+      "cell": "H350"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2,-10,100,5,1)",
+      "cell": "H351"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2,-10,100,5,1,0)",
+      "cell": "H352"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2,-10,100,5,1,-0.01)",
+      "cell": "H353"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2,-10,100,5,1,-1.1)",
+      "cell": "H354"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2.5,-10,100,5,0)",
+      "cell": "H355"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2.5,-10,100,5,0,0)",
+      "cell": "H356"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2.5,-10,100,5,0,-0.01)",
+      "cell": "H357"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2.5,-10,100,5,0,-1.1)",
+      "cell": "H358"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2.5,-10,100,5,1)",
+      "cell": "H359"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2.5,-10,100,5,1,0)",
+      "cell": "H360"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2.5,-10,100,5,1,-0.01)",
+      "cell": "H361"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(2.5,-10,100,5,1,-1.1)",
+      "cell": "H362"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(360,-10,100,5,0)",
+      "cell": "H363"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(360,-10,100,5,0,0)",
+      "cell": "H364"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(360,-10,100,5,0,-0.01)",
+      "cell": "H365"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(360,-10,100,5,0,-1.1)",
+      "cell": "H366"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(360,-10,100,5,1)",
+      "cell": "H367"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(360,-10,100,5,1,0)",
+      "cell": "H368"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(360,-10,100,5,1,-0.01)",
+      "cell": "H369"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(360,-10,100,5,1,-1.1)",
+      "cell": "H370"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(10000,-10,100,5,0)",
+      "cell": "H371"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(10000,-10,100,5,0,0)",
+      "cell": "H372"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(10000,-10,100,5,0,-0.01)",
+      "cell": "H373"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(10000,-10,100,5,0,-1.1)",
+      "cell": "H374"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(10000,-10,100,5,1)",
+      "cell": "H375"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(10000,-10,100,5,1,0)",
+      "cell": "H376"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(10000,-10,100,5,1,-0.01)",
+      "cell": "H377"
+    },
+    {
+      "function": "RATE",
+      "path": "integer/fractional/type/guess",
+      "formula": "=RATE(10000,-10,100,5,1,-1.1)",
+      "cell": "H378"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(0,-10,100)",
+      "cell": "H379"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(-1,-10,100)",
+      "cell": "H380"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(1,0,0,1,0,0)",
+      "cell": "H381"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(1,0,0,0,0,0)",
+      "cell": "H382"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(2.5,0,100,-100,0,0)",
+      "cell": "H383"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(2,-10,100,5,2)",
+      "cell": "H384"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(2,-10,100)",
+      "cell": "H385"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(2,-10,100,5)",
+      "cell": "H386"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(360,-100,10000,0,0,0.1)",
+      "cell": "H387"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(2,-250,100,100)",
+      "cell": "H388"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(2,-250,100,100,0,0.1)",
+      "cell": "H389"
+    },
+    {
+      "function": "RATE",
+      "path": "domain/zero-slope/extreme-root/defaults",
+      "formula": "=RATE(2,-250,100,100,0,0.3)",
+      "cell": "H390"
+    },
+    {
+      "function": "RATE",
+      "path": "fractional-guess-clamp",
+      "formula": "=RATE(0.5,-10,100,5,0,-1.1)",
+      "cell": "H391"
+    },
+    {
+      "function": "IRR",
+      "path": "twenty-step-limit",
+      "formula": "=IRR(M1:M2)",
+      "cell": "H392"
+    },
+    {
+      "function": "IRR",
+      "path": "explicit-zero-guess-cleanup",
+      "formula": "=IRR(N1:N2,0)",
+      "cell": "H393"
+    },
+    {
+      "function": "PV",
+      "path": "advance-term-order-half-ulp",
+      "formula": "=PV(1,2,1,18014398509481984,1)",
+      "cell": "H394"
+    },
+    {
+      "function": "RATE",
+      "path": "integer-root-minus-one-invalid",
+      "formula": "=RATE(1,0,1,0,0,-1)",
+      "cell": "H395"
+    },
+    {
+      "function": "PMT",
+      "path": "negative-zero",
+      "formula": "=PMT(0,2,0)",
+      "cell": "H396"
+    },
+    {
+      "function": "NPER",
+      "path": "positive-zero-cancellation",
+      "formula": "=NPER(0,0,100,-100)",
+      "cell": "H397"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(V1:W2)",
+      "cell": "H398"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(V1:W2,0.2)",
+      "cell": "H399"
+    },
+    {
+      "function": "NPV",
+      "path": "first-range-error/order/dimensions",
+      "formula": "=NPV(0.1,V1:W2)",
+      "cell": "H400"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(X1:Y2)",
+      "cell": "H401"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(X1:Y2,0.2)",
+      "cell": "H402"
+    },
+    {
+      "function": "NPV",
+      "path": "first-range-error/order/dimensions",
+      "formula": "=NPV(0.1,X1:Y2)",
+      "cell": "H403"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(AA1:AA4)",
+      "cell": "H404"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(AA1:AA4,0.2)",
+      "cell": "H405"
+    },
+    {
+      "function": "NPV",
+      "path": "first-range-error/order/dimensions",
+      "formula": "=NPV(0.1,AA1:AA4)",
+      "cell": "H406"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(AB1:AB4)",
+      "cell": "H407"
+    },
+    {
+      "function": "IRR",
+      "path": "first-range-error/order/dimensions/guess",
+      "formula": "=IRR(AB1:AB4,0.2)",
+      "cell": "H408"
+    },
+    {
+      "function": "NPV",
+      "path": "first-range-error/order/dimensions",
+      "formula": "=NPV(0.1,AB1:AB4)",
+      "cell": "H409"
+    },
+    {
+      "function": "NPV",
+      "path": "first-argument-error/scalar-and-range",
+      "formula": "=NPV(0.1,V1:W2,V3)",
+      "cell": "H410"
+    },
+    {
+      "function": "NPV",
+      "path": "first-argument-error/scalar-and-range",
+      "formula": "=NPV(0.1,V3,X1:Y2)",
+      "cell": "H411"
+    },
+    {
+      "function": "NPV",
+      "path": "first-argument-error/scalar-and-range",
+      "formula": "=NPV(0.1,AA1:AA4,X3)",
+      "cell": "H412"
+    },
+    {
+      "function": "NPV",
+      "path": "first-argument-error/scalar-and-range",
+      "formula": "=NPV(0.1,X3,AB1:AB4)",
+      "cell": "H413"
+    },
+    {
+      "function": "NPV",
+      "path": "first-argument-error/scalar-and-range",
+      "formula": "=NPV(0.1,V1:W2,\"text\")",
+      "cell": "H414"
+    },
+    {
+      "function": "NPV",
+      "path": "first-argument-error/scalar-and-range",
+      "formula": "=NPV(0.1,\"text\",V1:W2)",
+      "cell": "H415"
+    }
+  ],
+  "calc": [
+    "-105",
+    "-105",
+    "-52.5",
+    "-52.5",
+    "-42",
+    "-42",
+    "-0.291666666666667",
+    "-0.291666666666667",
+    "-0.00000105",
+    "-0.00000105",
+    "-105.00000001",
+    "-104.9999999995",
+    "-52.500000007375",
+    "-52.500000002125",
+    "-42.00000000685",
+    "-42.00000000265",
+    "-0.29166667143125",
+    "-0.291666671402083",
+    "-1.05475875003792E-06",
+    "-1.05475874993244E-06",
+    "-104",
+    "-105.050505050505",
+    "-51.7638190954774",
+    "-52.2866859550277",
+    "-41.3168467266733",
+    "-41.7341886128013",
+    "-0.0789515622310141",
+    "-0.0797490527586001",
+    "-0.05",
+    "-0.0505050505050505",
+    "-115",
+    "-104.545454545455",
+    "-60",
+    "-54.5454545454546",
+    "-49.0249404858262",
+    "-44.5681277143875",
+    "-10",
+    "-9.09090909090913",
+    "#NUM!",
+    "#NUM!",
+    "-57.6190476190476",
+    "-60",
+    "-54.5454545454546",
+    "-54.5454545454546",
+    "#NUM!",
+    "0",
+    "#NUM!",
+    "47.6190476190476",
+    "-100000050.005008",
+    "-105",
+    "-105",
+    "-205",
+    "-205",
+    "-255",
+    "-255",
+    "-36005",
+    "-36005",
+    "-10000000005",
+    "-10000000005",
+    "-105.000008274537",
+    "-105.000008284537",
+    "-205.000016549074",
+    "-205.000016569074",
+    "-255.000020686343",
+    "-255.000020711343",
+    "-36005.0036449672",
+    "-36005.0036485672",
+    "-10050167924.4325",
+    "-10050167925.4376",
+    "-104.95",
+    "-103.95",
+    "-203.9005",
+    "-201.9105",
+    "-253.004064853559",
+    "-250.522783564379",
+    "-9731.80365585584",
+    "-9634.48696094983",
+    "-10000",
+    "-9900",
+    "-105.5",
+    "-115.5",
+    "-216.05",
+    "-237.05",
+    "-275.403999817313",
+    "-302.309870445901",
+    "-8.00815957811473E+017",
+    "-8.80499137693212E+017",
+    "#NUM!",
+    "#NUM!",
+    "-210",
+    "-216.05",
+    "-237.05",
+    "-237.05",
+    "0",
+    "-100",
+    "#NUM!",
+    "173.553719008265",
+    "-1.00000058278482E+016",
+    "-105",
+    "-105",
+    "-205",
+    "-205",
+    "-255",
+    "-255",
+    "-36005",
+    "-36005",
+    "-10000000005",
+    "-10000000005",
+    "-105.000008273537",
+    "-104.9999999995",
+    "-205.000016547074",
+    "-205.000008273037",
+    "-255.000020683843",
+    "-255.000012409806",
+    "-36005.0023123395",
+    "-36005.0023040655",
+    "-9950167074.45805",
+    "-9950167075.45313",
+    "-106.060606060607",
+    "-105.050505050505",
+    "-208.142026323844",
+    "-206.111621263137",
+    "-259.568759992263",
+    "-257.024344600036",
+    "-362861.066839335",
+    "-359234.319544589",
+    "#NUM!",
+    "#NUM!",
+    "-95.4545454545455",
+    "-104.545454545455",
+    "-177.685950413223",
+    "-195.04132231405",
+    "-215.954317107964",
+    "-237.155756013286",
+    "-999.999999999999",
+    "-1100",
+    "-1000",
+    "-1100",
+    "-173.553719008265",
+    "-177.685950413223",
+    "-195.04132231405",
+    "-195.04132231405",
+    "0",
+    "#NUM!",
+    "#NUM!",
+    "210",
+    "-9.99999582695921E+015",
+    "0",
+    "1",
+    "#DIV/0!",
+    "0",
+    "1",
+    "#DIV/0!",
+    "0",
+    "0",
+    "1",
+    "#DIV/0!",
+    "0",
+    "1",
+    "#DIV/0!",
+    "0",
+    "1",
+    "#DIV/0!",
+    "1",
+    "#DIV/0!",
+    "1",
+    "#DIV/0!",
+    "1",
+    "#DIV/0!",
+    "10",
+    "0",
+    "0",
+    "100000000000",
+    "10",
+    "0",
+    "0",
+    "100000000000",
+    "10.0000008229037",
+    "0",
+    "0",
+    "#NUM!",
+    "10.0000008229037",
+    "0",
+    "0",
+    "#NUM!",
+    "9.4832830657216",
+    "0",
+    "0",
+    "2061.94759458975",
+    "9.57460859987369",
+    "0",
+    "0",
+    "2062.94759458875",
+    "#NUM!",
+    "0",
+    "0",
+    "#NUM!",
+    "25.1588579280968",
+    "0",
+    "0",
+    "#NUM!",
+    "7.27254089734172",
+    "7.27254089734172",
+    "6.35961242350747",
+    "#NUM!",
+    "0",
+    "#NUM!",
+    "-7.27254089734172",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "-0.00000001",
+    "-9.98541666572181E-09",
+    "-9.97083333144362E-09",
+    "4.70834206031519E-10",
+    "0",
+    "-9.98541666713798E-09",
+    "-9.97083333285979E-09",
+    "4.70834204615342E-10",
+    "1",
+    "0.994591687435407",
+    "0.98921048437769",
+    "-0.0497075599774646",
+    "0",
+    "1.00463806811657",
+    "0.999202509472414",
+    "-0.0502096565428935",
+    "-10",
+    "-10",
+    "-10",
+    "0",
+    "0",
+    "-9.09090909090909",
+    "-9.09090909090909",
+    "19.3090909090909",
+    "-10",
+    "-5",
+    "-6.87232508317493",
+    "Err:502",
+    "Err:502",
+    "Err:502",
+    "100",
+    "#NUM!",
+    "-99.9900000041721",
+    "-0.291666666666667",
+    "-0.291666666666667",
+    "-0.291666666666667",
+    "-0.291666666666667",
+    "-0.291666666666667",
+    "-0.291666666666667",
+    "-0.291666666666667",
+    "-0.291666666666667",
+    "-0.29166666143125",
+    "-0.291666661445833",
+    "-0.291666661460417",
+    "-0.291666671902084",
+    "-0.291666671402083",
+    "-0.291666661416667",
+    "-0.29166666143125",
+    "-0.291666671872918",
+    "-1.07895156223101",
+    "-1.07354324966642",
+    "-1.0681620466087",
+    "-0.0292440022535495",
+    "-0.0797490527586001",
+    "-1.08438712087517",
+    "-1.07895156223101",
+    "-0.0295393962157066",
+    "-1.4210854715202E-14",
+    "-1.4210854715202E-14",
+    "-1.4210854715202E-14",
+    "-10",
+    "-9.09090909090913",
+    "-4.08562073062058E-14",
+    "-4.08562073062058E-14",
+    "-28.4",
+    "-47.6190476190476",
+    "-55",
+    "-47.6731294622796",
+    "Err:502",
+    "Err:502",
+    "Err:502",
+    "-100",
+    "#NUM!",
+    "-99999950.0150083",
+    "0",
+    "0",
+    "20",
+    "3.75657400450788",
+    "19.99999998",
+    "45.2674897119342",
+    "3.75657400450788",
+    "20.4221023154156",
+    "7.17164128133323",
+    "#DIV/0!",
+    "0.909090909090909",
+    "#NUM!",
+    "Err:504",
+    "1.57776108189332E+015",
+    "0",
+    "0.130662386291807",
+    "0.130662386291808",
+    "0.130662386291807",
+    "0.130662386291808",
+    "0.130662386291807",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "0.130662386291807",
+    "0.130662386291808",
+    "0.130662386291807",
+    "0.130662386291808",
+    "0.130662386291807",
+    "0.19437709962747",
+    "0.194377099627479",
+    "0.19437709962747",
+    "0.194377099627479",
+    "0.194377099627479",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "-1.73461443702846E-16",
+    "0",
+    "9999",
+    "9999",
+    "-0.5",
+    "-2",
+    "Err:523",
+    "Err:523",
+    "-0.95",
+    "-0.95",
+    "-0.95",
+    "-0.95",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "-0.720871215252208",
+    "-0.720871215252198",
+    "-0.720871215252201",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "-0.6028699579182",
+    "-0.6028699579182",
+    "-0.6028699579182",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "0.0999999999999999",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "-0.666666666666667",
+    "-0.666666666666667",
+    "-0.666666666666663",
+    "-0.666666666666667",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "Err:523",
+    "-0.666666666666663",
+    "-0.666666666666667",
+    "-0.666666666666667",
+    "-0.666666666666667",
+    "Err:502",
+    "Err:502",
+    "Err:523",
+    "0",
+    "0",
+    "Err:523",
+    "-0.629843788128358",
+    "-0.720871215252208",
+    "0.00968924582258194",
+    "2",
+    "Err:523",
+    "2",
+    "-1",
+    "Err:523",
+    "0",
+    "-4503599627370497",
+    "Err:523",
+    "0",
+    "0",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "Err:504"
+  ],
+  "main": [
+    "-105",
+    "-105",
+    "-52.5",
+    "-52.5",
+    "-42",
+    "-42",
+    "-0.2917",
+    "-0.2917",
+    "0",
+    "0",
+    "-105",
+    "-105",
+    "-52.5",
+    "-52.5",
+    "-42",
+    "-42",
+    "-0.2917",
+    "-0.2917",
+    "0",
+    "0",
+    "-104",
+    "-105.0505",
+    "-51.7638",
+    "-52.2867",
+    "-41.3168",
+    "-41.7342",
+    "-0.079",
+    "-0.0797",
+    "-0.05",
+    "-0.0505",
+    "-115",
+    "-104.5455",
+    "-60",
+    "-54.5455",
+    "-49.0249",
+    "-44.5681",
+    "-10",
+    "-9.0909",
+    "#NUM!",
+    "#NUM!",
+    "-57.619",
+    "-60",
+    "-50",
+    "-66.6667",
+    "#NUM!",
+    "0",
+    "#NUM!",
+    "47.619",
+    "-100000041.7216",
+    "-105",
+    "-105",
+    "-205",
+    "-205",
+    "-255",
+    "-255",
+    "-36005",
+    "-36005",
+    "-10000000005",
+    "-10000000005",
+    "-105",
+    "-105",
+    "-205",
+    "-205",
+    "-255",
+    "-255",
+    "-36005.0036",
+    "-36005.0036",
+    "-10050167924.4325",
+    "-10050167925.4376",
+    "-104.95",
+    "-103.95",
+    "-203.9005",
+    "-201.9105",
+    "-253.0041",
+    "-250.5228",
+    "-9731.8037",
+    "-9634.487",
+    "-10000",
+    "-9900",
+    "-105.5",
+    "-115.5",
+    "-216.05",
+    "-237.05",
+    "-275.404",
+    "-302.3099",
+    "-800815957811472768",
+    "-880499137693211520",
+    "#NUM!",
+    "#NUM!",
+    "-210",
+    "-216.05",
+    "-258.05",
+    "-195.05",
+    "0",
+    "-100",
+    "#NUM!",
+    "173.5537",
+    "-10000005827848212",
+    "-105",
+    "-105",
+    "-205",
+    "-205",
+    "-255",
+    "-255",
+    "-36005",
+    "-36005",
+    "-10000000005",
+    "-10000000005",
+    "-105",
+    "-105",
+    "-205",
+    "-205",
+    "-255",
+    "-255",
+    "-36005.0023",
+    "-36005.0024",
+    "-9950167074.4581",
+    "-9950167075.4531",
+    "-106.0606",
+    "-105.0505",
+    "-208.142",
+    "-206.1116",
+    "-259.5688",
+    "-257.0243",
+    "-362861.0668",
+    "-359234.3195",
+    "#NUM!",
+    "#NUM!",
+    "-95.4545",
+    "-104.5455",
+    "-177.686",
+    "-195.0413",
+    "-215.9543",
+    "-237.1558",
+    "-1000",
+    "-1100",
+    "#NUM!",
+    "#NUM!",
+    "-173.5537",
+    "-177.686",
+    "-212.3967",
+    "-160.3306",
+    "0",
+    "#NUM!",
+    "#NUM!",
+    "210",
+    "-9999995827846556",
+    "0",
+    "FALSE",
+    "-147774362773094.53",
+    "0",
+    "FALSE",
+    "-162551799050404",
+    "0",
+    "0",
+    "FALSE",
+    "-9457559217478050",
+    "0",
+    "FALSE",
+    "-10403315139225856",
+    "0",
+    "FALSE",
+    "120859.9952",
+    "FALSE",
+    "120859.995",
+    "FALSE",
+    "120859.995",
+    "FALSE",
+    "120859.9952",
+    "10",
+    "#NUM!",
+    "0",
+    "100000000000",
+    "10",
+    "#NUM!",
+    "0",
+    "100000000000",
+    "10",
+    "0",
+    "0",
+    "#NUM!",
+    "10",
+    "0",
+    "0",
+    "#NUM!",
+    "9.4833",
+    "0",
+    "0",
+    "2061.9476",
+    "9.5746",
+    "0",
+    "0",
+    "2062.9476",
+    "#NUM!",
+    "0",
+    "#NUM!",
+    "#NUM!",
+    "25.1589",
+    "0",
+    "0",
+    "#NUM!",
+    "7.2725",
+    "7.2725",
+    "5.6552",
+    "#NUM!",
+    "0",
+    "#NUM!",
+    "-7.2725",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "1",
+    "0.9946",
+    "0.9892",
+    "-0.0497",
+    "0",
+    "1.0046",
+    "0.9992",
+    "-0.0502",
+    "-10",
+    "-10",
+    "-10",
+    "0",
+    "0",
+    "-9.0909",
+    "-9.0909",
+    "0",
+    "-10",
+    "-5",
+    "-7.5596",
+    "-14.329",
+    "0",
+    "#NUM!",
+    "100",
+    "#NUM!",
+    "-99.99",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-0.2917",
+    "-1.079",
+    "-1.0735",
+    "-1.0682",
+    "-0.0292",
+    "-0.0797",
+    "-1.0844",
+    "-1.079",
+    "-0.0295",
+    "0",
+    "0",
+    "0",
+    "-10",
+    "-9.0909",
+    "0",
+    "0",
+    "-9.0909",
+    "-47.619",
+    "-55",
+    "-42.4404",
+    "-43.29",
+    "-57.619",
+    "#NUM!",
+    "-100",
+    "#NUM!",
+    "-99999941.7316",
+    "0",
+    "0",
+    "20",
+    "3.7566",
+    "20",
+    "45.2675",
+    "-8.5749",
+    "20.4221",
+    "7.1716",
+    "#DIV/0!",
+    "0.9091",
+    "#NUM!",
+    "#VALUE!",
+    "1577761081893315",
+    "0",
+    "0.1307",
+    "0.1307",
+    "#NUM!",
+    "0.1307",
+    "0.1307",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "0.0759",
+    "0.0759",
+    "#NUM!",
+    "0.0759",
+    "0.0759",
+    "0.2144",
+    "0.2144",
+    "#NUM!",
+    "0.2144",
+    "0.2144",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "0",
+    "0",
+    "9999",
+    "9999",
+    "-0.5",
+    "-0.5",
+    "#NUM!",
+    "#NUM!",
+    "-0.95",
+    "-0.95",
+    "-0.95",
+    "-0.95",
+    "-1.0556",
+    "-1.0556",
+    "-1.0556",
+    "-1.0556",
+    "-0.7209",
+    "-0.7209",
+    "-0.7209",
+    "-1.1791",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "-0.6029",
+    "-0.6029",
+    "-0.6029",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "0.1",
+    "-1.9791",
+    "-1.9791",
+    "-1.9791",
+    "-0.6667",
+    "-0.6667",
+    "-0.6667",
+    "-0.6667",
+    "#NUM!",
+    "-1.9989",
+    "-1.9989",
+    "-1.9989",
+    "#NUM!",
+    "-0.6667",
+    "-0.6667",
+    "-0.6667",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "#NUM!",
+    "0",
+    "#NUM!",
+    "-0.6298",
+    "-0.7209",
+    "0.0097",
+    "-1.5",
+    "-1.5",
+    "2",
+    "#NUM!",
+    "99999999",
+    "0",
+    "-4503599627370498",
+    "-1",
+    "0",
+    "#NUM!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#N/A",
+    "#N/A",
+    "#DIV/0!",
+    "#DIV/0!",
+    "#DIV/0!"
+  ],
+  "calc_raw": [
+    {
+      "kind": "number",
+      "bits": "c05a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c04a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c04a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c045000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c045000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "beb19db7358bd307"
+    },
+    {
+      "kind": "number",
+      "bits": "beb19db7358bd307"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a4000000abcc8"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a3fffffff768f"
+    },
+    {
+      "kind": "number",
+      "bits": "c04a4000000fd672"
+    },
+    {
+      "kind": "number",
+      "bits": "c04a40000004903b"
+    },
+    {
+      "kind": "number",
+      "bits": "c0450000000eb5d4"
+    },
+    {
+      "kind": "number",
+      "bits": "c04500000005b0db"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaafc85869"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaafc053fd"
+    },
+    {
+      "kind": "number",
+      "bits": "beb1b227829a2f3a"
+    },
+    {
+      "kind": "number",
+      "bits": "beb1b2278292958a"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a433b79890cee"
+    },
+    {
+      "kind": "number",
+      "bits": "c049e1c4d2f9915e"
+    },
+    {
+      "kind": "number",
+      "bits": "c04a24b22018887d"
+    },
+    {
+      "kind": "number",
+      "bits": "c044a88e6efc740a"
+    },
+    {
+      "kind": "number",
+      "bits": "c044ddf9e47889e6"
+    },
+    {
+      "kind": "number",
+      "bits": "bfb4362b69c0149c"
+    },
+    {
+      "kind": "number",
+      "bits": "bfb46a6f157c33d9"
+    },
+    {
+      "kind": "number",
+      "bits": "bfa999999999999a"
+    },
+    {
+      "kind": "number",
+      "bits": "bfa9dbcc48676f32"
+    },
+    {
+      "kind": "number",
+      "bits": "c05cc00000000001"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a22e8ba2e8ba3"
+    },
+    {
+      "kind": "number",
+      "bits": "c04e000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c04b45d1745d1746"
+    },
+    {
+      "kind": "number",
+      "bits": "c04883313ff57c29"
+    },
+    {
+      "kind": "number",
+      "bits": "c04648b868b09f6b"
+    },
+    {
+      "kind": "number",
+      "bits": "c024000000000008"
+    },
+    {
+      "kind": "number",
+      "bits": "c0222e8ba2e8ba44"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "c04ccf3cf3cf3cf4"
+    },
+    {
+      "kind": "number",
+      "bits": "c04e000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c04b45d1745d1746"
+    },
+    {
+      "kind": "number",
+      "bits": "c04b45d1745d1746"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "4047cf3cf3cf3cf4"
+    },
+    {
+      "kind": "number",
+      "bits": "c197d784c80520e8"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c202a05f20280000"
+    },
+    {
+      "kind": "number",
+      "bits": "c202a05f20280000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400022b4b770"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400022bf7437"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00022b4b770"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00022bf7437"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe0002b61e54c"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe0002b6f5145"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a01ddc0cd9"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a01de39996"
+    },
+    {
+      "kind": "number",
+      "bits": "c202b84b23a375d9"
+    },
+    {
+      "kind": "number",
+      "bits": "c202b84b23ab8020"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a3cccccccccd3"
+    },
+    {
+      "kind": "number",
+      "bits": "c059fcccccccccd3"
+    },
+    {
+      "kind": "number",
+      "bits": "c0697cd0e5604193"
+    },
+    {
+      "kind": "number",
+      "bits": "c0693d22d0e5604b"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fa0214c9da32f"
+    },
+    {
+      "kind": "number",
+      "bits": "c06f50baa498fc9c"
+    },
+    {
+      "kind": "number",
+      "bits": "c0c301e6de31f10b"
+    },
+    {
+      "kind": "number",
+      "bits": "c0c2d13e54bc84fa"
+    },
+    {
+      "kind": "number",
+      "bits": "c0c3880000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c0c3560000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a600000000006"
+    },
+    {
+      "kind": "number",
+      "bits": "c05ce00000000007"
+    },
+    {
+      "kind": "number",
+      "bits": "c06b0199999999a0"
+    },
+    {
+      "kind": "number",
+      "bits": "c06da199999999a2"
+    },
+    {
+      "kind": "number",
+      "bits": "c0713676c8832f30"
+    },
+    {
+      "kind": "number",
+      "bits": "c072e4f53ab6724b"
+    },
+    {
+      "kind": "number",
+      "bits": "c3a63a23bdcfa253"
+    },
+    {
+      "kind": "number",
+      "bits": "c3a8705299ee7bb7"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "c06a400000000006"
+    },
+    {
+      "kind": "number",
+      "bits": "c06b0199999999a0"
+    },
+    {
+      "kind": "number",
+      "bits": "c06da199999999a2"
+    },
+    {
+      "kind": "number",
+      "bits": "c06da199999999a2"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c059000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "4065b1b810ecf56f"
+    },
+    {
+      "kind": "number",
+      "bits": "c341c379e58f740a"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe00000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c202a05f20280000"
+    },
+    {
+      "kind": "number",
+      "bits": "c202a05f20280000"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a400022b3a490"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a3fffffff7690"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00022b3a490"
+    },
+    {
+      "kind": "number",
+      "bits": "c069a00011598d90"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe0002b608db4"
+    },
+    {
+      "kind": "number",
+      "bits": "c06fe0001a0676b4"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a012f153d6"
+    },
+    {
+      "kind": "number",
+      "bits": "c0e194a012dff9bf"
+    },
+    {
+      "kind": "number",
+      "bits": "c202889c0113aa14"
+    },
+    {
+      "kind": "number",
+      "bits": "c202889c011ba003"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a83e0f83e0fb2"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a433b79890cee"
+    },
+    {
+      "kind": "number",
+      "bits": "c06a048b7aca0294"
+    },
+    {
+      "kind": "number",
+      "bits": "c069c39266c156c8"
+    },
+    {
+      "kind": "number",
+      "bits": "c0703919a413e0b1"
+    },
+    {
+      "kind": "number",
+      "bits": "c0701063b729cfd0"
+    },
+    {
+      "kind": "number",
+      "bits": "c11625b4447187d9"
+    },
+    {
+      "kind": "number",
+      "bits": "c115ed094736b260"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "c057dd1745d1745f"
+    },
+    {
+      "kind": "number",
+      "bits": "c05a22e8ba2e8ba3"
+    },
+    {
+      "kind": "number",
+      "bits": "c06635f34e47ef16"
+    },
+    {
+      "kind": "number",
+      "bits": "c0686152832c6e05"
+    },
+    {
+      "kind": "number",
+      "bits": "c06afe89c40816ee"
+    },
+    {
+      "kind": "number",
+      "bits": "c06da4fbf408e70f"
+    },
+    {
+      "kind": "number",
+      "bits": "c08f3ffffffffff4"
+    },
+    {
+      "kind": "number",
+      "bits": "c0912ffffffffffa"
+    },
+    {
+      "kind": "number",
+      "bits": "c08f400000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c091300000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c065b1b810ecf56f"
+    },
+    {
+      "kind": "number",
+      "bits": "c06635f34e47ef16"
+    },
+    {
+      "kind": "number",
+      "bits": "c0686152832c6e05"
+    },
+    {
+      "kind": "number",
+      "bits": "c0686152832c6e05"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "406a400000000006"
+    },
+    {
+      "kind": "number",
+      "bits": "c341c378bb82b9b3"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "4024000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "42374876e8000000"
+    },
+    {
+      "kind": "number",
+      "bits": "4024000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "42374876e8000000"
+    },
+    {
+      "kind": "number",
+      "bits": "402400001b9cb064"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "402400001b9cb064"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "4022f770e0c3f845"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "40a01be52b1e39ad"
+    },
+    {
+      "kind": "number",
+      "bits": "402326331930ea6a"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "40a01de52b1e3122"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "403928aae9c5e2d7"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "401d1714f6039ee6"
+    },
+    {
+      "kind": "number",
+      "bits": "401d1714f6039ee6"
+    },
+    {
+      "kind": "number",
+      "bits": "4019703e3d38ccb2"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "c01d1714f6039ee6"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "be45798ee2308c3a"
+    },
+    {
+      "kind": "number",
+      "bits": "be45718a7632f651"
+    },
+    {
+      "kind": "number",
+      "bits": "be4569860a356068"
+    },
+    {
+      "kind": "number",
+      "bits": "3e002d80609e7e4a"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "be45718a7640062b"
+    },
+    {
+      "kind": "number",
+      "bits": "be4569860a427042"
+    },
+    {
+      "kind": "number",
+      "bits": "3e002d805fcd80a2"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff0000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3fefd3b1f24d12a3"
+    },
+    {
+      "kind": "number",
+      "bits": "3fefa79cbee86660"
+    },
+    {
+      "kind": "number",
+      "bits": "bfa97344f0ef30c3"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3ff012ff5dee096a"
+    },
+    {
+      "kind": "number",
+      "bits": "3feff9778a887c19"
+    },
+    {
+      "kind": "number",
+      "bits": "bfa9b514819719fc"
+    },
+    {
+      "kind": "number",
+      "bits": "c024000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c024000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c024000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c0222e8ba2e8ba2d"
+    },
+    {
+      "kind": "number",
+      "bits": "c0222e8ba2e8ba2d"
+    },
+    {
+      "kind": "number",
+      "bits": "40334f2094f20950"
+    },
+    {
+      "kind": "number",
+      "bits": "c024000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c013fffffffffffc"
+    },
+    {
+      "kind": "number",
+      "bits": "c01b7d42c95ede07"
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "number",
+      "bits": "4059000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "c058ff5c28fa3d61"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaaaaaaaab"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaa50b90f8"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaa50f932e"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaa5139564"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaab049c46c"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaafc053fd"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaa5078ec2"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaaa50b90f8"
+    },
+    {
+      "kind": "number",
+      "bits": "bfd2aaaab041c000"
+    },
+    {
+      "kind": "number",
+      "bits": "bff14362b69c014a"
+    },
+    {
+      "kind": "number",
+      "bits": "bff12d3bafc28a9b"
+    },
+    {
+      "kind": "number",
+      "bits": "bff117311610347a"
+    },
+    {
+      "kind": "number",
+      "bits": "bf9df223c521f0ea"
+    },
+    {
+      "kind": "number",
+      "bits": "bfb46a6f157c33d9"
+    },
+    {
+      "kind": "number",
+      "bits": "bff159a64f45cca8"
+    },
+    {
+      "kind": "number",
+      "bits": "bff14362b69c014a"
+    },
+    {
+      "kind": "number",
+      "bits": "bf9e3f9352c29b6c"
+    },
+    {
+      "kind": "number",
+      "bits": "bd10000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "bd10000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "bd10000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c024000000000008"
+    },
+    {
+      "kind": "number",
+      "bits": "c0222e8ba2e8ba44"
+    },
+    {
+      "kind": "number",
+      "bits": "bd27000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "bd27000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c03c666666666672"
+    },
+    {
+      "kind": "number",
+      "bits": "c047cf3cf3cf3cf4"
+    },
+    {
+      "kind": "number",
+      "bits": "c04b800000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c047d6291b313b85"
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "number",
+      "bits": "c059000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "number",
+      "bits": "c197d783380f5e58"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "4034000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "400e0d76abf2ebb0"
+    },
+    {
+      "kind": "number",
+      "bits": "4033ffffffaa19c2"
+    },
+    {
+      "kind": "number",
+      "bits": "4046a23d1a566306"
+    },
+    {
+      "kind": "number",
+      "bits": "400e0d76abf2ebb0"
+    },
+    {
+      "kind": "number",
+      "bits": "40346c0ee5b8469d"
+    },
+    {
+      "kind": "number",
+      "bits": "401cafc2bb67e106"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "3fed1745d1745d17"
+    },
+    {
+      "kind": "error",
+      "code": 503
+    },
+    {
+      "kind": "error",
+      "code": 504
+    },
+    {
+      "kind": "number",
+      "bits": "43166bdc834e870f"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f8669f"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f866a2"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f8669f"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f866a2"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f8669c"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f8669f"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f866a2"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f8669f"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f866a2"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc0b98b89f8669c"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc8e1594afee370"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc8e1594afee4bf"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc8e1594afee370"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc8e1594afee4b8"
+    },
+    {
+      "kind": "number",
+      "bits": "3fc8e1594afee4bd"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "number",
+      "bits": "bca8ff9904000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "40c3878000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "40c3878000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe0000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "bfee666666666666"
+    },
+    {
+      "kind": "number",
+      "bits": "bfee666666666666"
+    },
+    {
+      "kind": "number",
+      "bits": "bfee666666666666"
+    },
+    {
+      "kind": "number",
+      "bits": "bfee666666666666"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "bfe7116082c45a31"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe7116082c459da"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe7116082c459f3"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "bfe34ab5f01ffc71"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe34ab5f01ffc70"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe34ab5f01ffc70"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "3fb9999999999990"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555556"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555556"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555536"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555556"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555536"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555555"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555555"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe5555555555556"
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "error",
+      "code": 502
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "bfe427ae28f3339a"
+    },
+    {
+      "kind": "number",
+      "bits": "bfe7116082c45a31"
+    },
+    {
+      "kind": "number",
+      "bits": "3f83d7f48f727895"
+    },
+    {
+      "kind": "number",
+      "bits": "4000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "4000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "bff0000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "c330000000000001"
+    },
+    {
+      "kind": "error",
+      "code": 523
+    },
+    {
+      "kind": "number",
+      "bits": "8000000000000000"
+    },
+    {
+      "kind": "number",
+      "bits": "0000000000000000"
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 532
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 32767
+    },
+    {
+      "kind": "error",
+      "code": 504
+    }
+  ],
+  "raw_codec": "IEEE-754 binary64 big-endian hex; original Calc getError codes",
+  "fixed_cells": [
+    "H92",
+    "H93",
+    "H137",
+    "H138",
+    "H150",
+    "H153",
+    "H157",
+    "H160",
+    "H163",
+    "H165",
+    "H167",
+    "H169",
+    "H171",
+    "H175",
+    "H196",
+    "H281",
+    "H326",
+    "H327",
+    "H328",
+    "H329",
+    "H330",
+    "H336",
+    "H382",
+    "H388",
+    "H391",
+    "H394",
+    "H397",
+    "H400",
+    "H403",
+    "H404",
+    "H405",
+    "H406",
+    "H407",
+    "H408",
+    "H409",
+    "H410",
+    "H411",
+    "H412",
+    "H413",
+    "H414"
+  ]
+}
