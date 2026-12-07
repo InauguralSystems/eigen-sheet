@@ -384,7 +384,7 @@ def main():
             if got != m.group(1):
                 fail("%s sha256 %s, SOURCE says %s" % (m.group(2), got, m.group(1)))
             pinned += 1
-    report("vendored files", pinned, 20)
+    report("vendored files", pinned, 30)
 
     text = open(fcc.DOC, encoding="utf-8").read()
     rows = fcc.class_rows(text)
