@@ -68,9 +68,9 @@ sort on that fallback. Partition/insertion tie rows still hold.
 Known-differ row paths in `tests/issue_119_stats_calc.json`:
 
 - Comma group after '.': `known-differ/pop8/*`, `known-differ/pop6b/H2281`, `H2253` (#130); the measured `suffix` rule is absent from the cited excerpt.
-- Fractions: `known-differ/pop6b/H2365`, `H2337`, `known-differ/pop7/H37` (#130).
+- Fractions: `known-differ/pop6b/H2365`, `known-differ/pop7/H37` (#130).
 - Times: `known-differ/pop6b/H1037`, `H1021`, `known-differ/pop7/H73` (#130).
-- En-US dates: `known-differ/pop6b/H2393` (#130).
+- En-US dates: `known-differ/pop6b/H2393` and `known-differ/pop6b/H2337` (`"<1/2"`; Calc reads `1/2` as a date) (#130).
 - ±1E400 overflow: `known-differ/pop6b/H69`, `known-differ/pop7/H112` (#130).
 - ICU ordering: `known-differ/pop6b/H97` (outside #130's scanner work; see #130).
 
@@ -83,6 +83,8 @@ The expanded 879-row source-path population was recorded from live Calc's getStr
 Final inventory after the order-statistic repair: 1387 examined/snapshot, 5928 support/alias statements, 149 owning functions, structural=1185 value=202; selftest 125/125. Digit-masked arithmetic identity comparison against starting main: removed=12 added=109 (`inventory-digit-masked-diff-final.json` in the external evidence directory); shared Kahan helper entrypoints expanded, `_calc_sum` corrected to SUM-only, legacy `_crit_reduce` now serves COUNTIF only. Classifications are reviewed; the checker itself is unchanged.
 
 ## OUT and CAVEATS
+
+SUMIF/AVERAGEIF's extended result range is read in recalc order: an extension formula not yet evaluated reads as 0, a cycle through it is not reported, and results can depend on insertion order (#131).
 
 Other #119 groups, TIME/goal seek/pivot, #116/#122/#127 and shipped display remain outside this slice. Full arbitrary-input, matrix/external-reference grammar, locale/regexp and General formatting parity are not claimed. No push, PR, hosted CI, or approval is claimed.
 

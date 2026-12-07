@@ -392,9 +392,9 @@ Calc for a comma group after '.'. Frozen known-differ rows are in
 `tests/issue_119_stats_calc.json`:
 
 - Comma group after '.': `known-differ/pop8/*`, `known-differ/pop6b/H2281`, `H2253` (#130).
-- Fractions: `known-differ/pop6b/H2365`, `H2337`, `known-differ/pop7/H37` (#130).
+- Fractions: `known-differ/pop6b/H2365`, `known-differ/pop7/H37` (#130).
 - Times: `known-differ/pop6b/H1037`, `H1021`, `known-differ/pop7/H73` (#130).
-- En-US dates: `known-differ/pop6b/H2393` (#130).
+- En-US dates: `known-differ/pop6b/H2393` and `known-differ/pop6b/H2337` (`"<1/2"`; Calc reads `1/2` as a date) (#130).
 - ±1E400 overflow: `known-differ/pop6b/H69`, `known-differ/pop7/H112` (#130).
 - ICU ordering: `known-differ/pop6b/H97` (outside #130's scanner work; see #130).
 
@@ -402,3 +402,17 @@ every criterion operand string outside these rows is unmeasured
 The heap fallback's signed-zero ties, non-ASCII and tab criteria remain
 unmeasured. COUNTIF(S) remains outside this slice (#129). The #119
 SUMIF(S)/AVERAGEIF(S) entry stays unchecked until #130 closes.
+
+## SUMIF/AVERAGEIF extended result range in recalc order (#131)
+
+SUMIF and AVERAGEIF read their result range extended to the criteria range's
+shape, as Calc does, but recalc does not register the extended cells as
+dependencies:
+
+- an extension formula not yet evaluated reads as 0 (and AVERAGEIF counts it);
+- a cycle through the extension is not reported (Calc gives Err:522);
+- results can depend on insertion order.
+
+The rows that pin each case, and the work to make them follow Calc, are in
+[#131](https://github.com/InauguralSystems/eigen-sheet/issues/131).
+
