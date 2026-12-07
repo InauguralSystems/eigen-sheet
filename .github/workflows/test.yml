@@ -113,6 +113,12 @@ jobs:
           git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin "$base_commit"
           git -C "$GITHUB_WORKSPACE" show "$base_commit:sheet.eigs" > "$RUNNER_TEMP/issue119-main.eigs"
           python3 tests/issue_119_financial_calc.py --baseline "$RUNNER_TEMP/issue119-main.eigs"
+      - name: Issue 119 statistical source paths vs Calc and re-measured baseline
+        run: |
+          base_commit=$(python3 -c 'import json, os; print(json.load(open(os.environ["GITHUB_WORKSPACE"] + "/tests/issue_119_stats_calc.json"))["main_commit"])')
+          git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin "$base_commit"
+          git -C "$GITHUB_WORKSPACE" show "$base_commit:sheet.eigs" > "$RUNNER_TEMP/issue119-stats-main.eigs"
+          python3 tests/issue_119_stats_calc.py --baseline "$RUNNER_TEMP/issue119-stats-main.eigs"
       - name: Differential oracle vs LibreOffice Calc (numeric)
         run: |
           python3 tests/diff_vs_calc.py; rc=$?

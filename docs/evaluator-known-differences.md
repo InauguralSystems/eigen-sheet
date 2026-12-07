@@ -248,7 +248,8 @@ a claim of arbitrary-block parity. General display still hides small
 nonzero sums and renders many reciprocals differently (#109); the test
 prints and records every remaining difference without normalizing text.
 
-AVERAGE, SUMIF(S), AVERAGEIF(S) and the other value accumulations remain
+Statistical accumulations are covered by the slice 2 section below. The
+remaining time/goal-seek and pivot/status accumulations belong to
 [#119](https://github.com/InauguralSystems/eigen-sheet/issues/119). The #118
 test prints every difference from Calc, including reciprocal and equality
 witnesses that expose their arithmetic under the existing display. Tiny
@@ -320,3 +321,98 @@ convergence errors retain eigen-sheet tokens such as
 `#NUM!` or `#VALUE!` where Calc displays `Err:502` or `Err:523`.
 The measured remaining differences are printed individually by the test;
 this slice does not assert arbitrary-input or unsupported matrix parity.
+
+## Statistical arithmetic paths (#119, slice 2)
+
+AVERAGE/AVG use a deferred Kahan mean, with reverse argument and column-major
+range order. VAR/VARP/STDEV/STDEVP use that mean and an ordinary sum of squared
+`approxSub` residuals, following `GetStVarParams`. MEDIAN retains the upper plus
+lower midpoint arithmetic. PERCENTILE retains the inclusive `(n-1)*k` rank,
+`approxFloor` and interpolation. SUMIF(S)/AVERAGEIF(S) select numeric results
+before counting and compensated summation; selected reference errors keep the
+first in column-major order. SUMPRODUCT uses reverse argument products,
+column-major Kahan summation, matching dimensions and typed text/error handling.
+
+The exact pinned source ranges, hashes, shared reach and measured alternatives
+are in [the statistical source report](issue-119-stats-source.md). Query parsing
+and text search use the measured fixed worksheet model, rather than Calc's
+locale/ICU/document search infrastructure. Partition selection models the local
+Calc nth_element tie order, including signed zero; full sorting was refuted by
+the independent probes. Typed matrix states replace Calc's NaN error payload
+transport.
+External references/reference-list arrays and alternate locale/regexp settings
+are outside the measured population. These are explicit measurement alternatives
+under #119, not unrestricted Calc parity. COUNTIF(S), pivot and status reducers
+keep their separate existing paths.
+
+`tests/issue_119_stats_calc.py` records and checks 4382 source-path rows, with
+3556 numeric stored values compared bit-for-bit to live Calc and 826 error
+results compared by the same categories as the financial test. A recording
+change prints CALC-DRIFT; head-versus-live raw inequality still fails. Both
+ordinary and test-only tiny display arms preserve main-match coverage and
+every recorded fix. CI fetches the recorded main commit and re-measures both
+display columns with `--baseline`. Twelve tiny witnesses cover the function
+groups, including the exact AVERAGE(0.1,0.2,-0.3) cancellation. The production
+display and shared test-only tiny formatter are unchanged.
+
+In the original 1230-row population, 102 ordinary display differences remain: 23 error-spelling
+rows, 10 hidden tiny numeric results, and 69 other numeric precision/notation
+rows. The tiny arm leaves 92 display differences. Every one is printed by the
+test and retained in the receipt; raw-differ=0. Ordinary fixed rows=273,
+tiny fixed rows=289. The examples below use the cell fixture recorded in
+`tests/issue_119_stats_calc.json`, under shipped display:
+
+| Formula | Sheet | Calc General |
+|---|---|---|
+| `=AVERAGE(C1:C6)` | 1.6667 | 1.66666666666667 |
+| `=AVERAGE(I1:J2)` | 0 | 2.5E-16 |
+| `=VAR("2",4)` | #VALUE! | Err:504 |
+
+AVG is an application alias of AVERAGE; Calc 24.2.7.2 returns #NAME? (code
+525) for the four AVG probes, so they are outside the shared-formula oracle.
+The alias is retained. Direct numerical text in AVERAGE is #VALUE!;
+MEDIAN/VAR/STDEV direct text returns the sheet's #VALUE! argument category
+where Calc prints Err:504. Unmatched IF(S) value-range errors do not propagate.
+The historical error-precedence tables above remain measurements of their
+stated old Main source; the corresponding statistical first-range-error cases
+are now covered by the live test.
+
+The fix-round population adds logical cells and words, every comparison operator,
+ASCII spaces/signs on numeric criteria, and wildcard escapes before ordinary
+letters and special characters. Logical cells retain 1/0 for numeric queries and
+TRUE/FALSE for text queries, following Calc's separate value and input-string
+paths. COUNTIF(S) keep their existing behavior. Numeric SUMPRODUCT argument-order
+rows and an adversarial selection input hold the formerly unreached heap path.
+
+The criteria reader is measured on the listed row paths; not claimed equal
+to Calc; equal to or better than main on the three reviews' populations.
+The [criteria matrix disclosure](issue-119-criteria-matrix.md) names the paths.
+Its measured `suffix` rule is absent from zforfind :535-569 and differs from
+Calc for a comma group after '.'. Frozen known-differ rows are in
+`tests/issue_119_stats_calc.json`:
+
+- Comma group after '.': `known-differ/pop8/*`, `known-differ/pop6b/H2281`, `H2253` (#130).
+- Fractions: `known-differ/pop6b/H2365`, `known-differ/pop7/H37` (#130).
+- Times: `known-differ/pop6b/H1037`, `H1021`, `known-differ/pop7/H73` (#130).
+- En-US dates: `known-differ/pop6b/H2393` and `known-differ/pop6b/H2337` (`"<1/2"`; Calc reads `1/2` as a date) (#130).
+- ±1E400 overflow: `known-differ/pop6b/H69`, `known-differ/pop7/H112` (#130).
+- ICU ordering: `known-differ/pop6b/H97` (outside #130's scanner work; see #130).
+
+every criterion operand string outside these rows is unmeasured
+The heap fallback's signed-zero ties, non-ASCII and tab criteria remain
+unmeasured. COUNTIF(S) remains outside this slice (#129). The #119
+SUMIF(S)/AVERAGEIF(S) entry stays unchecked until #130 closes.
+
+## SUMIF/AVERAGEIF extended result range in recalc order (#131)
+
+SUMIF and AVERAGEIF read their result range extended to the criteria range's
+shape, as Calc does, but recalc does not register the extended cells as
+dependencies:
+
+- an extension formula not yet evaluated reads as 0 (and AVERAGEIF counts it);
+- a cycle through the extension is not reported (Calc gives Err:522);
+- results can depend on insertion order.
+
+The rows that pin each case, and the work to make them follow Calc, are in
+[#131](https://github.com/InauguralSystems/eigen-sheet/issues/131).
+

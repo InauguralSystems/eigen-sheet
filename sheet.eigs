@@ -785,34 +785,186 @@ define _round_dp(x, nd, mode) as:
 
 # ---- statistical reducers over a numeric range ---------------------
 
+# ScAverage: interpr6.cxx:439-972, Kahan mean over reverse arguments.
+# GetStVarParams: Kahan mean, then raw sum of squared approxSub residuals.
+# LibreOffice d1b4743f interpr1.cxx:4000-4264.
 define _mean(vals) as:
     local n is len of vals
     if n == 0:
         return 0
-    local t is 0
-    for j in range of n:
-        t is t + vals[j]
-    return t / n
+    local state is {"total": 0.0, "error": 0.0, "mem": 0.0}
+    for value in vals:
+        _calc_sum_add of [state, value + 0.0]
+    return (_calc_sum_get of state) / n
 
-# Sum of squared deviations from the mean (numerator of VAR/STDEV).
 define _ss(vals) as:
     local m is _mean of vals
-    local s is 0
-    for j in range of (len of vals):
-        local d is vals[j] - m
+    local s is 0.0
+    for value in vals:
+        local d is _calc_approx_sub of [value, m]
         s is s + d * d
     return s
 
-# Middle value of the sorted range; the mean of the two middles when even.
+# ScValueIterator is column-major; statistical consumers stop on its first
+# error. AVERAGE and GetStVarParams pop arguments last first; the number
+# sequence reader used by MEDIAN/PERCENTILE reverses that stack first.
+# Keep this separate from the reader for SUM, counts and pivot.
+define _stats_values(st, args, reverse) as:
+    # Numeric conversion must retain -0 for MEDIAN/PERCENTILE selection.
+    local values is []
+    for ai in range of (len of args):
+        local index is ai
+        if reverse:
+            index is (len of args) - 1 - ai
+        local arg is args[index]
+        if arg.r == 0:
+            if (type of arg.v) == "num":
+                append of [values, arg.v * 1.0]
+            elif (_is_bool of arg.v) == 1:
+                append of [values, arg.v.b * 1.0]
+            else:
+                st.err is "#VALUE!"
+                return values
+        else:
+            local c is arg.c1
+            loop while c <= arg.c2:
+                local r is arg.r1
+                loop while r <= arg.r2:
+                    local value is _ref_val of [st, c, r]
+                    if st.err != "":
+                        return values
+                    if (type of value) == "num":
+                        # _cellval gives 0 for an absent cell. Such a zero
+                        # is not part of a statistical numeric sequence.
+                        local addr is _cell_addr of [c, r]
+                        if (_cell_is_num of [st.cells, addr]) == 1:
+                            append of [values, value * 1.0]
+                    elif (_is_bool of value) == 1:
+                        append of [values, value.b * 1.0]
+                    r is r + 1
+                c is c + 1
+    return values
+
+# Calc's GetMedian/GetPercentile call std::nth_element. Equal +0/-0 values
+# make selection order observable through getValue bits. These measured
+# selection mechanics follow libstdc++ introselect (including its heap fallback)
+# rather than sorting equal elements; see docs/issue-119-stats-source.md.
+define _stats_swap(values, left, right) as:
+    local value is values[left]
+    values[left] is values[right]
+    values[right] is value
+    return null
+
+define _stats_heap_adjust(values, first, hole, count, value) as:
+    local top is hole
+    local child is hole
+    loop while child < (floor of ((count - 1) / 2)):
+        child is 2 * (child + 1)
+        if values[first + child] < values[first + child - 1]:
+            child is child - 1
+        values[first + hole] is values[first + child]
+        hole is child
+    if (count % 2) == 0 and child == (floor of ((count - 2) / 2)):
+        child is 2 * (child + 1)
+        values[first + hole] is values[first + child - 1]
+        hole is child - 1
+    local parent is floor of ((hole - 1) / 2)
+    loop while hole > top and values[first + parent] < value:
+        values[first + hole] is values[first + parent]
+        hole is parent
+        parent is floor of ((hole - 1) / 2)
+    values[first + hole] is value
+    return null
+
+define _stats_heap_select(values, first, nth, last) as:
+    local count is nth + 1 - first
+    if count >= 2:
+        local parent is floor of ((count - 2) / 2)
+        loop while parent >= 0:
+            local value is values[first + parent]
+            _stats_heap_adjust of [values, first, parent, count, value]
+            parent is parent - 1
+    local i is nth + 1
+    loop while i < last:
+        if values[i] < values[first]:
+            local value is values[i]
+            values[i] is values[first]
+            _stats_heap_adjust of [values, first, 0, count, value]
+        i is i + 1
+    _stats_swap of [values, first, nth]
+    return null
+
+define _stats_select(values, nth) as:
+    local first is 0
+    local last is len of values
+    local size is last
+    local depth is 0
+    loop while size > 1:
+        size is floor of (size / 2)
+        depth is depth + 2
+    loop while last - first > 3:
+        if depth == 0:
+            return _stats_heap_select of [values, first, nth, last]
+        depth is depth - 1
+        local a is first + 1
+        local b is first + (floor of ((last - first) / 2))
+        local c is last - 1
+        local median is b
+        if values[a] < values[b]:
+            if values[b] < values[c]:
+                median is b
+            elif values[a] < values[c]:
+                median is c
+            else:
+                median is a
+        elif values[a] < values[c]:
+            median is a
+        elif values[b] < values[c]:
+            median is c
+        _stats_swap of [values, first, median]
+        local left is first + 1
+        local right is last
+        loop while true:
+            loop while values[left] < values[first]:
+                left is left + 1
+            right is right - 1
+            loop while values[first] < values[right]:
+                right is right - 1
+            if left >= right:
+                break
+            _stats_swap of [values, left, right]
+            left is left + 1
+        if left <= nth:
+            first is left
+        else:
+            last is left
+    local i is first + 1
+    loop while i < last:
+        local value is values[i]
+        local j is i
+        loop while j > first and value < values[j - 1]:
+            values[j] is values[j - 1]
+            j is j - 1
+        values[j] is value
+        i is i + 1
+    return null
+
+# GetMedian (interpr3.cxx:3366-3399): upper median, then first maximum
+# in the lower partition. Do not sort or erase the sign of a zero.
 define _median(vals) as:
     local n is len of vals
     if n == 0:
         return 0
-    local s is sort of vals
     local mid is floor of (n / 2)
+    _stats_select of [vals, mid]
+    local upper is vals[mid]
     if (n % 2) == 1:
-        return s[mid]
-    return (s[mid - 1] + s[mid]) / 2
+        return upper
+    local lower is vals[0]
+    for i in range of mid:
+        if vals[i] > lower:
+            lower is vals[i]
+    return (upper + lower) / 2
 
 # Most frequent value + how often it occurs (caller raises #N/A if < 2).
 define _mode(vals) as:
@@ -997,14 +1149,18 @@ define _parse_args2(st) as:
             local aa is tk.v
             st.i is st.i + 1
             local bb is aa
+            local reference_single is 1
             if (_peek of st) != null and (_peek of st).t == "colon" and (st.i + 1) < (len of st.toks) and st.toks[st.i + 1].t == "cell":
+                reference_single is 0
                 st.i is st.i + 1
                 bb is (_peek of st).v
                 st.i is st.i + 1
             # A cell is a reference argument only when it ends here (or forms a
             # range). In A1+1 it is the start of a scalar expression instead.
             if (_peek of st) == null or (_peek of st).t == "comma" or (_peek of st).t == "rp":
-                append of [args, _mk_range of [aa, bb]]
+                local parsed_range is _mk_range of [aa, bb]
+                parsed_range.single is reference_single
+                append of [args, parsed_range]
             else:
                 st.i is save
                 append of [args, {"r": 0, "v": _eval_cmp of st}]
@@ -1175,6 +1331,323 @@ define _crit_reduce(st, keys, vals, crit, agg) as:
     if agg == 1:
         return total
     return {"total": total, "count": count}
+
+# Calc query paths retain blank/error/type information until matching. The
+# ASCII wildcard matcher below is measured against Calc; its locale/search
+# engine is not a transliteration of LibreOffice's text-search service.
+define _stats_wild_match(s, pattern) as:
+    local tokens is []
+    local i is 0
+    loop while i < (len of pattern):
+        local ch is char_at of [pattern, i]
+        local wild is ch == "*" or ch == "?"
+        if ch == "~" and i + 1 < (len of pattern):
+            local nextch is char_at of [pattern, i + 1]
+            ch is nextch
+            wild is false
+            i is i + 1
+        append of [tokens, {"ch": ch, "wild": wild}]
+        i is i + 1
+    local si is 0
+    local pi is 0
+    local star is -1
+    local saved is 0
+    loop while si < (len of s):
+        if pi < (len of tokens) and ((tokens[pi].wild and tokens[pi].ch == "?") or (not tokens[pi].wild and tokens[pi].ch == (char_at of [s, si]))):
+            si is si + 1
+            pi is pi + 1
+        elif pi < (len of tokens) and tokens[pi].wild and tokens[pi].ch == "*":
+            star is pi
+            saved is si
+            pi is pi + 1
+        elif star >= 0:
+            pi is star + 1
+            saved is saved + 1
+            si is saved
+        else:
+            return false
+    loop while pi < (len of tokens) and tokens[pi].wild and tokens[pi].ch == "*":
+        pi is pi + 1
+    return pi == (len of tokens)
+
+# FillInExcelSyntax keeps the original query string beside IsNumberFormat's
+# numeric value. This measured en-US subset handles logical words, ASCII
+# spaces, signs, parentheses and comma grouping. See the scanner excerpts;
+# this reader is private to statistical IF(S), separate from COUNTIF(S).
+define _stats_query_number(text) as:
+    local normalized is _trim of text
+    local upper is str_upper of normalized
+    if upper == "TRUE":
+        return 1
+    if upper == "FALSE":
+        return 0
+    local sign is 1
+    local signed is false
+    local parenthesis is false
+    if (len of normalized) > 0 and ((char_at of [normalized, 0]) == "+" or (char_at of [normalized, 0]) == "-" or (char_at of [normalized, 0]) == "("):
+        signed is true
+        parenthesis is (char_at of [normalized, 0]) == "("
+        if (char_at of [normalized, 0]) != "+":
+            sign is -1
+        normalized is _trim of (substr of [normalized, 1, (len of normalized) - 1])
+        if (len of normalized) == 0 or (char_at of [normalized, 0]) == "+" or (char_at of [normalized, 0]) == "-" or (char_at of [normalized, 0]) == "(":
+            return null
+    # GetSign / ScanEndString: one sign only; '(' requires its closing ')'.
+    if parenthesis:
+        if (char_at of [normalized, (len of normalized) - 1]) != ")":
+            return null
+        normalized is _trim of (substr of [normalized, 0, (len of normalized) - 1])
+    elif (len of normalized) > 0 and ((char_at of [normalized, (len of normalized) - 1]) == "+" or (char_at of [normalized, (len of normalized) - 1]) == "-"):
+        if signed:
+            return null
+        if (char_at of [normalized, (len of normalized) - 1]) == "-":
+            sign is -1
+        normalized is _trim of (substr of [normalized, 0, (len of normalized) - 1])
+    # Measured suffix rule, absent from zforfind :535-569; not a port.
+    # It differs from Calc for a comma group after '.'; see #130.
+    if (index_of of [normalized, ","]) >= 0:
+        local clean is ""
+        local digits is 0
+        local grouped is false
+        local suffix is false
+        for i in range of (len of normalized):
+            local ch is char_at of [normalized, i]
+            if ch == ",":
+                if suffix or digits == 0 or (grouped and digits != 3):
+                    return null
+                grouped is true
+                digits is 0
+            else:
+                if not suffix:
+                    if ch == "." or ch == "e" or ch == "E":
+                        if grouped and digits != 3:
+                            return null
+                        suffix is true
+                    elif ch >= "0" and ch <= "9":
+                        digits is digits + 1
+                    else:
+                        return null
+                clean is clean + ch
+        if not suffix and digits != 3:
+            return null
+        normalized is clean
+    if (_is_number of normalized) == 1:
+        return sign * (num of normalized)
+    return null
+
+define _stats_query(cell, criterion) as:
+    local op is "="
+    local text is ""
+    local by_string is (type of criterion) == "str"
+    if by_string:
+        text is criterion
+        if criterion == "=":
+            return cell.k == "blank"
+        if criterion == "<>":
+            return cell.k != "blank"
+        if (len of text) >= 2 and ((substr of [text, 0, 2]) == ">=" or (substr of [text, 0, 2]) == "<=" or (substr of [text, 0, 2]) == "<>"):
+            op is substr of [text, 0, 2]
+            text is substr of [text, 2, (len of text) - 2]
+        elif (len of text) >= 1 and ((char_at of [text, 0]) == ">" or (char_at of [text, 0]) == "<" or (char_at of [text, 0]) == "="):
+            op is char_at of [text, 0]
+            text is substr of [text, 1, (len of text) - 1]
+    if cell.k == "blank":
+        return by_string and ((op == "=" and text == "") or (op == "<>" and text != ""))
+    local value is ""
+    if cell.k == "err":
+        value is cell.e
+    else:
+        value is cell.v
+        if (_is_bool of value) == 1:
+            value is value.b
+    local parsed_number is null
+    if by_string:
+        parsed_number is _stats_query_number of text
+    local numeric is not by_string or parsed_number != null
+    if numeric and (type of value) == "num":
+        local target is criterion
+        if by_string:
+            target is parsed_number
+        elif (_is_bool of target) == 1:
+            target is target.b
+        local equal is _calc_approx_equal of [value, target]
+        if op == "=":
+            return equal
+        if op == "<>":
+            return not equal
+        if op == "<":
+            return value < target and not equal
+        if op == ">":
+            return value > target and not equal
+        if op == "<=":
+            return value < target or equal
+        return value > target or equal
+    if numeric and op != "=" and op != "<>":
+        return false
+    if not by_string:
+        return false
+    if op == "=" or op == "<>":
+        # ScQueryEvaluator's text path uses GetInputString with the cell's
+        # logical format, whereas compareByValue above uses its numeric value.
+        if cell.k != "err" and (_is_bool of cell.v) == 1:
+            value is "FALSE"
+            if cell.v.b != 0:
+                value is "TRUE"
+        local matched is _stats_wild_match of [str_lower of (_to_text of value), str_lower of text]
+        if op == "<>":
+            return not matched
+        return matched
+    # isQueryByString requires hasString() for relational operators. Error
+    # formulas have no string result even though equality uses their name.
+    if (type of value) != "str" or cell.k == "err":
+        return false
+    return _compare of [value, text, op]
+
+# Reference and scalar 1x1 matrix elements, without prematurely propagating
+# an error from an unmatched criteria/value position.
+define _stats_element(st, arg, col, row) as:
+    if arg.r == 0:
+        return {"k": "val", "v": arg.v}
+    return _cell_kind of [st, _cell_addr of [arg.c1 + col, arg.r1 + row]]
+
+# IterateParametersIf/Ifs: criteria first, then column-major numeric result
+# cells, deferred Kahan addition, and first selected error retained.
+# Source: interpr1.cxx:5288-5721,5932-6688 (vendored stats excerpts).
+# Count variants retain their separate existing evaluator paths.
+define _stats_if(st, fname, args) as:
+    local many is fname == "SUMIFS" or fname == "AVERAGEIFS"
+    local average is fname == "AVERAGEIF" or fname == "AVERAGEIFS"
+    local count is len of args
+    local values is args[0]
+    local ranges is []
+    local criteria is []
+    if many:
+        if (count % 2) != 1:
+            st.err is "#VALUE!"
+            return 0
+        local i is count - 2
+        loop while i >= 1:
+            if (_ref_arg of [st, args[i], "#VALUE!"]) == 0:
+                return 0
+            append of [ranges, args[i]]
+            append of [criteria, _arg_scalar of [st, args[i + 1]]]
+            if st.err != "":
+                return 0
+            i is i - 2
+    else:
+        if count > 3 or (_ref_arg of [st, args[0], "#VALUE!"]) == 0:
+            st.err is "#VALUE!"
+            return 0
+        append of [ranges, args[0]]
+        append of [criteria, _arg_scalar of [st, args[1]]]
+        if st.err != "":
+            return 0
+        if count == 3:
+            if (_ref_arg of [st, args[2], "#VALUE!"]) == 0:
+                return 0
+            values is args[2]
+    local width is ranges[0].c2 - ranges[0].c1 + 1
+    local height is ranges[0].r2 - ranges[0].r1 + 1
+    if many:
+        for rg in ranges:
+            if rg.c2 - rg.c1 + 1 != width or rg.r2 - rg.r1 + 1 != height:
+                st.err is "#VALUE!"
+                return 0
+        local vw is 1
+        local vh is 1
+        if values.r == 1:
+            vw is values.c2 - values.c1 + 1
+            vh is values.r2 - values.r1 + 1
+        if vw != width or vh != height:
+            st.err is "#VALUE!"
+            return 0
+    local state is {"total": 0.0, "error": 0.0, "mem": 0.0}
+    local matched_count is 0
+    for col in range of width:
+        for row in range of height:
+            local selected is true
+            for ki in range of (len of ranges):
+                if selected and not (_stats_query of [_stats_element of [st, ranges[ki], col, row], criteria[ki]]):
+                    selected is false
+            if selected:
+                local cell is _stats_element of [st, values, col, row]
+                if cell.k == "err":
+                    st.err is cell.e
+                    return 0
+                if cell.k == "val":
+                    local value is cell.v
+                    if (_is_bool of value) == 1:
+                        value is value.b
+                    if (type of value) == "num":
+                        _calc_sum_add of [state, value + 0.0]
+                        matched_count is matched_count + 1
+    local total is _calc_sum_get of state
+    if average:
+        if matched_count == 0:
+            st.err is "#DIV/0!"
+            return 0
+        return total / matched_count
+    return total
+
+# ScSumProduct (interpr5.cxx:1676-1735): GetDoubleArray, reverse products, KahanSum.
+# Blank elements are zero; text elements suppress their position, including
+# embedded error values. Preserve the first remaining column-major error.
+define _stats_sumproduct(st, args) as:
+    # GetMatrix(single reference) reads its error into the interpreter;
+    # a double reference instead embeds errors in its matrix elements.
+    local ri is (len of args) - 1
+    loop while ri >= 0:
+        local arg is args[ri]
+        if arg.r == 1 and (has_key of [arg, "single"]) and arg.single == 1:
+            local cell is _stats_element of [st, arg, 0, 0]
+            if cell.k == "err":
+                st.err is cell.e
+                return 0
+        ri is ri - 1
+    local last is args[(len of args) - 1]
+    local width is 1
+    local height is 1
+    if last.r == 1:
+        width is last.c2 - last.c1 + 1
+        height is last.r2 - last.r1 + 1
+    for arg in args:
+        local aw is 1
+        local ah is 1
+        if arg.r == 1:
+            aw is arg.c2 - arg.c1 + 1
+            ah is arg.r2 - arg.r1 + 1
+        if aw != width or ah != height:
+            st.err is "#VALUE!"
+            return 0
+    local state is {"total": 0.0, "error": 0.0, "mem": 0.0}
+    for col in range of width:
+        for row in range of height:
+            local product is 1.0
+            local text is false
+            local error is ""
+            local ai is (len of args) - 1
+            loop while ai >= 0:
+                local cell is _stats_element of [st, args[ai], col, row]
+                if cell.k == "blank":
+                    product is product * 0.0
+                elif cell.k == "err":
+                    if error == "":
+                        error is cell.e
+                else:
+                    local value is cell.v
+                    if (_is_bool of value) == 1:
+                        value is value.b
+                    if (type of value) == "num":
+                        product is product * (value + 0.0)
+                    else:
+                        text is true
+                ai is ai - 1
+            if not text:
+                if error != "":
+                    st.err is error
+                    return 0
+                _calc_sum_add of [state, product]
+    return _calc_sum_get of state
 
 # ---- financial library (#7) -------------------------------------------------
 # LibreOffice d1b4743f interpr2.cxx:1664-1696,1939-1969,1986-2253.
@@ -2029,6 +2502,10 @@ define _eval_factor_raw(st) as:
             if nca < cmin:
                 st.err is "#ERROR"
                 return 0
+            if fname == "SUMIF" or fname == "AVERAGEIF" or fname == "SUMIFS" or fname == "AVERAGEIFS":
+                return _stats_if of [st, fname, ca]
+            if fname == "SUMPRODUCT":
+                return _stats_sumproduct of [st, ca]
             # The criterion family reads its criteria/value ranges by reference
             # (=SUMIF(5,5,5) is Calc's Err:504); SUMPRODUCT, RANK and PERCENTILE
             # accept a scalar as a 1x1 array.
@@ -2050,33 +2527,10 @@ define _eval_factor_raw(st) as:
                     rfi is rfi + 1
             if fname == "COUNTIF":
                 return _crit_reduce of [st, _range_values of [st, ca[0]], [], _arg_scalar of [st, ca[1]], 0]
-            if fname == "SUMIF":
-                local keys is _range_values of [st, ca[0]]
-                local svr is ca[0]
-                if nca >= 3:
-                    svr is ca[2]
-                return _crit_reduce of [st, keys, _range_values of [st, svr], _arg_scalar of [st, ca[1]], 1]
-            if fname == "AVERAGEIF":
-                local akeys is _range_values of [st, ca[0]]
-                local avr is ca[0]
-                if nca >= 3:
-                    avr is ca[2]
-                local ar is _crit_reduce of [st, akeys, _range_values of [st, avr], _arg_scalar of [st, ca[1]], 2]
-                if ar.count == 0:
-                    st.err is "#DIV/0!"
-                    return 0
-                return ar.total / ar.count
-            if fname == "COUNTIFS" or fname == "SUMIFS" or fname == "AVERAGEIFS":
-                # SUMIFS/AVERAGEIFS lead with the value range; COUNTIFS has none.
-                local vvals is []
-                local first is 0
-                if fname != "COUNTIFS":
-                    vvals is _range_values of [st, ca[0]]
-                    first is 1
-                # gather parallel (criteria range, criterion) pairs
+            if fname == "COUNTIFS":
                 local kranges is []
                 local krits is []
-                local pi is first
+                local pi is 0
                 loop while pi + 1 < nca:
                     append of [kranges, _range_values of [st, ca[pi]]]
                     append of [krits, _arg_scalar of [st, ca[pi + 1]]]
@@ -2084,7 +2538,6 @@ define _eval_factor_raw(st) as:
                 local nlen is 0
                 if (len of kranges) > 0:
                     nlen is len of kranges[0]
-                local tot is 0
                 local cnt is 0
                 for ix in range of nlen:
                     local ok is 1
@@ -2093,33 +2546,7 @@ define _eval_factor_raw(st) as:
                             ok is 0
                     if ok == 1:
                         cnt is cnt + 1
-                        if fname != "COUNTIFS" and ix < (len of vvals):
-                            tot is tot + (_numor0 of [st, vvals[ix]])
-                if fname == "COUNTIFS":
-                    return cnt
-                if fname == "SUMIFS":
-                    return tot
-                if cnt == 0:
-                    st.err is "#DIV/0!"
-                    return 0
-                return tot / cnt
-            if fname == "SUMPRODUCT":
-                local vlists is []
-                for ai in range of nca:
-                    append of [vlists, _range_values of [st, ca[ai]]]
-                if nca == 0:
-                    return 0
-                local m is len of vlists[0]
-                local acc is 0
-                for ix in range of m:
-                    local prod is 1
-                    for li in range of (len of vlists):
-                        if ix < (len of vlists[li]):
-                            prod is prod * (_numor0 of [st, vlists[li][ix]])
-                        else:
-                            prod is 0
-                    acc is acc + prod
-                return acc
+                return cnt
             if fname == "RANK":
                 local rnum is _to_num of [st, _arg_scalar of [st, ca[0]]]
                 local rvals is _num_only of (_range_values of [st, ca[1]])
@@ -2141,20 +2568,41 @@ define _eval_factor_raw(st) as:
                 return better + 1
             # PERCENTILE(range, k) — inclusive (Calc PERCENTILE / .INC), linear
             # interpolation between sorted order statistics.
-            local pvals is sort of (_num_only of (_range_values of [st, ca[0]]))
+            if nca != 2:
+                st.err is "#VALUE!"
+                return 0
+            # ScPercentile/GetPercentile (interpr3.cxx:3400-3427,3459-3480)
+            # reads alpha before its numeric sequence.
             local k is _to_num of [st, _arg_scalar of [st, ca[1]]]
+            if st.err != "":
+                return 0
+            if k < 0 or k > 1:
+                st.err is "#VALUE!"
+                return 0
+            local pvals is _stats_values of [st, ([ca[0]]), false]
             local pn is len of pvals
-            if pn == 0 or k < 0 or k > 1:
-                st.err is "#NUM!"
+            if st.err != "":
+                return 0
+            if pn == 0:
+                st.err is "#VALUE!"
                 return 0
             if pn == 1:
                 return pvals[0]
+            # GetPercentile uses approxFloor, including a slightly negative
+            # residual at a rank rounded upwards to its neighbouring integer.
             local pos is k * (pn - 1)
-            local lo is floor of pos
+            local lo is _calc_approx_floor of pos
             local frac is pos - lo
-            if lo + 1 >= pn:
-                return pvals[pn - 1]
-            return pvals[lo] + frac * (pvals[lo + 1] - pvals[lo])
+            _stats_select of [pvals, lo]
+            if frac <= 0:
+                return pvals[lo]
+            local upper is pvals[lo + 1]
+            local pi is lo + 2
+            loop while pi < pn:
+                if pvals[pi] < upper:
+                    upper is pvals[pi]
+                pi is pi + 1
+            return pvals[lo] + frac * (upper - pvals[lo])
         # text functions: scalar comma-separated args (not ranges).
         if fname == "LEN" or fname == "UPPER" or fname == "LOWER" or fname == "TRIM" or fname == "LEFT" or fname == "RIGHT" or fname == "MID" or fname == "CONCATENATE" or fname == "FIND" or fname == "SEARCH" or fname == "SUBSTITUTE" or fname == "REPLACE" or fname == "REPT" or fname == "PROPER" or fname == "EXACT" or fname == "CHAR" or fname == "CODE" or fname == "VALUE" or fname == "TEXTJOIN" or fname == "TEXT":
             local targs is []
@@ -2516,6 +2964,35 @@ define _eval_factor_raw(st) as:
         local aggregate_args is _parse_args2 of st
         if (len of aggregate_args) == 0 and st.err == "":
             st.err is "#ERROR"
+        if fname == "AVERAGE" or fname == "AVG" or fname == "VAR" or fname == "VARP" or fname == "STDEV" or fname == "STDEVP" or fname == "MEDIAN":
+            if st.err != "":
+                return 0
+            local stats_values is _stats_values of [st, aggregate_args, fname != "MEDIAN"]
+            if st.err != "":
+                return 0
+            local stats_count is len of stats_values
+            if stats_count == 0:
+                if fname == "MEDIAN":
+                    st.err is "#VALUE!"
+                else:
+                    st.err is "#DIV/0!"
+                return 0
+            if fname == "MEDIAN":
+                return _median of stats_values
+            if fname == "AVERAGE" or fname == "AVG":
+                return _mean of stats_values
+            if (fname == "VAR" or fname == "STDEV") and stats_count < 2:
+                st.err is "#DIV/0!"
+                return 0
+            local denominator is stats_count
+            if fname == "VAR" or fname == "STDEV":
+                denominator is stats_count - 1
+            local variance is _formula_number of [st, (_ss of stats_values) / denominator]
+            if st.err != "":
+                return 0
+            if fname == "STDEV" or fname == "STDEVP":
+                return sqrt of variance
+            return variance
         local starts is []           # where each argument's values begin
         local sum_ranges is []       # SUM preserves Calc's column grouping
         for ai in range of (len of aggregate_args):
@@ -2589,7 +3066,7 @@ define _eval_factor_raw(st) as:
             return _extreme of [fname, vals, starts]
         if fname == "SUM":
             return _calc_sum of [vals, starts, sum_ranges]
-        if fname == "SUM" or fname == "AVG" or fname == "AVERAGE" or fname == "MIN" or fname == "MAX" or fname == "PRODUCT":
+        if fname == "MIN" or fname == "MAX" or fname == "PRODUCT":
             return _aggregate of [fname, vals]
         # statistical reducers. COUNT counts numbers; COUNTA counts non-empty
         # cells (text too); COUNTBLANK counts empties.
@@ -2599,38 +3076,12 @@ define _eval_factor_raw(st) as:
             return n_nonempty
         if fname == "COUNTBLANK":
             return n_empty
-        if fname == "MEDIAN":
-            return _median of vals
         if fname == "MODE":
             local mr is _mode of vals
             if mr.count < 2:
                 st.err is "#N/A"
                 return 0
             return mr.val
-        # sample statistics (n-1): need at least two numbers, else #DIV/0!
-        if fname == "VAR" or fname == "STDEV":
-            if (len of vals) < 2:
-                st.err is "#DIV/0!"
-                return 0
-            local v2 is (_ss of vals) / ((len of vals) - 1)
-            if fname == "VAR":
-                return v2
-            v2 is _formula_number of [st, v2]
-            if st.err != "":
-                return 0
-            return sqrt of v2
-        # population statistics (n)
-        if fname == "VARP" or fname == "STDEVP":
-            if (len of vals) < 1:
-                st.err is "#DIV/0!"
-                return 0
-            local v3 is (_ss of vals) / (len of vals)
-            if fname == "VARP":
-                return v3
-            v3 is _formula_number of [st, v3]
-            if st.err != "":
-                return 0
-            return sqrt of v3
         # unknown function name
         st.err is "#NAME?"
         return 0

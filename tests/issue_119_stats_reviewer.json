@@ -1,0 +1,1835 @@
+{
+  "provenance": "Independent Calc probes from immutable 786d054, followed by all 16 n=4 signed-zero reference patterns; expectations are recorded live by issue_119_stats_calc, never computed here.",
+  "cells": {
+    "V1": "=-0",
+    "V2": "=0*-1",
+    "V3": "=-1E-300*1E-300",
+    "V4": "0",
+    "V5": "1",
+    "V6": "-1",
+    "W1": "=1/0",
+    "W2": "=NA()",
+    "X1": "=NA()",
+    "X2": "=1/0",
+    "Y1": "1",
+    "Y2": "1",
+    "Y3": "1",
+    "Y4": "1",
+    "Y5": "1",
+    "Y6": "1",
+    "Z1": "text",
+    "Z2": "text",
+    "AA1": "1E308",
+    "AA2": "1E-308",
+    "AB1": "1",
+    "AB2": "1",
+    "AC1": "1",
+    "AC2": "1",
+    "V1000": "=0",
+    "V1001": "=0",
+    "V1002": "=0",
+    "V1003": "=0",
+    "V1008": "=-0",
+    "V1009": "=0",
+    "V1010": "=0",
+    "V1011": "=0",
+    "V1016": "=0",
+    "V1017": "=-0",
+    "V1018": "=0",
+    "V1019": "=0",
+    "V1024": "=-0",
+    "V1025": "=-0",
+    "V1026": "=0",
+    "V1027": "=0",
+    "V1032": "=0",
+    "V1033": "=0",
+    "V1034": "=-0",
+    "V1035": "=0",
+    "V1040": "=-0",
+    "V1041": "=0",
+    "V1042": "=-0",
+    "V1043": "=0",
+    "V1048": "=0",
+    "V1049": "=-0",
+    "V1050": "=-0",
+    "V1051": "=0",
+    "V1056": "=-0",
+    "V1057": "=-0",
+    "V1058": "=-0",
+    "V1059": "=0",
+    "V1064": "=0",
+    "V1065": "=0",
+    "V1066": "=0",
+    "V1067": "=-0",
+    "V1072": "=-0",
+    "V1073": "=0",
+    "V1074": "=0",
+    "V1075": "=-0",
+    "V1080": "=0",
+    "V1081": "=-0",
+    "V1082": "=0",
+    "V1083": "=-0",
+    "V1088": "=-0",
+    "V1089": "=-0",
+    "V1090": "=0",
+    "V1091": "=-0",
+    "V1096": "=0",
+    "V1097": "=0",
+    "V1098": "=-0",
+    "V1099": "=-0",
+    "V1104": "=-0",
+    "V1105": "=0",
+    "V1106": "=-0",
+    "V1107": "=-0",
+    "V1112": "=0",
+    "V1113": "=-0",
+    "V1114": "=-0",
+    "V1115": "=-0",
+    "V1120": "=-0",
+    "V1121": "=-0",
+    "V1122": "=-0",
+    "V1123": "=-0"
+  },
+  "cases": [
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(-0)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(-0)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(-0)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(-0)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(-0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-0,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-0,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(-0.0)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(-0.0)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(-0.0)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(-0.0)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(-0.0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-0.0,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-0.0,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-0.0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(V1)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(V1)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(V1)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(V1)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(V1)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(V2)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(V2)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(V2)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(V2)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(V2)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V2,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V2,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V2,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(V3)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(V3)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(V3)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(V3)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(V3)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V3,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V3,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V3,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(V1:V3)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(V1:V3)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(V1:V3)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(V1:V3)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(V1:V3)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1:V3,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1:V3,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1:V3,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(V1:V4)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(V1:V4)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(V1:V4)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(V1:V4)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(V1:V4)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1:V4,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1:V4,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V1:V4,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(-1,-0,1)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(-1,-0,1)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(-1,-0,1)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(-1,-0,1)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(-1,-0,1)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-1,-0,1,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-1,-0,1,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(-1,-0,1,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(1,-0,-1)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(1,-0,-1)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(1,-0,-1)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(1,-0,-1)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(1,-0,-1)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(1,-0,-1,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(1,-0,-1,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(1,-0,-1,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(V6,V1,V5)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(V6,V1,V5)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(V6,V1,V5)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(V6,V1,V5)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(V6,V1,V5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V6,V1,V5,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V6,V1,V5,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "independent-review/source-path",
+      "formula": "=PERCENTILE(V6,V1,V5,1)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(1/0,NA())"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(NA(),1/0)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(\"x\",1/0)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(1/0,\"x\")"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(W1:W2,X1:X2)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(W1,X1)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(W1:W1,X1:X1)"
+    },
+    {
+      "function": "SUMPRODUCT",
+      "path": "independent-review/source-path",
+      "formula": "=SUMPRODUCT(W1:W2,Z1:Z2)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(1/0,NA())"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(NA(),1/0)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(W1:X2)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(W2:X2)"
+    },
+    {
+      "function": "AVERAGE",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGE(1E308,1E308,-1E308,-1E308)"
+    },
+    {
+      "function": "VAR",
+      "path": "independent-review/source-path",
+      "formula": "=VAR(1/0,NA())"
+    },
+    {
+      "function": "VAR",
+      "path": "independent-review/source-path",
+      "formula": "=VAR(NA(),1/0)"
+    },
+    {
+      "function": "VAR",
+      "path": "independent-review/source-path",
+      "formula": "=VAR(W1:X2)"
+    },
+    {
+      "function": "VAR",
+      "path": "independent-review/source-path",
+      "formula": "=VAR(W2:X2)"
+    },
+    {
+      "function": "VAR",
+      "path": "independent-review/source-path",
+      "formula": "=VAR(1E308,1E308,-1E308,-1E308)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(1/0,NA())"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(NA(),1/0)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(W1:X2)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(W2:X2)"
+    },
+    {
+      "function": "VARP",
+      "path": "independent-review/source-path",
+      "formula": "=VARP(1E308,1E308,-1E308,-1E308)"
+    },
+    {
+      "function": "STDEV",
+      "path": "independent-review/source-path",
+      "formula": "=STDEV(1/0,NA())"
+    },
+    {
+      "function": "STDEV",
+      "path": "independent-review/source-path",
+      "formula": "=STDEV(NA(),1/0)"
+    },
+    {
+      "function": "STDEV",
+      "path": "independent-review/source-path",
+      "formula": "=STDEV(W1:X2)"
+    },
+    {
+      "function": "STDEV",
+      "path": "independent-review/source-path",
+      "formula": "=STDEV(W2:X2)"
+    },
+    {
+      "function": "STDEV",
+      "path": "independent-review/source-path",
+      "formula": "=STDEV(1E308,1E308,-1E308,-1E308)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(1/0,NA())"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(NA(),1/0)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(W1:X2)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(W2:X2)"
+    },
+    {
+      "function": "STDEVP",
+      "path": "independent-review/source-path",
+      "formula": "=STDEVP(1E308,1E308,-1E308,-1E308)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(1/0,NA())"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(NA(),1/0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(W1:X2)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(W2:X2)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/source-path",
+      "formula": "=MEDIAN(1E308,1E308,-1E308,-1E308)"
+    },
+    {
+      "function": "SUMIF",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIF(Y1,1,V1)"
+    },
+    {
+      "function": "SUMIF",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIF(Y1:Y3,1,V1:V3)"
+    },
+    {
+      "function": "SUMIF",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIF(Y1:Y4,1,V1:V4)"
+    },
+    {
+      "function": "SUMIF",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIF(AB1:AC2,1,W1:X2)"
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIF(Y1,1,V1)"
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIF(Y1:Y3,1,V1:V3)"
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIF(Y1:Y4,1,V1:V4)"
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIF(AB1:AC2,1,W1:X2)"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(V1,Y1,1)"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(V1:V3,Y1:Y3,1)"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(V1:V4,Y1:Y4,1)"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(W1:X2,AB1:AC2,1)"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(V1,Y1,1)"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(V1:V3,Y1:Y3,1)"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(V1:V4,Y1:Y4,1)"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(W1:X2,AB1:AC2,1)"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(W1,Y1,0,Y2,1/0)"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(W1,Y1,1/0,Y2,NA())"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(W1,Y1,NA(),Y2,1/0)"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(W1,Y1,0,Y2,W1)"
+    },
+    {
+      "function": "SUMIFS",
+      "path": "independent-review/source-path",
+      "formula": "=SUMIFS(W1,Y1,0,Y2,X1)"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(W1,Y1,0,Y2,1/0)"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(W1,Y1,1/0,Y2,NA())"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(W1,Y1,NA(),Y2,1/0)"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(W1,Y1,0,Y2,W1)"
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "independent-review/source-path",
+      "formula": "=AVERAGEIFS(W1,Y1,0,Y2,X1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,0,-0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,0,-0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(0,-0,-0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,0,-0,-0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,0,-0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,0,-0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0,0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0,0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0,-0,0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,-0,0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-0,-0,-0,-0,-0)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "independent-review/scalar-zero-ties",
+      "formula": "=MEDIAN(-1,-0,-0,-0,-0,-0,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1000:V1003)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1000:V1003,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1000:V1003,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1000:V1003,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1000:V1003,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1008:V1011)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1008:V1011,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1008:V1011,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1008:V1011,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1008:V1011,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1016:V1019)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1016:V1019,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1016:V1019,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1016:V1019,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1016:V1019,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1024:V1027)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1024:V1027,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1024:V1027,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1024:V1027,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1024:V1027,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1032:V1035)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1032:V1035,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1032:V1035,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1032:V1035,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1032:V1035,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1040:V1043)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1040:V1043,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1040:V1043,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1040:V1043,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1040:V1043,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1048:V1051)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1048:V1051,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1048:V1051,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1048:V1051,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1048:V1051,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1056:V1059)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1056:V1059,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1056:V1059,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1056:V1059,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1056:V1059,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1064:V1067)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1064:V1067,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1064:V1067,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1064:V1067,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1064:V1067,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1072:V1075)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1072:V1075,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1072:V1075,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1072:V1075,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1072:V1075,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1080:V1083)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1080:V1083,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1080:V1083,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1080:V1083,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1080:V1083,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1088:V1091)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1088:V1091,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1088:V1091,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1088:V1091,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1088:V1091,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1096:V1099)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1096:V1099,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1096:V1099,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1096:V1099,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1096:V1099,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1104:V1107)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1104:V1107,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1104:V1107,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1104:V1107,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1104:V1107,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1112:V1115)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1112:V1115,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1112:V1115,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1112:V1115,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1112:V1115,1)"
+    },
+    {
+      "function": "MEDIAN",
+      "path": "four-zero-reference-partition",
+      "formula": "=MEDIAN(V1120:V1123)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1120:V1123,0)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1120:V1123,0.25)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1120:V1123,0.5)"
+    },
+    {
+      "function": "PERCENTILE",
+      "path": "four-zero-reference-rank",
+      "formula": "=PERCENTILE(V1120:V1123,1)"
+    }
+  ]
+}
