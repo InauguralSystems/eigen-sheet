@@ -268,57 +268,12 @@ define _range_cells(a, b) as:
         c is c + 1
     return out
 
-# The result rectangle of SUMIF/AVERAGEIF has the criteria range's shape,
-# anchored at the result reference's top-left (even for a smaller reference).
-# Dependency extraction and evaluation must use this same rectangle.
-define _stats_if_extent(criteria, values) as:
-    return {"r": 1, "c1": values.c1, "r1": values.r1, "c2": values.c1 + criteria.c2 - criteria.c1, "r2": values.r1 + criteria.r2 - criteria.r1}
-
-# A complete unevaluated reference argument, not a scalar expression.
-define _deps_ref(toks, first, end) as:
-    local count is end - first
-    if count == 1 and toks[first].t == "cell":
-        return _mk_range of [toks[first].v, toks[first].v]
-    if count == 3 and toks[first].t == "cell" and toks[first + 1].t == "colon" and toks[first + 2].t == "cell":
-        return _mk_range of [toks[first].v, toks[first + 2].v]
-    return null
-
-# Inspect the three argument spans without evaluating criteria or nested calls.
-# The outer scan still visits nested SUMIF/AVERAGEIF calls independently.
-define _deps_if_extent(toks, start) as:
-    if start + 1 >= (len of toks) or toks[start + 1].t != "lp":
-        return null
-    local scan is {"toks": toks, "i": start + 2}
-    local refs is []
-    loop while (_peek of scan) != null and (_peek of scan).t != "rp":
-        local first is scan.i
-        _skip_arg of scan
-        append of [refs, _deps_ref of [toks, first, scan.i]]
-        if (_peek of scan) != null and (_peek of scan).t == "comma":
-            scan.i is scan.i + 1
-            if (_peek of scan) == null or (_peek of scan).t == "rp":
-                return null
-        else:
-            break
-    if (_peek of scan) == null or (_peek of scan).t != "rp" or (len of refs) != 3:
-        return null
-    if refs[0] == null or refs[2] == null:
-        return null
-    return _stats_if_extent of [refs[0], refs[2]]
-
-# All explicit references plus the effective SUMIF/AVERAGEIF result range.
-# Registered UDFs shadow builtins and only read their explicit arguments.
-define _deps(toks, udfs) as:
+# All cell addresses a token list references (SUM ranges expanded).
+define _deps(toks) as:
     local out is []
     local i is 0
     loop while i < (len of toks):
         local tk is toks[i]
-        if tk.t == "func" and (tk.v == "SUMIF" or tk.v == "AVERAGEIF") and not (has_key of [udfs, tk.v]):
-            local extended is _deps_if_extent of [toks, i]
-            if extended != null:
-                local ec is _range_cells of [_cell_addr of [extended.c1, extended.r1], _cell_addr of [extended.c2, extended.r2]]
-                for addr in ec:
-                    append of [out, addr]
         if tk.t == "cell":
             # a cell followed by ':' cell is a range endpoint pair
             if (i + 2) < (len of toks) and toks[i + 1].t == "colon" and toks[i + 2].t == "cell":
@@ -1591,12 +1546,8 @@ define _stats_if(st, fname, args) as:
             if (_ref_arg of [st, args[2], "#VALUE!"]) == 0:
                 return 0
             values is args[2]
-    local area is ranges[0]
-    if not many:
-        values is _stats_if_extent of [ranges[0], values]
-        area is values
-    local width is area.c2 - area.c1 + 1
-    local height is area.r2 - area.r1 + 1
+    local width is ranges[0].c2 - ranges[0].c1 + 1
+    local height is ranges[0].r2 - ranges[0].r1 + 1
     if many:
         for rg in ranges:
             if rg.c2 - rg.c1 + 1 != width or rg.r2 - rg.r1 + 1 != height:
@@ -3563,7 +3514,7 @@ define recalc(sheet) as:
         if (len of raw) > 0 and (char_at of [raw, 0]) == "=":
             local toks is _expand_names of [_tokenize of (substr of [raw, 1, (len of raw) - 1]), sheet.names]
             dict_set of [formula_toks, addr, toks]
-            dict_set of [formula_deps, addr, _deps of [toks, sheet.udfs]]
+            dict_set of [formula_deps, addr, _deps of toks]
             append of [pending, addr]
         elif (_is_number of raw) == 1:
             dict_set of [sheet.vals, addr, _cell_number of raw]

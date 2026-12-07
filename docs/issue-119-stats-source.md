@@ -9,7 +9,7 @@ AVERAGE/AVG use reverse argument order, column-major numeric range reads, deferr
 
 VAR/VARP/STDEV/STDEVP follow GetStVarParams: reverse argument order, column-major numeric reads, Kahan mean, ordinary sum of the squared `approxSub(value,mean)` residuals, and the source sample/population divisor and square root. Direct text is an argument error. n=0/n=1 boundaries are exercised.
 
-SUMIF/AVERAGEIF and SUMIFS/AVERAGEIFS use the source's column-major selected numeric-result iteration, KahanSum and numeric-result count. SUMIF/AVERAGEIF apply the criteria dimensions to the result reference upper-left. `_stats_if_extent` defines this rectangle for both evaluation and dependency extraction, including single-cell and undersized result references; extended formula cells therefore participate in ordering and cycle detection. Registered UDFs that shadow these builtins retain explicit-reference dependencies only. IFS requires matching dimensions and reads criteria pairs last first. An unmatched error is not read; a selected reference error stops at the first in column-major order. COUNTIF/COUNTIFS retain their existing readers/query implementation.
+SUMIF/AVERAGEIF and SUMIFS/AVERAGEIFS use the source's column-major selected numeric-result iteration, KahanSum and numeric-result count. SUMIF applies the first range dimensions to the third argument upper-left. IFS requires matching dimensions and reads criteria pairs last first. An unmatched error is not read; a selected reference error stops at the first in column-major order. COUNTIF/COUNTIFS retain their existing readers/query implementation.
 
 SUMPRODUCT multiplies matrices from last argument to first, requires equal shapes, skips positions with text, and Kahan-sums products in column-major order. Blank is numeric zero. Typed states stand for Calc's NaN error payloads. Direct single-reference errors are propagated before text suppression; an error embedded in a range matrix can be suppressed by text. `_parse_args2` now retains a `single` flag on descriptors so D1 and D1:D1 remain distinguishable; the metadata is otherwise unused by existing consumers.
 
@@ -68,9 +68,9 @@ sort on that fallback. Partition/insertion tie rows still hold.
 Known-differ row paths in `tests/issue_119_stats_calc.json`:
 
 - Comma group after '.': `known-differ/pop8/*`, `known-differ/pop6b/H2281`, `H2253` (#130); the measured `suffix` rule is absent from the cited excerpt.
-- Fractions: `known-differ/pop6b/H2365`, `known-differ/pop7/H37` (#130).
+- Fractions: `known-differ/pop6b/H2365`, `H2337`, `known-differ/pop7/H37` (#130).
 - Times: `known-differ/pop6b/H1037`, `H1021`, `known-differ/pop7/H73` (#130).
-- En-US dates: `known-differ/pop6b/H2393` and `known-differ/pop6b/H2337` (`"<1/2"`; Calc reads `1/2` as a date) (#130).
+- En-US dates: `known-differ/pop6b/H2393` (#130).
 - ±1E400 overflow: `known-differ/pop6b/H69`, `known-differ/pop7/H112` (#130).
 - ICU ordering: `known-differ/pop6b/H97` (outside #130's scanner work; see #130).
 
