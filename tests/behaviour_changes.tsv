@@ -236,3 +236,42 @@ id	new	reason
 2677	-0.00	Calc gives -0.00
 1858	abc	Calc TEXT falls back to nonnumeric text; ScText interpr1-text.cxx:23-103 (criterion 4b)
 1860	abc	Calc TEXT falls back to nonnumeric text; ScText interpr1-text.cxx:23-103 (criterion 4b)
+1101	#DIV/0!	Refs #119: Calc statistical numeric readers and selected-error handling
+1102	#DIV/0!	Refs #119: Calc statistical numeric readers and selected-error handling
+1103	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1104	#DIV/0!	Refs #119: Calc statistical numeric readers and selected-error handling
+1105	#DIV/0!	Refs #119: Calc statistical numeric readers and selected-error handling
+1106	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1107	#DIV/0!	Refs #119: Calc statistical numeric readers and selected-error handling
+1108	#DIV/0!	Refs #119: Calc statistical numeric readers and selected-error handling
+1109	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1110	#DIV/0!	Refs #119: Calc statistical numeric readers and selected-error handling
+1111	#DIV/0!	Refs #119: Calc statistical numeric readers and selected-error handling
+1116	#DIV/0!	Refs #119: Calc statistical numeric readers and selected-error handling
+1117	#DIV/0!	Refs #119: Calc statistical numeric readers and selected-error handling
+1137	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1140	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1143	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1237	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1238	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1239	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1240	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1241	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1242	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1243	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1244	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1245	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1246	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1247	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1252	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1253	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1273	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1276	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1279	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1282	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1307	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1310	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1313	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1316	#VALUE!	Refs #119: Calc statistical numeric readers and selected-error handling
+1419	0	Refs #119: Calc statistical numeric readers and selected-error handling
+1420	0	Refs #119: Calc statistical numeric readers and selected-error handling
