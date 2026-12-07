@@ -1,0 +1,1 @@
+Align AVERAGE, conditional sums and averages, SUMPRODUCT, variance/standard deviation, MEDIAN and PERCENTILE with pinned Calc arithmetic and source-path measurements, guarded by live stored-value and display comparisons.
