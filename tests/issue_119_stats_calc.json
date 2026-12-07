@@ -61901,5 +61901,796 @@
     ],
     "formulas": 882,
     "kind_operator_operand_function_pairs": 18522
-  }
+  },
+  "criteria_known_differ": [
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop8/H1",
+      "formula": "=SUMIF(K1:K6,\"1.234,567\",L1:L6)",
+      "cell": "H1",
+      "population": "pop8",
+      "calc": "1",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "3ff0000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "known-differ/pop8/H2",
+      "formula": "=AVERAGEIF(K1:K6,\"1.234,567\",L1:L6)",
+      "cell": "H2",
+      "population": "pop8",
+      "calc": "1",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "3ff0000000000000"
+      },
+      "head_raw": {
+        "kind": "error",
+        "token": "#DIV/0!"
+      }
+    },
+    {
+      "function": "SUMIFS",
+      "path": "known-differ/pop8/H3",
+      "formula": "=SUMIFS(L1:L6,K1:K6,\"1.234,567\")",
+      "cell": "H3",
+      "population": "pop8",
+      "calc": "1",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "3ff0000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "known-differ/pop8/H4",
+      "formula": "=AVERAGEIFS(L1:L6,K1:K6,\"1.234,567\")",
+      "cell": "H4",
+      "population": "pop8",
+      "calc": "1",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "3ff0000000000000"
+      },
+      "head_raw": {
+        "kind": "error",
+        "token": "#DIV/0!"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop8/H5",
+      "formula": "=SUMIF(K1:K6,\"=1.234,567\",L1:L6)",
+      "cell": "H5",
+      "population": "pop8",
+      "calc": "1",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "3ff0000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "known-differ/pop8/H6",
+      "formula": "=AVERAGEIF(K1:K6,\"=1.234,567\",L1:L6)",
+      "cell": "H6",
+      "population": "pop8",
+      "calc": "1",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "3ff0000000000000"
+      },
+      "head_raw": {
+        "kind": "error",
+        "token": "#DIV/0!"
+      }
+    },
+    {
+      "function": "SUMIFS",
+      "path": "known-differ/pop8/H7",
+      "formula": "=SUMIFS(L1:L6,K1:K6,\"=1.234,567\")",
+      "cell": "H7",
+      "population": "pop8",
+      "calc": "1",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "3ff0000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "known-differ/pop8/H8",
+      "formula": "=AVERAGEIFS(L1:L6,K1:K6,\"=1.234,567\")",
+      "cell": "H8",
+      "population": "pop8",
+      "calc": "1",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "3ff0000000000000"
+      },
+      "head_raw": {
+        "kind": "error",
+        "token": "#DIV/0!"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop8/H9",
+      "formula": "=SUMIF(K1:K6,\"<1.234,567\",L1:L6)",
+      "cell": "H9",
+      "population": "pop8",
+      "calc": "30",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "403e000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "known-differ/pop8/H10",
+      "formula": "=AVERAGEIF(K1:K6,\"<1.234,567\",L1:L6)",
+      "cell": "H10",
+      "population": "pop8",
+      "calc": "7.5",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "401e000000000000"
+      },
+      "head_raw": {
+        "kind": "error",
+        "token": "#DIV/0!"
+      }
+    },
+    {
+      "function": "SUMIFS",
+      "path": "known-differ/pop8/H11",
+      "formula": "=SUMIFS(L1:L6,K1:K6,\"<1.234,567\")",
+      "cell": "H11",
+      "population": "pop8",
+      "calc": "30",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "403e000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "known-differ/pop8/H12",
+      "formula": "=AVERAGEIFS(L1:L6,K1:K6,\"<1.234,567\")",
+      "cell": "H12",
+      "population": "pop8",
+      "calc": "7.5",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "401e000000000000"
+      },
+      "head_raw": {
+        "kind": "error",
+        "token": "#DIV/0!"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop8/H13",
+      "formula": "=SUMIF(K1:K6,\"0.5,000\",L1:L6)",
+      "cell": "H13",
+      "population": "pop8",
+      "calc": "2",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4000000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "known-differ/pop8/H14",
+      "formula": "=AVERAGEIF(K1:K6,\"0.5,000\",L1:L6)",
+      "cell": "H14",
+      "population": "pop8",
+      "calc": "2",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4000000000000000"
+      },
+      "head_raw": {
+        "kind": "error",
+        "token": "#DIV/0!"
+      }
+    },
+    {
+      "function": "SUMIFS",
+      "path": "known-differ/pop8/H15",
+      "formula": "=SUMIFS(L1:L6,K1:K6,\"0.5,000\")",
+      "cell": "H15",
+      "population": "pop8",
+      "calc": "2",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4000000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "known-differ/pop8/H16",
+      "formula": "=AVERAGEIFS(L1:L6,K1:K6,\"0.5,000\")",
+      "cell": "H16",
+      "population": "pop8",
+      "calc": "2",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4000000000000000"
+      },
+      "head_raw": {
+        "kind": "error",
+        "token": "#DIV/0!"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop8/H17",
+      "formula": "=SUMIF(K1:K6,\">0.5,000\",L1:L6)",
+      "cell": "H17",
+      "population": "pop8",
+      "calc": "17",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4031000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "4040000000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "known-differ/pop8/H18",
+      "formula": "=AVERAGEIF(K1:K6,\">0.5,000\",L1:L6)",
+      "cell": "H18",
+      "population": "pop8",
+      "calc": "8.5",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4021000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "4040000000000000"
+      }
+    },
+    {
+      "function": "SUMIFS",
+      "path": "known-differ/pop8/H19",
+      "formula": "=SUMIFS(L1:L6,K1:K6,\">0.5,000\")",
+      "cell": "H19",
+      "population": "pop8",
+      "calc": "17",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4031000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "4040000000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "known-differ/pop8/H20",
+      "formula": "=AVERAGEIFS(L1:L6,K1:K6,\">0.5,000\")",
+      "cell": "H20",
+      "population": "pop8",
+      "calc": "8.5",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4021000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "4040000000000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop8/H21",
+      "formula": "=SUMIF(K1:K6,\"1.5,000\",L1:L6)",
+      "cell": "H21",
+      "population": "pop8",
+      "calc": "16",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4030000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "known-differ/pop8/H22",
+      "formula": "=AVERAGEIF(K1:K6,\"1.5,000\",L1:L6)",
+      "cell": "H22",
+      "population": "pop8",
+      "calc": "16",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4030000000000000"
+      },
+      "head_raw": {
+        "kind": "error",
+        "token": "#DIV/0!"
+      }
+    },
+    {
+      "function": "SUMIFS",
+      "path": "known-differ/pop8/H23",
+      "formula": "=SUMIFS(L1:L6,K1:K6,\"1.5,000\")",
+      "cell": "H23",
+      "population": "pop8",
+      "calc": "16",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4030000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "known-differ/pop8/H24",
+      "formula": "=AVERAGEIFS(L1:L6,K1:K6,\"1.5,000\")",
+      "cell": "H24",
+      "population": "pop8",
+      "calc": "16",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4030000000000000"
+      },
+      "head_raw": {
+        "kind": "error",
+        "token": "#DIV/0!"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop8/H25",
+      "formula": "=SUMIF(K1:K6,\"<>0.5,000\",L1:L6)",
+      "cell": "H25",
+      "population": "pop8",
+      "calc": "61",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "404e800000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "404f800000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIF",
+      "path": "known-differ/pop8/H26",
+      "formula": "=AVERAGEIF(K1:K6,\"<>0.5,000\",L1:L6)",
+      "cell": "H26",
+      "population": "pop8",
+      "calc": "12.2",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4028666666666666"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "4025000000000000"
+      }
+    },
+    {
+      "function": "SUMIFS",
+      "path": "known-differ/pop8/H27",
+      "formula": "=SUMIFS(L1:L6,K1:K6,\"<>0.5,000\")",
+      "cell": "H27",
+      "population": "pop8",
+      "calc": "61",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "404e800000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "404f800000000000"
+      }
+    },
+    {
+      "function": "AVERAGEIFS",
+      "path": "known-differ/pop8/H28",
+      "formula": "=AVERAGEIFS(L1:L6,K1:K6,\"<>0.5,000\")",
+      "cell": "H28",
+      "population": "pop8",
+      "calc": "12.2",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4028666666666666"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "4025000000000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop6b/H69",
+      "formula": "=SUMIF(K1:K32,\"<-1E400\",L1:L32)",
+      "cell": "H69",
+      "population": "pop6b",
+      "calc": "3875995711",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "41ece0e007e00000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop6b/H97",
+      "formula": "=SUMIF(K1:K32,\"<1e\",L1:L32)",
+      "cell": "H97",
+      "population": "pop6b",
+      "calc": "144736000",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "41a140fe00000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "41a1407e00000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop6b/H1021",
+      "formula": "=SUMIF(K1:K32,\"<1:30\",L1:L32)",
+      "cell": "H1021",
+      "population": "pop6b",
+      "calc": "84148248",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4194100060000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "41a1407e00000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop6b/H1037",
+      "formula": "=SUMIF(K1:K32,\"12:00\",L1:L32)",
+      "cell": "H1037",
+      "population": "pop6b",
+      "calc": "1073741824",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "41d0000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop6b/H2253",
+      "formula": "=SUMIF(K1:K32,\"<1.5,000\",L1:L32)",
+      "cell": "H2253",
+      "population": "pop6b",
+      "calc": "1694957595",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "41d941c006c00000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "41a1407e00000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop6b/H2281",
+      "formula": "=SUMIF(K1:K32,\"<0.5,000\",L1:L32)",
+      "cell": "H2281",
+      "population": "pop6b",
+      "calc": "1694892059",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "41d9418006c00000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "41a1406a00000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop6b/H2337",
+      "formula": "=SUMIF(K1:K32,\"<1/2\",L1:L32)",
+      "cell": "H2337",
+      "population": "pop6b",
+      "calc": "1694957627",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "41d941c00ec00000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "41a1407e00000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop6b/H2365",
+      "formula": "=SUMIF(K1:K32,\"<1 1/2\",L1:L32)",
+      "cell": "H2365",
+      "population": "pop6b",
+      "calc": "1158021147",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "41d1418006c00000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "41a1406a00000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop6b/H2393",
+      "formula": "=SUMIF(K1:K32,\"<2020-01-01\",L1:L32)",
+      "cell": "H2393",
+      "population": "pop6b",
+      "calc": "1694957627",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "41d941c00ec00000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "41a1417e00000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop7/H37",
+      "formula": "=SUMIF(K1:K16,\"1 1/2\",L1:L16)",
+      "cell": "H37",
+      "population": "pop7",
+      "calc": "32",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4040000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop7/H73",
+      "formula": "=SUMIF(K1:K16,\"12:00\",L1:L16)",
+      "cell": "H73",
+      "population": "pop7",
+      "calc": "2",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "4000000000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "0000000000000000"
+      }
+    },
+    {
+      "function": "SUMIF",
+      "path": "known-differ/pop7/H112",
+      "formula": "=SUMIF(K1:K16,\"<1E400\",L1:L16)",
+      "cell": "H112",
+      "population": "pop7",
+      "calc": "57215",
+      "calc_raw": {
+        "kind": "number",
+        "bits": "40ebefe000000000"
+      },
+      "head_raw": {
+        "kind": "number",
+        "bits": "40ebffe000000000"
+      }
+    }
+  ],
+  "criteria_known_differ_cells": {
+    "pop8": {
+      "K1": "1234.567",
+      "K2": "5",
+      "K3": "0.5",
+      "K4": "1",
+      "K5": "15",
+      "K6": "=\"apple\"",
+      "L1": "1",
+      "L2": "2",
+      "L3": "4",
+      "L4": "8",
+      "L5": "16",
+      "L6": "32"
+    },
+    "pop6b": {
+      "K1": "1",
+      "L1": "1",
+      "M1": "1",
+      "K2": "=0.1+0.2",
+      "L2": "2",
+      "M2": "1",
+      "K3": "1E16",
+      "L3": "4",
+      "M3": "1",
+      "K4": "=-0",
+      "L4": "8",
+      "M4": "1",
+      "K5": "0.00001",
+      "L5": "16",
+      "M5": "1",
+      "K6": "1000",
+      "L6": "32",
+      "M6": "1",
+      "K7": "=\"TRUE\"",
+      "L7": "64",
+      "M7": "1",
+      "K8": "=\"true\"",
+      "L8": "128",
+      "M8": "1",
+      "K9": "=\" 1\"",
+      "L9": "256",
+      "M9": "1",
+      "K10": "=\"1-\"",
+      "L10": "512",
+      "M10": "1",
+      "K11": "=\"(1)\"",
+      "L11": "1024",
+      "M11": "1",
+      "K12": "=\"1,000\"",
+      "L12": "2048",
+      "M12": "1",
+      "K13": "=\"#N/A\"",
+      "L13": "4096",
+      "M13": "1",
+      "K14": "=\"*\"",
+      "L14": "8192",
+      "M14": "1",
+      "K15": "=\"~\"",
+      "L15": "16384",
+      "M15": "1",
+      "K16": "=\"1E400\"",
+      "L16": "32768",
+      "M16": "1",
+      "K17": "7",
+      "L17": "65536",
+      "M17": "1",
+      "K18": "=TRUE()",
+      "L18": "131072",
+      "M18": "1",
+      "K19": "=FALSE()",
+      "L19": "262144",
+      "M19": "1",
+      "K20": "=\"zzz\"",
+      "L20": "524288",
+      "M20": "1",
+      "L21": "1048576",
+      "M21": "1",
+      "K22": "=\"\"",
+      "L22": "2097152",
+      "M22": "1",
+      "K23": "=\"apple\"",
+      "L23": "4194304",
+      "M23": "1",
+      "K24": "=\"-1\"",
+      "L24": "8388608",
+      "M24": "1",
+      "K25": "-1000",
+      "L25": "16777216",
+      "M25": "1",
+      "K26": "1E308",
+      "L26": "33554432",
+      "M26": "1",
+      "K27": "1E-300",
+      "L27": "67108864",
+      "M27": "1",
+      "K28": "=\"0\"",
+      "L28": "134217728",
+      "M28": "1",
+      "K29": "=\"TRUE \"",
+      "L29": "268435456",
+      "M29": "1",
+      "K30": "2",
+      "L30": "536870912",
+      "M30": "1",
+      "K31": "0.5",
+      "L31": "1073741824",
+      "M31": "1",
+      "K32": "123456789012345",
+      "L32": "2147483648",
+      "M32": "1"
+    },
+    "pop7": {
+      "K1": "5",
+      "L1": "1",
+      "K2": "0.5",
+      "L2": "2",
+      "K3": "500",
+      "L3": "4",
+      "K4": "15",
+      "L4": "8",
+      "K5": "1500",
+      "L5": "16",
+      "K6": "1.5",
+      "L6": "32",
+      "K7": "0.0625",
+      "L7": "64",
+      "K8": "1.7976931348623157E308",
+      "L8": "128",
+      "K9": "=-1.7976931348623157E308",
+      "L9": "256",
+      "K10": "46024",
+      "L10": "512",
+      "K11": "45293",
+      "L11": "1024",
+      "K12": "1",
+      "L12": "2048",
+      "K13": "0",
+      "L13": "4096",
+      "K14": "=\"apple\"",
+      "L14": "8192",
+      "K15": "-0.5",
+      "L15": "16384",
+      "K16": "-5",
+      "L16": "32768"
+    }
+  },
+  "criteria_known_differ_head": "526b6914d4ca508b92db5b56aa7dd0a38b4c5752",
+  "criteria_known_differ_calc_version": "LibreOffice 24.2.7.2 420(Build:2)"
 }

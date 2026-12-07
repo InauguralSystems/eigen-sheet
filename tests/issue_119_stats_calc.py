@@ -149,6 +149,39 @@ def raw_failures(cases, calc_values, stored):
             for c, w, g in zip(cases, calc_values, stored) if not raw_equal(w, g)]
 
 
+def known_differences(frozen, source):
+    """#130 residuals: live Calc observations and immutable pre-fix head answers.
+
+    A changed head answer fails even when it moves toward Calc: that row must
+    leave this list and enter the parity population in the scanner repair.
+    Recording drift remains diagnostic, as in the parity arm.
+    """
+    known = frozen['criteria_known_differ']
+    assert len(known) == 40
+    assert len({r['path'] for r in known}) == len(known)
+    assert Counter(r['population'] for r in known) == dict(pop8=28, pop6b=9, pop7=3)
+    rows, bad, drifts = [], [], []
+    for name, cells in frozen['criteria_known_differ_cells'].items():
+        cases = [r for r in known if r['population'] == name]
+        assert cases
+        _, shown, raw = calc_text(cells, cases, raw=True)
+        stored = sheet_values(cells, cases, source)
+        for case, display, value, got in zip(cases, shown, raw, stored):
+            assert not raw_equal(case['calc_raw'], case['head_raw']), case['path']
+            row = dict(case, live_calc=display, live_calc_raw=value, candidate_raw=got)
+            rows.append(row)
+            if value != case['calc_raw'] or display != case['calc']:
+                drifts.append(row)
+                print('CALC-DRIFT-KNOWN ' + json.dumps(row, sort_keys=True))
+            if got != case['head_raw']:
+                bad.append(row)
+                print('KNOWN-DIFFER-FAIL ' + json.dumps(row, sort_keys=True))
+    assert len(rows) == len(known)
+    print('criteria_known_differ: known-differ=%d changed=%d calc-drift=%d' %
+          (len(rows), len(bad), len(drifts)))
+    return rows, bad
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=ROOT / 'sheet.eigs')
@@ -175,6 +208,7 @@ def main():
     got = sheet_text(cells, cases, source)
     tiny = sheet_text(cells, cases, tiny_source(source))
     stored = sheet_values(cells, cases, source)
+    known_rows, known_bad = known_differences(frozen, source)
     assert len(stored) == len(calc_values) == len(cases) > 0
     rows = [dict(c, main=m, calc=w, candidate=g, calc_raw=cv, candidate_raw=sv,
                  recorded_calc=rw, recorded_calc_raw=rv)
@@ -208,7 +242,7 @@ def main():
             print(prefix + 'FAIL ' + json.dumps(row, sort_keys=True))
     for row in drifts.values():
         print('CALC-DRIFT ' + json.dumps(row, sort_keys=True))
-    failed = bool(raw_bad or groups[0] or groups[2] or groups[3] or tiny_groups[0]
+    failed = bool(known_bad or raw_bad or groups[0] or groups[2] or groups[3] or tiny_groups[0]
                   or tiny_groups[2] or tiny_groups[3] or witness_bad)
     receipt = dict(examined=len(cases), per_function=dict(Counter(c['function'] for c in cases)),
         calc_version=version, baseline_commit=BASE, rows=rows, raw_differences=raw_bad,
@@ -218,7 +252,8 @@ def main():
         tiny_rows=tiny_rows, tiny_new=tiny_groups[0], tiny_fixed=tiny_groups[1],
         tiny_lost=tiny_groups[2], tiny_unlisted=tiny_groups[3], tiny_witness_bad=witness_bad,
         calc_drifts=list(drifts.values()), calc_drift_count=len(drifts), failed=failed,
-        candidate_sha256=hashlib.sha256(source.encode()).hexdigest())
+        candidate_sha256=hashlib.sha256(source.encode()).hexdigest(),
+        criteria_known_differ=known_rows, criteria_known_differ_changed=known_bad)
     if args.record:
         args.record.write_text(json.dumps(receipt, indent=2) + '\n')
     print('issue_119_stats_calc: examined=%d raw-numeric=%d raw-errors=%d raw-differ=%d '
