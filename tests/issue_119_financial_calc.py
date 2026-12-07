@@ -3,11 +3,18 @@
 
 Population: cross the predicates in the pinned ScGetPMT/FV/PV, ScNper,
 ScGetIpmt, ScNPV/IRR and RateIteration paths with boundary classes. This
-enumerates source paths, not arbitrary numeric inputs. Both differential
-display arms use main's unchanged display. A separate raw arm compares every
-numeric getValue() bit-for-bit and every error by worksheet category. Calc's
-original error codes are retained in the recording. Only the PMT witnesses enable
-the stopped #109 tiny formatter, in a temporary module inside this test.
+enumerates source paths, not arbitrary numeric inputs. The display arms keep
+the recorded main results, main-match/fix eligibility, and fixed-row list.
+Unlisted-fix accounting remains relative to the recording. Their Calc target is the recorded
+display where live Calc agrees, otherwise that row's live display; the tiny
+PMT arm follows the same rule. The raw arm always compares HEAD with LIVE Calc
+on this machine: numeric getValue() bit-for-bit (including signed zero), errors
+by the existing worksheet-category mapping. Recorded raw bits/error codes are
+diagnostic provenance, not a cross-machine equality requirement. CALC-DRIFT
+reports each changed recording cell once and does not itself fail the test.
+The two tiny formulas also occur in the main population; their drift uses those
+canonical cell IDs. Only those witnesses enable the stopped #109 tiny formatter,
+in a temporary module inside this test.
 """
 import argparse
 from collections import Counter
@@ -49,6 +56,40 @@ def raw_equal(calc, candidate):
         return calc['bits'] == candidate['bits']
     calc_kind = CALC_ERROR_KIND.get(calc['code'])
     return calc_kind is not None and calc_kind == SHEET_ERROR_KIND.get(candidate['token'])
+
+
+def calc_drifts(cases, recorded_text, live_text, recorded_raw, live_raw):
+    assert len(cases) == len(recorded_text) == len(live_text) == len(recorded_raw) == len(live_raw) > 0
+    return {c['cell']: dict(c, recorded_display=rt, live_display=lt,
+                            recorded_bits=rv.get('bits'), live_bits=lv.get('bits'),
+                            recorded_code=rv.get('code'), live_code=lv.get('code'))
+            for c, rt, lt, rv, lv in zip(cases, recorded_text, live_text, recorded_raw, live_raw)
+            if rt != lt or rv != lv}
+
+
+def display_checks(rows, required):
+    # Oracle drift changes the target, never the recorded coverage membership.
+    regressions = [r for r in rows if r['main'] == r['recorded_calc'] and r['candidate'] != r['calc']]
+    fixed = [r for r in rows if r['main'] != r['recorded_calc'] and r['candidate'] == r['calc']]
+    lost = [r for r in rows if r['cell'] in required and r['candidate'] != r['calc']]
+    unlisted = [r for r in rows if r['main'] != r['candidate'] == r['recorded_calc'] and r['cell'] not in required]
+    return regressions, fixed, lost, unlisted
+
+
+def display_drift_checks():
+    # Exercise the production classifier with live-display drift. Following
+    # the new oracle must not invent an unlisted fix; retaining stale text on
+    # an originally protected row must still fail. Keep the recorded ban on
+    # unlisted fixes even if live Calc no longer displays the recorded text.
+    rows = [dict(cell=cell, main='1', recorded_calc=recorded, calc=live, candidate=head)
+            for cell, recorded, live, head in (
+                ('match-stale', '1', '2', '1'), ('match-live', '1', '2', '2'),
+                ('different-live', '2', '3', '3'), ('different-main', '2', '1', '1'),
+                ('different-recorded', '2', '3', '2'), ('required-stale', '2', '3', '2'))]
+    groups = display_checks(rows, ['required-stale'])
+    assert [[r['cell'] for r in group] for group in groups] == [
+        ['match-stale'], ['different-live', 'different-main'],
+        ['required-stale'], ['different-recorded']]
 
 
 def calc_text(cells, cases, raw=False):
@@ -342,14 +383,14 @@ def main():
     # when both lookups are unknown (None == None must not accept the row).
     for code, token in ((511, '#VALUE!'), (532, '#ERROR'), (511, '#ERROR')):
         assert not raw_equal(dict(kind='error', code=code), dict(kind='error', token=token))
+    display_drift_checks()
     cells, cases = population()
     frozen = json.loads(DATA.read_text())
     assert frozen['main_commit'] == BASE
     assert frozen['inputs_sha256'] == inputs_hash(cells, cases), 'population changed since measurement'
     assert frozen['vendor_sha256'] == hashlib.sha256(VENDOR.read_bytes()).hexdigest()
     version, calc, calc_values = calc_text(cells, cases, raw=True)
-    assert calc == frozen['calc'], 'recorded Calc displayed text changed'
-    assert calc_values == frozen['calc_raw'], 'recorded Calc bits/error codes changed'
+    drifts = calc_drifts(cases, frozen['calc'], calc, frozen['calc_raw'], calc_values)
     if args.baseline:
         baseline = args.baseline.read_text()
         assert hashlib.sha256(baseline.encode()).hexdigest() == frozen['main_source_sha256']
@@ -357,16 +398,15 @@ def main():
     source = args.source.read_text()
     got = sheet_text(cells, cases, source)
     stored = sheet_values(cells, cases, source)
-    rows = [dict(c, main=m, calc=w, candidate=g, calc_raw=cv, candidate_raw=sv)
-            for c, m, w, g, cv, sv in zip(cases, frozen['main'], calc, got, calc_values, stored)]
+    rows = [dict(c, main=m, calc=w, candidate=g, calc_raw=cv, candidate_raw=sv,
+                 recorded_calc=rw, recorded_calc_raw=rv)
+            for c, m, w, g, cv, sv, rw, rv in zip(cases, frozen['main'], calc, got, calc_values, stored,
+                                                frozen['calc'], frozen['calc_raw'])]
     assert len(rows) == len(cases) == len(frozen['main']) == len(calc) == len(got) > 0
     assert len(stored) == len(calc_values) == len(rows)
     raw_bad = [r for r in rows if not raw_equal(r['calc_raw'], r['candidate_raw'])]
-    regressions = [r for r in rows if r['main'] == r['calc'] != r['candidate']]
-    fixed = [r for r in rows if r['main'] != r['candidate'] == r['calc']]
     required = frozen['fixed_cells']
-    lost = [r for r in rows if r['cell'] in required and r['candidate'] != r['calc']]
-    unlisted = [r for r in fixed if r['cell'] not in required]
+    regressions, fixed, lost, unlisted = display_checks(rows, required)
     assert len(set(required)) == len(required) > 0
     assert set(required) <= {r['cell'] for r in rows}
     for fn, count in sorted(Counter(c['function'] for c in cases).items()):
@@ -380,10 +420,16 @@ def main():
                  for i, f in enumerate(('=PMT(0.1,2,100,-121)', '=PMT(0.1,2,1,-1.21)'))]
     _, tiny_calc = calc_text({}, witnesses)
     tiny = sheet_text({}, witnesses, tiny_source(source))
-    assert tiny_calc == ['0', '0']
+    # Same constant formulas as the population; report drift once at their
+    # recording cells, even when both raw bits and displayed text changed.
+    wi = [next(i for i, c in enumerate(cases) if c['formula'] == w['formula']) for w in witnesses]
+    drifts.update(calc_drifts([cases[i] for i in wi], [frozen['calc'][i] for i in wi], tiny_calc,
+                             [frozen['calc_raw'][i] for i in wi], [calc_values[i] for i in wi]))
     tiny_bad = sum(a != b for a, b in zip(tiny, tiny_calc))
     for c, g, w in zip(witnesses, tiny, tiny_calc):
         print('TINY ' + json.dumps(dict(c, candidate=g, calc=w), sort_keys=True))
+    for drift in drifts.values():
+        print('CALC-DRIFT ' + json.dumps(drift, sort_keys=True))
     failed = bool(regressions or lost or unlisted or tiny_bad or raw_bad)
     for r in raw_bad:
         print('RAW-FAIL ' + json.dumps(r, sort_keys=True))
@@ -394,14 +440,15 @@ def main():
                    new_differences=regressions, lost_fixed=lost, unlisted_fixed=unlisted,
                    raw_numeric=sum(v['kind'] == 'number' for v in calc_values),
                    raw_errors=sum(v['kind'] == 'error' for v in calc_values), raw_differences=raw_bad,
+                   calc_drifts=list(drifts.values()), calc_drift_count=len(drifts),
                    tiny=tiny, tiny_calc=tiny_calc, failed=failed,
                    candidate_sha256=hashlib.sha256(source.encode()).hexdigest())
     if args.record:
         args.record.write_text(json.dumps(receipt, indent=2) + '\n')
-    print('issue_119_financial_calc: examined=%d main-differ=%d head-differ=%d new-vs-main=%d fixed=%d required-fixed=%d lost-fixed=%d unlisted-fixed=%d tiny=%d/2 raw-numeric=%d raw-errors=%d raw-differ=%d failed=%d' % (
+    print('issue_119_financial_calc: examined=%d main-differ=%d head-differ=%d new-vs-main=%d fixed=%d required-fixed=%d lost-fixed=%d unlisted-fixed=%d tiny=%d/2 raw-numeric=%d raw-errors=%d raw-differ=%d calc-drift=%d failed=%d' % (
         len(rows), sum(r['main'] != r['calc'] for r in rows), sum(r['candidate'] != r['calc'] for r in rows),
         len(regressions), len(fixed), len(required), len(lost), len(unlisted), 2 - tiny_bad,
-        receipt['raw_numeric'], receipt['raw_errors'], len(raw_bad), failed))
+        receipt['raw_numeric'], receipt['raw_errors'], len(raw_bad), len(drifts), failed))
     return int(failed)
 
 

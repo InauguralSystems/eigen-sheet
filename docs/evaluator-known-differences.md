@@ -288,12 +288,18 @@ are explicitly set to General after recalculation, and each shown-text CSV
 field must equal the cell's displayed String. The test requires no new
 mismatch on a row where main matched Calc and retains every measured fixed
 row. It prints every remaining mismatch without normalizing numbers or
-errors. A separate arm compares every numeric row bit-for-bit with Calc's
-`getValue()`, including both signs of zero, and compares worksheet error
+errors. Display checks retain the recorded main results and fixed-row list;
+where live Calc's displayed text drifts from the recording, that row uses the
+live display instead. A separate arm compares every numeric row bit-for-bit
+with live Calc's `getValue()` on the same machine, including both signs of zero,
+and compares worksheet error
 categories through explicit code/token mappings. Original Calc codes remain
 in the fixture: numeric codes 503/523 map to `#NUM!`, argument codes
 502/504/519 map to `#VALUE!`, and division code 532 maps to `#DIV/0!`.
 Unknown codes or native error tokens produce counted `RAW-FAIL` rows.
+Recorded raw values remain provenance: a difference from live Calc prints a
+`CALC-DRIFT` row and count without itself failing the test. It does not replace
+the strict head-versus-live comparison with a tolerance.
 These categories do not preserve every distinction in Calc's internal error
 codes. The 415-row population retains 40 displayed-text fixed rows, including a successful
 RATE default-guess retry with explicit-guess controls. The two PMT
