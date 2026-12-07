@@ -20,12 +20,20 @@ import sys
 
 sys.dont_write_bytecode = True
 from issue_119_financial_calc import (ROOT, calc_text, sheet_text, sheet_values,
-    raw_equal, calc_drifts, display_checks, display_drift_checks, inputs_hash,
+    raw_equal as numeric_raw_equal, calc_drifts, display_checks, display_drift_checks, inputs_hash,
     tiny_source)
 
 BASE = '15f0a9e4a1651ba6b32bd56340b3a7acb81bcc92'
 DATA = ROOT / 'tests/issue_119_stats_calc.json'
 VENDOR = ROOT / 'tests/vendor/libreoffice-d1b4743f'
+
+
+def raw_equal(calc, candidate):
+    # Preserve Calc's circular-reference code in the recording and compare its
+    # worksheet category with the engine's existing #CYCLE token.
+    if calc == dict(kind='error', code=522):
+        return candidate == dict(kind='error', token='#CYCLE')
+    return numeric_raw_equal(calc, candidate)
 
 
 def population():
@@ -136,6 +144,12 @@ def population():
         add(case['function'], case['path'], case['formula'][1:])
     add('SUMIF', 'referee/first-group-more-than-three-digits',
         'SUMIF(CA1:CA21,"1000,000",CB1:CB21)')
+    dependencies = json.loads((ROOT / 'tests/issue_119_stats_dependencies.json').read_text())
+    assert not (set(cells) & set(dependencies['cells'])), 'dependency fixture overlaps inputs'
+    cells.update(dependencies['cells'])
+    for case in dependencies['cases']:
+        add(case['function'], case['path'], case['formula'][1:])
+        assert cases[-1]['cell'] == case['cell']
     assert len({c['cell'] for c in cases})==len(cases)>0
     return cells,cases
 

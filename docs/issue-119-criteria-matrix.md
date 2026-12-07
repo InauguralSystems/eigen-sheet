@@ -78,9 +78,9 @@ Each measured line names permanent row paths; unmeasured lines claim no coverage
 Known differences frozen in `criteria_known_differ` in `tests/issue_119_stats_calc.json`:
 
 - Comma group after '.': `known-differ/pop8/*`, `known-differ/pop6b/H2281` and `H2253`; the measured `suffix` rule differs from Calc (#130).
-- Fractions: `known-differ/pop6b/H2365`, `H2337` and `known-differ/pop7/H37` (#130).
+- Fractions: `known-differ/pop6b/H2365` and `known-differ/pop7/H37` (#130).
 - Times: `known-differ/pop6b/H1037`, `H1021` and `known-differ/pop7/H73` (#130).
-- En-US dates: `known-differ/pop6b/H2393` (#130).
+- En-US dates: `known-differ/pop6b/H2393` and `known-differ/pop6b/H2337` (`"<1/2"`; Calc reads `1/2` as a date) (#130).
 - ±1E400 overflow: `known-differ/pop6b/H69` and `known-differ/pop7/H112` (#130).
 - ICU ordering: `known-differ/pop6b/H97`; this separate residual is outside #130's scanner work (#130).
 
