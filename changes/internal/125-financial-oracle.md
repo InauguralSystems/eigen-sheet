@@ -1,0 +1,3 @@
+- The financial Calc oracle covers text guesses before IRR range errors in rectangular and single-column ranges (#125).
+- CI fetches the financial fixture's pinned base revision and re-measures its recorded main display column with `--baseline` (#125).
+- Display regressions also fail on rows where main matches live Calc, so editing a recorded Calc display cannot remove that protection. Recording drift remains visible as `CALC-DRIFT` (#125).

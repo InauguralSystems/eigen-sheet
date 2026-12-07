@@ -4,14 +4,19 @@
 Population: cross the predicates in the pinned ScGetPMT/FV/PV, ScNper,
 ScGetIpmt, ScNPV/IRR and RateIteration paths with boundary classes. This
 enumerates source paths, not arbitrary numeric inputs. The display arms keep
-the recorded main results, main-match/fix eligibility, and fixed-row list.
+the recorded main results, main-match/fix eligibility, and fixed-row list,
+and also protect every row where main matches LIVE Calc's display. CI uses
+--baseline to re-measure the recorded main column from its pinned source.
 Unlisted-fix accounting remains relative to the recording. Their Calc target is the recorded
 display where live Calc agrees, otherwise that row's live display; the tiny
 PMT arm follows the same rule. The raw arm always compares HEAD with LIVE Calc
 on this machine: numeric getValue() bit-for-bit (including signed zero), errors
 by the existing worksheet-category mapping. Recorded raw bits/error codes are
 diagnostic provenance, not a cross-machine equality requirement. CALC-DRIFT
-reports each changed recording cell once and does not itself fail the test.
+reports each changed recording cell once (display as well as raw), and does
+not itself fail the test. An edited Calc display cannot remove a live main
+match from regression coverage; rows differing from both targets remain
+known differences unless they are in the required fixed-row list.
 The two tiny formulas also occur in the main population; their drift uses those
 canonical cell IDs. Only those witnesses enable the stopped #109 tiny formatter,
 in a temporary module inside this test.
@@ -68,8 +73,10 @@ def calc_drifts(cases, recorded_text, live_text, recorded_raw, live_raw):
 
 
 def display_checks(rows, required):
-    # Oracle drift changes the target, never the recorded coverage membership.
-    regressions = [r for r in rows if r['main'] == r['recorded_calc'] and r['candidate'] != r['calc']]
+    # Keep recorded coverage; live main matches add protection independently
+    # of the editable recording. Drift alone remains diagnostic.
+    regressions = [r for r in rows if r['main'] in (r['recorded_calc'], r['calc'])
+                   and r['candidate'] != r['calc']]
     fixed = [r for r in rows if r['main'] != r['recorded_calc'] and r['candidate'] == r['calc']]
     lost = [r for r in rows if r['cell'] in required and r['candidate'] != r['calc']]
     unlisted = [r for r in rows if r['main'] != r['candidate'] == r['recorded_calc'] and r['cell'] not in required]
@@ -85,10 +92,11 @@ def display_drift_checks():
             for cell, recorded, live, head in (
                 ('match-stale', '1', '2', '1'), ('match-live', '1', '2', '2'),
                 ('different-live', '2', '3', '3'), ('different-main', '2', '1', '1'),
-                ('different-recorded', '2', '3', '2'), ('required-stale', '2', '3', '2'))]
+                ('different-recorded', '2', '3', '2'), ('required-stale', '2', '3', '2'),
+                ('edited-recording', '2', '1', '3'))]
     groups = display_checks(rows, ['required-stale'])
     assert [[r['cell'] for r in group] for group in groups] == [
-        ['match-stale'], ['different-live', 'different-main'],
+        ['match-stale', 'edited-recording'], ['different-live', 'different-main'],
         ['required-stale'], ['different-recorded']]
 
 
@@ -356,6 +364,12 @@ def population():
     for args in ('V1:W2,V3', 'V3,X1:Y2', 'AA1:AA4,X3', 'X3,AB1:AB4',
                  'V1:W2,"text"', '"text",V1:W2'):
         add('NPV', 'first-argument-error/scalar-and-range', '=NPV(0.1,%s)' % args)
+    # ScIRR 1427 reads the optional guess before traversing the range.
+    # Text guesses must win over range errors for both range dimensions;
+    # D4 is the existing text cell (C1 remains numeric for the NPV rows).
+    cells.update(AE1='-100', AE2='=1/0', AE3='=NA()', AE4='60', AE5='60')
+    for formula in ('=IRR(V1:W2,"x")', '=IRR(AE1:AE5,D4)'):
+        add('IRR', 'text-guess-before-range-error/dimensions', formula)
     assert len({c['cell'] for c in cases}) == len(cases) > 0
     return cells, cases
 
