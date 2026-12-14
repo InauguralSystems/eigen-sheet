@@ -1,5 +1,5 @@
 {
-  "source_sha256": "03e0f72e8d9af960ab0d79cfc3b8fe4c92a2d70c70a5e3e529d6b837247fb17f",
+  "source_sha256": "e10ea7a7828adec8c9dea9686693c112e0ee2b5dc77e161e7d9cecc8cbe299c6",
   "aliases": [
     {
       "function": "<module>",
@@ -275,7 +275,7 @@
       "function": "_addr_parts",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "    local digits is substr of [a, len of letters, (len of a) - (len of letters)]"
+      "expression": "    local digits is a[len of letters:]"
     },
     {
       "function": "_addr_parts",
@@ -527,7 +527,7 @@
       "function": "_tokenize",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "            local rawnum is substr of [s, start, i - start]"
+      "expression": "            local rawnum is s[start:i]"
     },
     {
       "function": "_tokenize",
@@ -551,19 +551,19 @@
       "function": "_tokenize",
       "name": "t",
       "kind": "dispatch-support",
-      "expression": "                append of [toks, {\"t\": \"bad\", \"raw\": substr of [s, start, i - start]}]"
+      "expression": "                append of [toks, {\"t\": \"bad\", \"raw\": s[start:i]}]"
     },
     {
       "function": "_tokenize",
       "name": "bad",
       "kind": "dispatch-support",
-      "expression": "                append of [toks, {\"t\": \"bad\", \"raw\": substr of [s, start, i - start]}]"
+      "expression": "                append of [toks, {\"t\": \"bad\", \"raw\": s[start:i]}]"
     },
     {
       "function": "_tokenize",
       "name": "raw",
       "kind": "dispatch-support",
-      "expression": "                append of [toks, {\"t\": \"bad\", \"raw\": substr of [s, start, i - start]}]"
+      "expression": "                append of [toks, {\"t\": \"bad\", \"raw\": s[start:i]}]"
     },
     {
       "function": "_tokenize",
@@ -689,7 +689,7 @@
       "function": "_tokenize",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "            local word is _upper of (substr of [s, lstart, j - lstart])"
+      "expression": "            local word is _upper of (s[lstart:j])"
     },
     {
       "function": "_tokenize",
@@ -749,7 +749,7 @@
       "function": "_tokenize",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "                local row is num of (substr of [s, dstart, k - dstart])"
+      "expression": "                local row is num of (s[dstart:k])"
     },
     {
       "function": "_tokenize",
@@ -767,19 +767,19 @@
       "function": "_tokenize",
       "name": "t",
       "kind": "dispatch-support",
-      "expression": "                    append of [toks, {\"t\": \"bad\", \"raw\": substr of [s, i, k - i]}]"
+      "expression": "                    append of [toks, {\"t\": \"bad\", \"raw\": s[i:k]}]"
     },
     {
       "function": "_tokenize",
       "name": "bad",
       "kind": "dispatch-support",
-      "expression": "                    append of [toks, {\"t\": \"bad\", \"raw\": substr of [s, i, k - i]}]"
+      "expression": "                    append of [toks, {\"t\": \"bad\", \"raw\": s[i:k]}]"
     },
     {
       "function": "_tokenize",
       "name": "raw",
       "kind": "dispatch-support",
-      "expression": "                    append of [toks, {\"t\": \"bad\", \"raw\": substr of [s, i, k - i]}]"
+      "expression": "                    append of [toks, {\"t\": \"bad\", \"raw\": s[i:k]}]"
     },
     {
       "function": "_tokenize",
@@ -791,31 +791,31 @@
       "function": "_tokenize",
       "name": "t",
       "kind": "dispatch-support",
-      "expression": "                    append of [toks, {\"t\": \"cell\", \"v\": word + (substr of [s, dstart, k - dstart]), \"cabs\": cabs, \"rabs\": rabs}]"
+      "expression": "                    append of [toks, {\"t\": \"cell\", \"v\": word + (s[dstart:k]), \"cabs\": cabs, \"rabs\": rabs}]"
     },
     {
       "function": "_tokenize",
       "name": "cell",
       "kind": "dispatch-support",
-      "expression": "                    append of [toks, {\"t\": \"cell\", \"v\": word + (substr of [s, dstart, k - dstart]), \"cabs\": cabs, \"rabs\": rabs}]"
+      "expression": "                    append of [toks, {\"t\": \"cell\", \"v\": word + (s[dstart:k]), \"cabs\": cabs, \"rabs\": rabs}]"
     },
     {
       "function": "_tokenize",
       "name": "v",
       "kind": "dispatch-support",
-      "expression": "                    append of [toks, {\"t\": \"cell\", \"v\": word + (substr of [s, dstart, k - dstart]), \"cabs\": cabs, \"rabs\": rabs}]"
+      "expression": "                    append of [toks, {\"t\": \"cell\", \"v\": word + (s[dstart:k]), \"cabs\": cabs, \"rabs\": rabs}]"
     },
     {
       "function": "_tokenize",
       "name": "cabs",
       "kind": "dispatch-support",
-      "expression": "                    append of [toks, {\"t\": \"cell\", \"v\": word + (substr of [s, dstart, k - dstart]), \"cabs\": cabs, \"rabs\": rabs}]"
+      "expression": "                    append of [toks, {\"t\": \"cell\", \"v\": word + (s[dstart:k]), \"cabs\": cabs, \"rabs\": rabs}]"
     },
     {
       "function": "_tokenize",
       "name": "rabs",
       "kind": "dispatch-support",
-      "expression": "                    append of [toks, {\"t\": \"cell\", \"v\": word + (substr of [s, dstart, k - dstart]), \"cabs\": cabs, \"rabs\": rabs}]"
+      "expression": "                    append of [toks, {\"t\": \"cell\", \"v\": word + (s[dstart:k]), \"cabs\": cabs, \"rabs\": rabs}]"
     },
     {
       "function": "_tokenize",
@@ -3365,7 +3365,7 @@
       "function": "_left",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "    return substr of [s, 0, m]"
+      "expression": "    return s[:m]"
     },
     {
       "function": "_right",
@@ -3413,7 +3413,7 @@
       "function": "_right",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "    return substr of [s, n - m, m]"
+      "expression": "    return s[n - m:]"
     },
     {
       "function": "_mid",
@@ -3491,7 +3491,7 @@
       "function": "_mid",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "    return substr of [s, st0, m]"
+      "expression": "    return s[st0:st0 + m]"
     },
     {
       "function": "_find_sub",
@@ -3569,7 +3569,7 @@
       "function": "_find_sub",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        if (substr of [h, i, ln]) == nd:"
+      "expression": "        if (h[i:i + ln]) == nd:"
     },
     {
       "function": "_find_sub",
@@ -3737,7 +3737,7 @@
       "function": "_substitute",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        if (i + lo) <= lt and (substr of [text, i, lo]) == old:"
+      "expression": "        if (i + lo) <= lt and (text[i:i + lo]) == old:"
     },
     {
       "function": "_substitute",
@@ -3881,7 +3881,7 @@
       "function": "_replace_str",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "    local pre is substr of [text, 0, s0]"
+      "expression": "    local pre is text[:s0]"
     },
     {
       "function": "_replace_str",
@@ -3899,7 +3899,7 @@
       "function": "_replace_str",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        post is substr of [text, endpos, lt - endpos]"
+      "expression": "        post is text[endpos:lt]"
     },
     {
       "function": "_replace_str",
@@ -6647,7 +6647,7 @@
       "function": "_crit_test",
       "name": ">=",
       "kind": "dispatch-support",
-      "expression": "    if n >= 2 and (substr of [crit, 0, 2]) == \">=\":"
+      "expression": "    if n >= 2 and (crit[:2]) == \">=\":"
     },
     {
       "function": "_crit_test",
@@ -6659,13 +6659,13 @@
       "function": "_crit_test",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        rest is substr of [crit, 2, n - 2]"
+      "expression": "        rest is crit[2:n]"
     },
     {
       "function": "_crit_test",
       "name": "<=",
       "kind": "dispatch-support",
-      "expression": "    elif n >= 2 and (substr of [crit, 0, 2]) == \"<=\":"
+      "expression": "    elif n >= 2 and (crit[:2]) == \"<=\":"
     },
     {
       "function": "_crit_test",
@@ -6677,13 +6677,13 @@
       "function": "_crit_test",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        rest is substr of [crit, 2, n - 2]"
+      "expression": "        rest is crit[2:n]"
     },
     {
       "function": "_crit_test",
       "name": "<>",
       "kind": "dispatch-support",
-      "expression": "    elif n >= 2 and (substr of [crit, 0, 2]) == \"<>\":"
+      "expression": "    elif n >= 2 and (crit[:2]) == \"<>\":"
     },
     {
       "function": "_crit_test",
@@ -6695,7 +6695,7 @@
       "function": "_crit_test",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        rest is substr of [crit, 2, n - 2]"
+      "expression": "        rest is crit[2:n]"
     },
     {
       "function": "_crit_test",
@@ -6713,7 +6713,7 @@
       "function": "_crit_test",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        rest is substr of [crit, 1, n - 1]"
+      "expression": "        rest is crit[1:n]"
     },
     {
       "function": "_crit_test",
@@ -6731,7 +6731,7 @@
       "function": "_crit_test",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        rest is substr of [crit, 1, n - 1]"
+      "expression": "        rest is crit[1:n]"
     },
     {
       "function": "_crit_test",
@@ -6749,7 +6749,7 @@
       "function": "_crit_test",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        rest is substr of [crit, 1, n - 1]"
+      "expression": "        rest is crit[1:n]"
     },
     {
       "function": "_crit_test",
@@ -7253,7 +7253,7 @@
       "function": "_stats_query_number",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        normalized is _trim of (substr of [normalized, 1, (len of normalized) - 1])"
+      "expression": "        normalized is _trim of (normalized[1:])"
     },
     {
       "function": "_stats_query_number",
@@ -7301,7 +7301,7 @@
       "function": "_stats_query_number",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        normalized is _trim of (substr of [normalized, 0, (len of normalized) - 1])"
+      "expression": "        normalized is _trim of (normalized[:(len of normalized) - 1])"
     },
     {
       "function": "_stats_query_number",
@@ -7343,7 +7343,7 @@
       "function": "_stats_query_number",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        normalized is _trim of (substr of [normalized, 0, (len of normalized) - 1])"
+      "expression": "        normalized is _trim of (normalized[:(len of normalized) - 1])"
     },
     {
       "function": "_stats_query_number",
@@ -7601,31 +7601,31 @@
       "function": "_stats_query",
       "name": ">=",
       "kind": "dispatch-support",
-      "expression": "        if (len of text) >= 2 and ((substr of [text, 0, 2]) == \">=\" or (substr of [text, 0, 2]) == \"<=\" or (substr of [text, 0, 2]) == \"<>\"):"
+      "expression": "        if (len of text) >= 2 and ((text[:2]) == \">=\" or (text[:2]) == \"<=\" or (text[:2]) == \"<>\"):"
     },
     {
       "function": "_stats_query",
       "name": "<=",
       "kind": "dispatch-support",
-      "expression": "        if (len of text) >= 2 and ((substr of [text, 0, 2]) == \">=\" or (substr of [text, 0, 2]) == \"<=\" or (substr of [text, 0, 2]) == \"<>\"):"
+      "expression": "        if (len of text) >= 2 and ((text[:2]) == \">=\" or (text[:2]) == \"<=\" or (text[:2]) == \"<>\"):"
     },
     {
       "function": "_stats_query",
       "name": "<>",
       "kind": "dispatch-support",
-      "expression": "        if (len of text) >= 2 and ((substr of [text, 0, 2]) == \">=\" or (substr of [text, 0, 2]) == \"<=\" or (substr of [text, 0, 2]) == \"<>\"):"
+      "expression": "        if (len of text) >= 2 and ((text[:2]) == \">=\" or (text[:2]) == \"<=\" or (text[:2]) == \"<>\"):"
     },
     {
       "function": "_stats_query",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "            op is substr of [text, 0, 2]"
+      "expression": "            op is text[:2]"
     },
     {
       "function": "_stats_query",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "            text is substr of [text, 2, (len of text) - 2]"
+      "expression": "            text is text[2:]"
     },
     {
       "function": "_stats_query",
@@ -7655,7 +7655,7 @@
       "function": "_stats_query",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "            text is substr of [text, 1, (len of text) - 1]"
+      "expression": "            text is text[1:]"
     },
     {
       "function": "_stats_query",
@@ -19355,7 +19355,7 @@
       "function": "recalc",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "            local toks is _expand_names of [_tokenize of (substr of [raw, 1, (len of raw) - 1]), sheet.names]"
+      "expression": "            local toks is _expand_names of [_tokenize of (raw[1:]), sheet.names]"
     },
     {
       "function": "recalc",
@@ -20651,7 +20651,7 @@
       "function": "paste_block",
       "name": "=",
       "kind": "dispatch-support",
-      "expression": "                outr is \"=\" + (_shift_formula of [substr of [raw, 1, (len of raw) - 1], dcol, drow])"
+      "expression": "                outr is \"=\" + (_shift_formula of [raw[1:], dcol, drow])"
     },
     {
       "function": "paste_block",
@@ -20717,13 +20717,13 @@
       "function": "_number_text",
       "name": ".0",
       "kind": "dispatch-support",
-      "expression": "    if l >= 2 and (substr of [s, l - 2, 2]) == \".0\":"
+      "expression": "    if l >= 2 and (s[l - 2:]) == \".0\":"
     },
     {
       "function": "_number_text",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        return substr of [s, 0, l - 2]"
+      "expression": "        return s[:l - 2]"
     },
     {
       "function": "_number_text",
@@ -20927,7 +20927,7 @@
       "function": "_spelling",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "    digits is substr of [digits, lz, (len of digits) - lz]"
+      "expression": "    digits is digits[lz:]"
     },
     {
       "function": "_spelling",
@@ -20951,13 +20951,13 @@
       "function": "_spelling",
       "name": "d",
       "kind": "dispatch-support",
-      "expression": "    return {\"d\": substr of [digits, 0, tz], \"e\": intlen - 1 - lz + ex}"
+      "expression": "    return {\"d\": digits[:tz], \"e\": intlen - 1 - lz + ex}"
     },
     {
       "function": "_spelling",
       "name": "e",
       "kind": "dispatch-support",
-      "expression": "    return {\"d\": substr of [digits, 0, tz], \"e\": intlen - 1 - lz + ex}"
+      "expression": "    return {\"d\": digits[:tz], \"e\": intlen - 1 - lz + ex}"
     },
     {
       "function": "_round_digits",
@@ -21029,7 +21029,7 @@
       "function": "_round_digits",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "    local head is substr of [d, 0, keep]"
+      "expression": "    local head is d[:keep]"
     },
     {
       "function": "_round_digits",
@@ -21137,13 +21137,13 @@
       "function": "_round_digits",
       "name": "d",
       "kind": "dispatch-support",
-      "expression": "    return {\"d\": (substr of [head, 0, i]) + bumped + tail, \"e\": e}"
+      "expression": "    return {\"d\": (head[:i]) + bumped + tail, \"e\": e}"
     },
     {
       "function": "_round_digits",
       "name": "e",
       "kind": "dispatch-support",
-      "expression": "    return {\"d\": (substr of [head, 0, i]) + bumped + tail, \"e\": e}"
+      "expression": "    return {\"d\": (head[:i]) + bumped + tail, \"e\": e}"
     },
     {
       "function": "_lo_d2s",
@@ -22001,7 +22001,7 @@
       "function": "_fc_colour",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        trimmed is substr of [trimmed, 1, (len of trimmed) - 1]"
+      "expression": "        trimmed is trimmed[1:]"
     },
     {
       "function": "_fc_colour",
@@ -22079,7 +22079,7 @@
       "function": "_fc_colour",
       "name": "COLOR",
       "kind": "dispatch-support",
-      "expression": "    if word != w or (len of w) < 6 or (len of w) > 7 or (substr of [w, 0, 5]) != \"COLOR\":"
+      "expression": "    if word != w or (len of w) < 6 or (len of w) > 7 or (w[:5]) != \"COLOR\":"
     },
     {
       "function": "_fc_colour",
@@ -22091,7 +22091,7 @@
       "function": "_fc_colour",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "    local nd is substr of [w, 5, (len of w) - 5]"
+      "expression": "    local nd is w[5:]"
     },
     {
       "function": "_fc_colour",
@@ -22391,7 +22391,7 @@
       "function": "_fc_split",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "                append of [parts, substr of [code, start, i - start]]"
+      "expression": "                append of [parts, code[start:i]]"
     },
     {
       "function": "_fc_split",
@@ -22403,7 +22403,7 @@
       "function": "_fc_split",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "    append of [parts, substr of [code, start, (len of code) - start]]"
+      "expression": "    append of [parts, code[start:]]"
     },
     {
       "function": "_fc_split",
@@ -22631,7 +22631,7 @@
       "function": "_fc_lex",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "                local word is substr of [code, i + 1, j - i - 1]"
+      "expression": "                local word is code[i + 1:j]"
     },
     {
       "function": "_fc_lex",
@@ -22781,7 +22781,7 @@
       "function": "_fc_lex",
       "name": "str",
       "kind": "dispatch-support",
-      "expression": "                        append of [cur, _fc_sym of [\"str\", substr of [code, i, n - i]]]"
+      "expression": "                        append of [cur, _fc_sym of [\"str\", code[i:n]]]"
     },
     {
       "function": "_fc_lex",
@@ -22799,13 +22799,13 @@
       "function": "_fc_lex",
       "name": "str",
       "kind": "dispatch-support",
-      "expression": "                        local token is _fc_sym of [\"str\", substr of [code, i + 1, j - i - 1]]"
+      "expression": "                        local token is _fc_sym of [\"str\", code[i + 1:j]]"
     },
     {
       "function": "_fc_lex",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "                        token.raw is substr of [code, i, j - i + 1]"
+      "expression": "                        token.raw is code[i:j + 1]"
     },
     {
       "function": "_fc_lex",
@@ -22895,13 +22895,13 @@
       "function": "_fc_lex",
       "name": "str",
       "kind": "dispatch-support",
-      "expression": "                    local token is _fc_sym of [\"str\", substr of [code, i + 1, j - i - 1]]"
+      "expression": "                    local token is _fc_sym of [\"str\", code[i + 1:j]]"
     },
     {
       "function": "_fc_lex",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "                    token.raw is substr of [code, i, j - i]"
+      "expression": "                    token.raw is code[i:j]"
     },
     {
       "function": "_fc_lex",
@@ -22985,13 +22985,13 @@
       "function": "_fc_lex",
       "name": "\u00a0",
       "kind": "dispatch-support",
-      "expression": "                elif (substr of [code, i, 2]) == \"\u00a0\" or (substr of [code, i, 3]) == \"\u200b\":"
+      "expression": "                elif (code[i:min of [len of code, i + 2]]) == \"\u00a0\" or (code[i:min of [len of code, i + 3]]) == \"\u200b\":"
     },
     {
       "function": "_fc_lex",
       "name": "\u200b",
       "kind": "dispatch-support",
-      "expression": "                elif (substr of [code, i, 2]) == \"\u00a0\" or (substr of [code, i, 3]) == \"\u200b\":"
+      "expression": "                elif (code[i:min of [len of code, i + 2]]) == \"\u00a0\" or (code[i:min of [len of code, i + 3]]) == \"\u200b\":"
     },
     {
       "function": "_fc_lex",
@@ -23003,7 +23003,7 @@
       "function": "_fc_lex",
       "name": "\u200b",
       "kind": "dispatch-support",
-      "expression": "                    if (substr of [code, i, 3]) == \"\u200b\":"
+      "expression": "                    if (code[i:min of [len of code, i + 3]]) == \"\u200b\":"
     },
     {
       "function": "_fc_lex",
@@ -23015,7 +23015,7 @@
       "function": "_fc_lex",
       "name": "headspace",
       "kind": "dispatch-support",
-      "expression": "                    append of [cur, _fc_sym of [\"headspace\", substr of [code, i, width]]]"
+      "expression": "                    append of [cur, _fc_sym of [\"headspace\", code[i:i + width]]]"
     },
     {
       "function": "_fc_lex",
@@ -23267,7 +23267,7 @@
       "function": "_fc_lex",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        append of [bodies, substr of [code, body_start, n - body_start]]"
+      "expression": "        append of [bodies, code[body_start:n]]"
     },
     {
       "function": "_fc_lex",
@@ -25727,7 +25727,7 @@
       "function": "_fc_insert",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "    return (substr of [s, 0, k]) + t + (substr of [s, k, (len of s) - k])"
+      "expression": "    return (s[:k]) + t + (s[k:])"
     },
     {
       "function": "_fc_digit_fill",
@@ -26381,7 +26381,7 @@
       "function": "_fc_decimal_fill",
       "name": " ",
       "kind": "dispatch-support",
-      "expression": "                            s is (substr of [s, 0, k]) + \" \" + (substr of [s, k + 1, (len of s) - k - 1])"
+      "expression": "                            s is (s[:k]) + \" \" + (s[k + 1:])"
     },
     {
       "function": "_fc_decimal_fill",
@@ -26399,7 +26399,7 @@
       "function": "_fc_decimal_fill",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "                            s is (substr of [s, 0, k]) + (substr of [s, k + 1, (len of s) - k - 1])"
+      "expression": "                            s is (s[:k]) + (s[k + 1:])"
     },
     {
       "function": "_fc_decimal_fill",
@@ -26693,7 +26693,7 @@
       "function": "_fc_number",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        ints is substr of [ints, lz, (len of ints) - lz]"
+      "expression": "        ints is ints[lz:]"
     },
     {
       "function": "_fc_number",
@@ -26747,7 +26747,7 @@
       "function": "_fc_number",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        s is substr of [ints, lz, (len of ints) - lz]"
+      "expression": "        s is ints[lz:]"
     },
     {
       "function": "_fc_number",
@@ -26885,7 +26885,7 @@
       "function": "_fc_e_string",
       "name": ".",
       "kind": "dispatch-support",
-      "expression": "        m is m + \".\" + (substr of [d, 1, places])"
+      "expression": "        m is m + \".\" + (d[1:places + 1])"
     },
     {
       "function": "_fc_e_string",
@@ -29501,7 +29501,7 @@
       "function": "_replace_lit",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        if (i + lo) <= lt and (substr of [hay, i, lo]) == ndl:"
+      "expression": "        if (i + lo) <= lt and (hay[i:i + lo]) == ndl:"
     },
     {
       "function": "_replace_lit",
@@ -32513,7 +32513,7 @@
       "function": "_sfind",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        if (substr of [hay, i, nl]) == needle:"
+      "expression": "        if (hay[i:i + nl]) == needle:"
     },
     {
       "function": "_sfind",
@@ -32585,7 +32585,7 @@
       "function": "_xml_unesc",
       "name": "&amp;",
       "kind": "dispatch-support",
-      "expression": "            if rem >= 5 and (substr of [s, i, 5]) == \"&amp;\":"
+      "expression": "            if rem >= 5 and (s[i:i + 5]) == \"&amp;\":"
     },
     {
       "function": "_xml_unesc",
@@ -32603,7 +32603,7 @@
       "function": "_xml_unesc",
       "name": "&lt;",
       "kind": "dispatch-support",
-      "expression": "            elif rem >= 4 and (substr of [s, i, 4]) == \"&lt;\":"
+      "expression": "            elif rem >= 4 and (s[i:i + 4]) == \"&lt;\":"
     },
     {
       "function": "_xml_unesc",
@@ -32621,7 +32621,7 @@
       "function": "_xml_unesc",
       "name": "&gt;",
       "kind": "dispatch-support",
-      "expression": "            elif rem >= 4 and (substr of [s, i, 4]) == \"&gt;\":"
+      "expression": "            elif rem >= 4 and (s[i:i + 4]) == \"&gt;\":"
     },
     {
       "function": "_xml_unesc",
@@ -32639,7 +32639,7 @@
       "function": "_xml_unesc",
       "name": "&quot;",
       "kind": "dispatch-support",
-      "expression": "            elif rem >= 6 and (substr of [s, i, 6]) == \"&quot;\":"
+      "expression": "            elif rem >= 6 and (s[i:i + 6]) == \"&quot;\":"
     },
     {
       "function": "_xml_unesc",
@@ -32657,7 +32657,7 @@
       "function": "_xml_unesc",
       "name": "&apos;",
       "kind": "dispatch-support",
-      "expression": "            elif rem >= 6 and (substr of [s, i, 6]) == \"&apos;\":"
+      "expression": "            elif rem >= 6 and (s[i:i + 6]) == \"&apos;\":"
     },
     {
       "function": "_xml_unesc",
@@ -33185,7 +33185,7 @@
       "function": "_sst_parse",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "                    s is s + (_xml_unesc of (substr of [xml, tgt + 1, tend - tgt - 1]))"
+      "expression": "                    s is s + (_xml_unesc of (xml[tgt + 1:tend]))"
     },
     {
       "function": "_sst_parse",
@@ -33275,7 +33275,7 @@
       "function": "_attr",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "    return substr of [tag, start, endq - start]"
+      "expression": "    return tag[start:endq]"
     },
     {
       "function": "_tag_text",
@@ -33371,7 +33371,7 @@
       "function": "_tag_text",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "    return _xml_unesc of (substr of [inner, gt + 1, endt - gt - 1])"
+      "expression": "    return _xml_unesc of (inner[gt + 1:endt])"
     },
     {
       "function": "_cell_raw",
@@ -33473,7 +33473,7 @@
       "function": "_cell_raw",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        local isinner is substr of [inner, isgt + 1, isend - isgt - 1]"
+      "expression": "        local isinner is inner[isgt + 1:isend]"
     },
     {
       "function": "_cell_raw",
@@ -33623,7 +33623,7 @@
       "function": "_ws_cells",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "        local tag is substr of [xml, p, gt - p + 1]"
+      "expression": "        local tag is xml[p:gt + 1]"
     },
     {
       "function": "_ws_cells",
@@ -33677,7 +33677,7 @@
       "function": "_ws_cells",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "            local inner is substr of [xml, gt + 1, cend - gt - 1]"
+      "expression": "            local inner is xml[gt + 1:cend]"
     },
     {
       "function": "_ws_cells",
@@ -35069,7 +35069,7 @@
       "function": "run",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "                        undo_stack is list_slice of [undo_stack, 0, (len of undo_stack) - 1]"
+      "expression": "                        undo_stack is undo_stack[:-1]"
     },
     {
       "function": "run",
@@ -35105,7 +35105,7 @@
       "function": "run",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "                        redo_stack is list_slice of [redo_stack, 0, (len of redo_stack) - 1]"
+      "expression": "                        redo_stack is redo_stack[:-1]"
     },
     {
       "function": "run",
@@ -35297,7 +35297,7 @@
       "function": "run",
       "name": null,
       "kind": "dispatch-support",
-      "expression": "                        buf is substr of [buf, 0, (len of buf) - 1]"
+      "expression": "                        buf is buf[:(len of buf) - 1]"
     },
     {
       "function": "run",
@@ -36058,17 +36058,6 @@
       "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _addr_parts; not a reduction of cell values."
     },
     {
-      "function": "_addr_parts",
-      "line": 77,
-      "column": 62,
-      "operation": "-",
-      "source": "local digits is substr of [a, len of letters, (len of a) - (len of letters)]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _addr_parts; not a reduction of cell values."
-    },
-    {
       "function": "_col_to_num",
       "line": 83,
       "column": 21,
@@ -36202,33 +36191,11 @@
     },
     {
       "function": "_tokenize",
-      "line": 128,
-      "column": 52,
-      "operation": "-",
-      "source": "local rawnum is substr of [s, start, i - start]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _tokenize; not a reduction of cell values."
-    },
-    {
-      "function": "_tokenize",
       "line": 133,
       "column": 28,
       "operation": "+",
       "source": "i is i + 1",
       "occurrence": 2,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _tokenize; not a reduction of cell values."
-    },
-    {
-      "function": "_tokenize",
-      "line": 134,
-      "column": 77,
-      "operation": "-",
-      "source": "append of [toks, {\"t\": \"bad\", \"raw\": substr of [s, start, i - start]}]",
-      "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
       "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _tokenize; not a reduction of cell values."
@@ -36268,17 +36235,6 @@
     },
     {
       "function": "_tokenize",
-      "line": 154,
-      "column": 62,
-      "operation": "-",
-      "source": "local word is _upper of (substr of [s, lstart, j - lstart])",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _tokenize; not a reduction of cell values."
-    },
-    {
-      "function": "_tokenize",
       "line": 159,
       "column": 24,
       "operation": "+",
@@ -36301,47 +36257,14 @@
     },
     {
       "function": "_tokenize",
-      "line": 164,
-      "column": 62,
-      "operation": "-",
-      "source": "local row is num of (substr of [s, dstart, k - dstart])",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _tokenize; not a reduction of cell values."
-    },
-    {
-      "function": "_tokenize",
-      "line": 167,
-      "column": 77,
-      "operation": "-",
-      "source": "append of [toks, {\"t\": \"bad\", \"raw\": substr of [s, i, k - i]}]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _tokenize; not a reduction of cell values."
-    },
-    {
-      "function": "_tokenize",
       "line": 169,
       "column": 62,
       "operation": "+",
-      "source": "append of [toks, {\"t\": \"cell\", \"v\": word + (substr of [s, dstart, k - dstart]), \"cabs\": cabs, \"rabs\": rabs}]",
+      "source": "append of [toks, {\"t\": \"cell\", \"v\": word + (s[dstart:k]), \"cabs\": cabs, \"rabs\": rabs}]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _tokenize; not a reduction of cell values."
-    },
-    {
-      "function": "_tokenize",
-      "line": 169,
-      "column": 89,
-      "operation": "-",
-      "source": "append of [toks, {\"t\": \"cell\", \"v\": word + (substr of [s, dstart, k - dstart]), \"cabs\": cabs, \"rabs\": rabs}]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _tokenize; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_tokenize",
@@ -37670,13 +37593,13 @@
     {
       "function": "_right",
       "line": 638,
-      "column": 28,
+      "column": 16,
       "operation": "-",
-      "source": "return substr of [s, n - m, m]",
+      "source": "return s[n - m:]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _right; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_mid",
@@ -37712,6 +37635,17 @@
       "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _mid; not a reduction of cell values."
     },
     {
+      "function": "_mid",
+      "line": 652,
+      "column": 22,
+      "operation": "+",
+      "source": "return s[st0:st0 + m]",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
+    },
+    {
       "function": "_find_sub",
       "line": 667,
       "column": 19,
@@ -37721,6 +37655,17 @@
       "kind": "structural",
       "entrypoints": [],
       "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _find_sub; not a reduction of cell values."
+    },
+    {
+      "function": "_find_sub",
+      "line": 668,
+      "column": 19,
+      "operation": "+",
+      "source": "if (h[i:i + ln]) == nd:",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_find_sub",
@@ -37782,11 +37727,22 @@
       "line": 700,
       "column": 15,
       "operation": "+",
-      "source": "if (i + lo) <= lt and (substr of [text, i, lo]) == old:",
+      "source": "if (i + lo) <= lt and (text[i:i + lo]) == old:",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _substitute; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
+    },
+    {
+      "function": "_substitute",
+      "line": 700,
+      "column": 41,
+      "operation": "+",
+      "source": "if (i + lo) <= lt and (text[i:i + lo]) == old:",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_substitute",
@@ -37871,17 +37827,6 @@
       "column": 24,
       "operation": "+",
       "source": "local endpos is s0 + c",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _replace_str; not a reduction of cell values."
-    },
-    {
-      "function": "_replace_str",
-      "line": 729,
-      "column": 45,
-      "operation": "-",
-      "source": "post is substr of [text, endpos, lt - endpos]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
@@ -39318,72 +39263,6 @@
     },
     {
       "function": "_crit_test",
-      "line": 1286,
-      "column": 39,
-      "operation": "-",
-      "source": "rest is substr of [crit, 2, n - 2]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _crit_test; not a reduction of cell values."
-    },
-    {
-      "function": "_crit_test",
-      "line": 1289,
-      "column": 39,
-      "operation": "-",
-      "source": "rest is substr of [crit, 2, n - 2]",
-      "occurrence": 1,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _crit_test; not a reduction of cell values."
-    },
-    {
-      "function": "_crit_test",
-      "line": 1292,
-      "column": 39,
-      "operation": "-",
-      "source": "rest is substr of [crit, 2, n - 2]",
-      "occurrence": 2,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _crit_test; not a reduction of cell values."
-    },
-    {
-      "function": "_crit_test",
-      "line": 1295,
-      "column": 39,
-      "operation": "-",
-      "source": "rest is substr of [crit, 1, n - 1]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _crit_test; not a reduction of cell values."
-    },
-    {
-      "function": "_crit_test",
-      "line": 1298,
-      "column": 39,
-      "operation": "-",
-      "source": "rest is substr of [crit, 1, n - 1]",
-      "occurrence": 1,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _crit_test; not a reduction of cell values."
-    },
-    {
-      "function": "_crit_test",
-      "line": 1301,
-      "column": 39,
-      "operation": "-",
-      "source": "rest is substr of [crit, 1, n - 1]",
-      "occurrence": 2,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _crit_test; not a reduction of cell values."
-    },
-    {
-      "function": "_crit_test",
       "line": 1316,
       "column": 18,
       "operation": "-",
@@ -39558,17 +39437,6 @@
     },
     {
       "function": "_stats_query_number",
-      "line": 1392,
-      "column": 79,
-      "operation": "-",
-      "source": "normalized is _trim of (substr of [normalized, 1, (len of normalized) - 1])",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Query input substring length or wildcard token cursor; no value accumulation."
-    },
-    {
-      "function": "_stats_query_number",
       "line": 1397,
       "column": 57,
       "operation": "-",
@@ -39581,13 +39449,13 @@
     {
       "function": "_stats_query_number",
       "line": 1399,
-      "column": 79,
+      "column": 65,
       "operation": "-",
-      "source": "normalized is _trim of (substr of [normalized, 0, (len of normalized) - 1])",
+      "source": "normalized is _trim of (normalized[:(len of normalized) - 1])",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Private IF(S) criteria scanner: string assembly, digit count and substring indices; no reducer arithmetic."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_stats_query_number",
@@ -39636,13 +39504,13 @@
     {
       "function": "_stats_query_number",
       "line": 1405,
-      "column": 79,
+      "column": 65,
       "operation": "-",
-      "source": "normalized is _trim of (substr of [normalized, 0, (len of normalized) - 1])",
+      "source": "normalized is _trim of (normalized[:(len of normalized) - 1])",
       "occurrence": 1,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Private IF(S) criteria scanner: string assembly, digit count and substring indices; no reducer arithmetic."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_stats_query_number",
@@ -39665,28 +39533,6 @@
       "kind": "structural",
       "entrypoints": [],
       "reason": "Private IF(S) criteria scanner: string assembly, digit count and substring indices; no reducer arithmetic."
-    },
-    {
-      "function": "_stats_query",
-      "line": 1450,
-      "column": 55,
-      "operation": "-",
-      "source": "text is substr of [text, 2, (len of text) - 2]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Typed criterion parsing, wildcard/index/address bookkeeping; no value accumulation"
-    },
-    {
-      "function": "_stats_query",
-      "line": 1453,
-      "column": 55,
-      "operation": "-",
-      "source": "text is substr of [text, 1, (len of text) - 1]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Typed criterion parsing, wildcard/index/address bookkeeping; no value accumulation"
     },
     {
       "function": "_stats_element",
@@ -43429,17 +43275,6 @@
     },
     {
       "function": "recalc",
-      "line": 3515,
-      "column": 91,
-      "operation": "-",
-      "source": "local toks is _expand_names of [_tokenize of (substr of [raw, 1, (len of raw) - 1]), sheet.names]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in recalc; not a reduction of cell values."
-    },
-    {
-      "function": "recalc",
       "line": 3547,
       "column": 55,
       "operation": "+",
@@ -43896,22 +43731,11 @@
       "line": 3767,
       "column": 29,
       "operation": "+",
-      "source": "outr is \"=\" + (_shift_formula of [substr of [raw, 1, (len of raw) - 1], dcol, drow])",
+      "source": "outr is \"=\" + (_shift_formula of [raw[1:], dcol, drow])",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in paste_block; not a reduction of cell values."
-    },
-    {
-      "function": "paste_block",
-      "line": 3767,
-      "column": 83,
-      "operation": "-",
-      "source": "outr is \"=\" + (_shift_formula of [substr of [raw, 1, (len of raw) - 1], dcol, drow])",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in paste_block; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "paste_block",
@@ -43982,24 +43806,24 @@
     {
       "function": "_number_text",
       "line": 3785,
-      "column": 36,
+      "column": 24,
       "operation": "-",
-      "source": "if l >= 2 and (substr of [s, l - 2, 2]) == \".0\":",
+      "source": "if l >= 2 and (s[l - 2:]) == \".0\":",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _number_text; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_number_text",
       "line": 3786,
-      "column": 35,
+      "column": 21,
       "operation": "-",
-      "source": "return substr of [s, 0, l - 2]",
+      "source": "return s[:l - 2]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _number_text; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fmt",
@@ -44095,17 +43919,6 @@
     },
     {
       "function": "_spelling",
-      "line": 3833,
-      "column": 54,
-      "operation": "-",
-      "source": "digits is substr of [digits, lz, (len of digits) - lz]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _spelling; not a reduction of cell values."
-    },
-    {
-      "function": "_spelling",
       "line": 3835,
       "column": 51,
       "operation": "-",
@@ -44129,35 +43942,35 @@
     {
       "function": "_spelling",
       "line": 3837,
-      "column": 57,
+      "column": 43,
       "operation": "-",
-      "source": "return {\"d\": substr of [digits, 0, tz], \"e\": intlen - 1 - lz + ex}",
+      "source": "return {\"d\": digits[:tz], \"e\": intlen - 1 - lz + ex}",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _spelling; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_spelling",
       "line": 3837,
-      "column": 61,
+      "column": 47,
       "operation": "-",
-      "source": "return {\"d\": substr of [digits, 0, tz], \"e\": intlen - 1 - lz + ex}",
+      "source": "return {\"d\": digits[:tz], \"e\": intlen - 1 - lz + ex}",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _spelling; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_spelling",
       "line": 3837,
-      "column": 66,
+      "column": 52,
       "operation": "+",
-      "source": "return {\"d\": substr of [digits, 0, tz], \"e\": intlen - 1 - lz + ex}",
+      "source": "return {\"d\": digits[:tz], \"e\": intlen - 1 - lz + ex}",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _spelling; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_round_digits",
@@ -44261,24 +44074,24 @@
     {
       "function": "_round_digits",
       "line": 3864,
-      "column": 43,
+      "column": 29,
       "operation": "+",
-      "source": "return {\"d\": (substr of [head, 0, i]) + bumped + tail, \"e\": e}",
+      "source": "return {\"d\": (head[:i]) + bumped + tail, \"e\": e}",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _round_digits; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_round_digits",
       "line": 3864,
-      "column": 52,
+      "column": 38,
       "operation": "+",
-      "source": "return {\"d\": (substr of [head, 0, i]) + bumped + tail, \"e\": e}",
+      "source": "return {\"d\": (head[:i]) + bumped + tail, \"e\": e}",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _round_digits; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_lo_d2s",
@@ -44665,28 +44478,6 @@
       "reason": "Numeric computation in _calc_round reaches GENERAL, TEXT (loop indices/signs in this helper are included conservatively)."
     },
     {
-      "function": "_fc_colour",
-      "line": 4063,
-      "column": 60,
-      "operation": "-",
-      "source": "trimmed is substr of [trimmed, 1, (len of trimmed) - 1]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_colour; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_colour",
-      "line": 4069,
-      "column": 45,
-      "operation": "-",
-      "source": "local nd is substr of [w, 5, (len of w) - 5]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_colour; not a reduction of cell values."
-    },
-    {
       "function": "_fc_date_keyword",
       "line": 4088,
       "column": 18,
@@ -44776,32 +44567,10 @@
     },
     {
       "function": "_fc_split",
-      "line": 4124,
-      "column": 61,
-      "operation": "-",
-      "source": "append of [parts, substr of [code, start, i - start]]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_split; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_split",
       "line": 4125,
       "column": 28,
       "operation": "+",
       "source": "start is i + 1",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_split; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_split",
-      "line": 4126,
-      "column": 61,
-      "operation": "-",
-      "source": "append of [parts, substr of [code, start, (len of code) - start]]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
@@ -44843,35 +44612,13 @@
     {
       "function": "_fc_lex",
       "line": 4172,
-      "column": 50,
+      "column": 38,
       "operation": "+",
-      "source": "local word is substr of [code, i + 1, j - i - 1]",
+      "source": "local word is code[i + 1:j]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_lex",
-      "line": 4172,
-      "column": 57,
-      "operation": "-",
-      "source": "local word is substr of [code, i + 1, j - i - 1]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_lex",
-      "line": 4172,
-      "column": 61,
-      "operation": "-",
-      "source": "local word is substr of [code, i + 1, j - i - 1]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_lex",
@@ -44919,69 +44666,25 @@
     },
     {
       "function": "_fc_lex",
-      "line": 4200,
-      "column": 82,
-      "operation": "-",
-      "source": "append of [cur, _fc_sym of [\"str\", substr of [code, i, n - i]]]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_lex",
       "line": 4203,
-      "column": 78,
+      "column": 66,
       "operation": "+",
-      "source": "local token is _fc_sym of [\"str\", substr of [code, i + 1, j - i - 1]]",
+      "source": "local token is _fc_sym of [\"str\", code[i + 1:j]]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_lex",
-      "line": 4203,
-      "column": 85,
-      "operation": "-",
-      "source": "local token is _fc_sym of [\"str\", substr of [code, i + 1, j - i - 1]]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_lex",
-      "line": 4203,
-      "column": 89,
-      "operation": "-",
-      "source": "local token is _fc_sym of [\"str\", substr of [code, i + 1, j - i - 1]]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_lex",
       "line": 4204,
-      "column": 60,
-      "operation": "-",
-      "source": "token.raw is substr of [code, i, j - i + 1]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_lex",
-      "line": 4204,
-      "column": 64,
+      "column": 47,
       "operation": "+",
-      "source": "token.raw is substr of [code, i, j - i + 1]",
+      "source": "token.raw is code[i:j + 1]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_lex",
@@ -45030,46 +44733,13 @@
     {
       "function": "_fc_lex",
       "line": 4223,
-      "column": 74,
+      "column": 62,
       "operation": "+",
-      "source": "local token is _fc_sym of [\"str\", substr of [code, i + 1, j - i - 1]]",
+      "source": "local token is _fc_sym of [\"str\", code[i + 1:j]]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_lex",
-      "line": 4223,
-      "column": 81,
-      "operation": "-",
-      "source": "local token is _fc_sym of [\"str\", substr of [code, i + 1, j - i - 1]]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_lex",
-      "line": 4223,
-      "column": 85,
-      "operation": "-",
-      "source": "local token is _fc_sym of [\"str\", substr of [code, i + 1, j - i - 1]]",
-      "occurrence": 1,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_lex",
-      "line": 4224,
-      "column": 56,
-      "operation": "-",
-      "source": "token.raw is substr of [code, i, j - i]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_lex",
@@ -45081,6 +44751,50 @@
       "kind": "structural",
       "entrypoints": [],
       "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
+    },
+    {
+      "function": "_fc_lex",
+      "line": 4230,
+      "column": 53,
+      "operation": "+",
+      "source": "elif (code[i:min of [len of code, i + 2]]) == \"\u00a0\" or (code[i:min of [len of code, i + 3]]) == \"\u200b\":",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
+    },
+    {
+      "function": "_fc_lex",
+      "line": 4230,
+      "column": 101,
+      "operation": "+",
+      "source": "elif (code[i:min of [len of code, i + 2]]) == \"\u00a0\" or (code[i:min of [len of code, i + 3]]) == \"\u200b\":",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
+    },
+    {
+      "function": "_fc_lex",
+      "line": 4232,
+      "column": 55,
+      "operation": "+",
+      "source": "if (code[i:min of [len of code, i + 3]]) == \"\u200b\":",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
+    },
+    {
+      "function": "_fc_lex",
+      "line": 4234,
+      "column": 71,
+      "operation": "+",
+      "source": "append of [cur, _fc_sym of [\"headspace\", code[i:i + width]]]",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_lex",
@@ -45176,17 +44890,6 @@
       "column": 53,
       "operation": "-",
       "source": "mutable_last is char_at of [code, i - 1]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_lex; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_lex",
-      "line": 4267,
-      "column": 59,
-      "operation": "-",
-      "source": "append of [bodies, substr of [code, body_start, n - body_start]]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
@@ -45712,35 +45415,24 @@
     {
       "function": "_fc_insert",
       "line": 4693,
-      "column": 34,
+      "column": 20,
       "operation": "+",
-      "source": "return (substr of [s, 0, k]) + t + (substr of [s, k, (len of s) - k])",
+      "source": "return (s[:k]) + t + (s[k:])",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_insert; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_insert",
       "line": 4693,
-      "column": 38,
+      "column": 24,
       "operation": "+",
-      "source": "return (substr of [s, 0, k]) + t + (substr of [s, k, (len of s) - k])",
+      "source": "return (s[:k]) + t + (s[k:])",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_insert; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_insert",
-      "line": 4693,
-      "column": 69,
-      "operation": "-",
-      "source": "return (substr of [s, 0, k]) + t + (substr of [s, k, (len of s) - k])",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_insert; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_digit_fill",
@@ -46031,101 +45723,57 @@
     {
       "function": "_fc_decimal_fill",
       "line": 4804,
-      "column": 56,
+      "column": 42,
       "operation": "+",
-      "source": "s is (substr of [s, 0, k]) + \" \" + (substr of [s, k + 1, (len of s) - k - 1])",
+      "source": "s is (s[:k]) + \" \" + (s[k + 1:])",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_decimal_fill; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_decimal_fill",
       "line": 4804,
-      "column": 62,
+      "column": 48,
       "operation": "+",
-      "source": "s is (substr of [s, 0, k]) + \" \" + (substr of [s, k + 1, (len of s) - k - 1])",
+      "source": "s is (s[:k]) + \" \" + (s[k + 1:])",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_decimal_fill; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_decimal_fill",
       "line": 4804,
-      "column": 81,
+      "column": 55,
       "operation": "+",
-      "source": "s is (substr of [s, 0, k]) + \" \" + (substr of [s, k + 1, (len of s) - k - 1])",
+      "source": "s is (s[:k]) + \" \" + (s[k + 1:])",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_decimal_fill; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_decimal_fill",
-      "line": 4804,
-      "column": 97,
-      "operation": "-",
-      "source": "s is (substr of [s, 0, k]) + \" \" + (substr of [s, k + 1, (len of s) - k - 1])",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_decimal_fill; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_decimal_fill",
-      "line": 4804,
-      "column": 101,
-      "operation": "-",
-      "source": "s is (substr of [s, 0, k]) + \" \" + (substr of [s, k + 1, (len of s) - k - 1])",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_decimal_fill; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_decimal_fill",
       "line": 4807,
-      "column": 56,
+      "column": 42,
       "operation": "+",
-      "source": "s is (substr of [s, 0, k]) + (substr of [s, k + 1, (len of s) - k - 1])",
+      "source": "s is (s[:k]) + (s[k + 1:])",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_decimal_fill; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_decimal_fill",
       "line": 4807,
-      "column": 75,
+      "column": 49,
       "operation": "+",
-      "source": "s is (substr of [s, 0, k]) + (substr of [s, k + 1, (len of s) - k - 1])",
+      "source": "s is (s[:k]) + (s[k + 1:])",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_decimal_fill; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_decimal_fill",
-      "line": 4807,
-      "column": 91,
-      "operation": "-",
-      "source": "s is (substr of [s, 0, k]) + (substr of [s, k + 1, (len of s) - k - 1])",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_decimal_fill; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_decimal_fill",
-      "line": 4807,
-      "column": 95,
-      "operation": "-",
-      "source": "s is (substr of [s, 0, k]) + (substr of [s, k + 1, (len of s) - k - 1])",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_decimal_fill; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_decimal_fill",
@@ -46195,17 +45843,6 @@
     },
     {
       "function": "_fc_number",
-      "line": 4858,
-      "column": 52,
-      "operation": "-",
-      "source": "ints is substr of [ints, lz, (len of ints) - lz]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_number; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_number",
       "line": 4859,
       "column": 19,
       "operation": "+",
@@ -46222,17 +45859,6 @@
       "operation": "+",
       "source": "lz is lz + 1",
       "occurrence": 1,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_number; not a reduction of cell values."
-    },
-    {
-      "function": "_fc_number",
-      "line": 4867,
-      "column": 49,
-      "operation": "-",
-      "source": "s is substr of [ints, lz, (len of ints) - lz]",
-      "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
       "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_number; not a reduction of cell values."
@@ -46286,22 +45912,33 @@
       "line": 4893,
       "column": 16,
       "operation": "+",
-      "source": "m is m + \".\" + (substr of [d, 1, places])",
+      "source": "m is m + \".\" + (d[1:places + 1])",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_e_string; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_e_string",
       "line": 4893,
       "column": 22,
       "operation": "+",
-      "source": "m is m + \".\" + (substr of [d, 1, places])",
+      "source": "m is m + \".\" + (d[1:places + 1])",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _fc_e_string; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
+    },
+    {
+      "function": "_fc_e_string",
+      "line": 4893,
+      "column": 36,
+      "operation": "+",
+      "source": "m is m + \".\" + (d[1:places + 1])",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_fc_e_string",
@@ -47747,11 +47384,22 @@
       "line": 5429,
       "column": 15,
       "operation": "+",
-      "source": "if (i + lo) <= lt and (substr of [hay, i, lo]) == ndl:",
+      "source": "if (i + lo) <= lt and (hay[i:i + lo]) == ndl:",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _replace_lit; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
+    },
+    {
+      "function": "_replace_lit",
+      "line": 5429,
+      "column": 40,
+      "operation": "+",
+      "source": "if (i + lo) <= lt and (hay[i:i + lo]) == ndl:",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_replace_lit",
@@ -49361,6 +49009,17 @@
     },
     {
       "function": "_sfind",
+      "line": 5938,
+      "column": 21,
+      "operation": "+",
+      "source": "if (hay[i:i + nl]) == needle:",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
+    },
+    {
+      "function": "_sfind",
       "line": 5940,
       "column": 16,
       "operation": "+",
@@ -49394,6 +49053,17 @@
     },
     {
       "function": "_xml_unesc",
+      "line": 5952,
+      "column": 36,
+      "operation": "+",
+      "source": "if rem >= 5 and (s[i:i + 5]) == \"&amp;\":",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
+    },
+    {
+      "function": "_xml_unesc",
       "line": 5953,
       "column": 28,
       "operation": "+",
@@ -49413,6 +49083,17 @@
       "kind": "structural",
       "entrypoints": [],
       "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _xml_unesc; not a reduction of cell values."
+    },
+    {
+      "function": "_xml_unesc",
+      "line": 5955,
+      "column": 38,
+      "operation": "+",
+      "source": "elif rem >= 4 and (s[i:i + 4]) == \"&lt;\":",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_xml_unesc",
@@ -49438,6 +49119,17 @@
     },
     {
       "function": "_xml_unesc",
+      "line": 5958,
+      "column": 38,
+      "operation": "+",
+      "source": "elif rem >= 4 and (s[i:i + 4]) == \"&gt;\":",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
+    },
+    {
+      "function": "_xml_unesc",
       "line": 5959,
       "column": 28,
       "operation": "+",
@@ -49460,6 +49152,17 @@
     },
     {
       "function": "_xml_unesc",
+      "line": 5961,
+      "column": 38,
+      "operation": "+",
+      "source": "elif rem >= 6 and (s[i:i + 6]) == \"&quot;\":",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
+    },
+    {
+      "function": "_xml_unesc",
       "line": 5962,
       "column": 28,
       "operation": "+",
@@ -49479,6 +49182,17 @@
       "kind": "structural",
       "entrypoints": [],
       "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _xml_unesc; not a reduction of cell values."
+    },
+    {
+      "function": "_xml_unesc",
+      "line": 5964,
+      "column": 38,
+      "operation": "+",
+      "source": "elif rem >= 6 and (s[i:i + 6]) == \"&apos;\":",
+      "occurrence": 0,
+      "kind": "structural",
+      "entrypoints": [],
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_xml_unesc",
@@ -50222,44 +49936,22 @@
       "line": 6053,
       "column": 28,
       "operation": "+",
-      "source": "s is s + (_xml_unesc of (substr of [xml, tgt + 1, tend - tgt - 1]))",
+      "source": "s is s + (_xml_unesc of (xml[tgt + 1:tend]))",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _sst_parse; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_sst_parse",
       "line": 6053,
-      "column": 66,
+      "column": 54,
       "operation": "+",
-      "source": "s is s + (_xml_unesc of (substr of [xml, tgt + 1, tend - tgt - 1]))",
+      "source": "s is s + (_xml_unesc of (xml[tgt + 1:tend]))",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _sst_parse; not a reduction of cell values."
-    },
-    {
-      "function": "_sst_parse",
-      "line": 6053,
-      "column": 76,
-      "operation": "-",
-      "source": "s is s + (_xml_unesc of (substr of [xml, tgt + 1, tend - tgt - 1]))",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _sst_parse; not a reduction of cell values."
-    },
-    {
-      "function": "_sst_parse",
-      "line": 6053,
-      "column": 82,
-      "operation": "-",
-      "source": "s is s + (_xml_unesc of (substr of [xml, tgt + 1, tend - tgt - 1]))",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _sst_parse; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_attr",
@@ -50322,17 +50014,6 @@
       "column": 75,
       "operation": "+",
       "source": "assert of [endq >= 0, \"from_xlsx: \" + path + \": unterminated \" + name + \" attribute\"]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _attr; not a reduction of cell values."
-    },
-    {
-      "function": "_attr",
-      "line": 6068,
-      "column": 40,
-      "operation": "-",
-      "source": "return substr of [tag, start, endq - start]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
@@ -50473,35 +50154,13 @@
     {
       "function": "_tag_text",
       "line": 6081,
-      "column": 48,
+      "column": 36,
       "operation": "+",
-      "source": "return _xml_unesc of (substr of [inner, gt + 1, endt - gt - 1])",
+      "source": "return _xml_unesc of (inner[gt + 1:endt])",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _tag_text; not a reduction of cell values."
-    },
-    {
-      "function": "_tag_text",
-      "line": 6081,
-      "column": 58,
-      "operation": "-",
-      "source": "return _xml_unesc of (substr of [inner, gt + 1, endt - gt - 1])",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _tag_text; not a reduction of cell values."
-    },
-    {
-      "function": "_tag_text",
-      "line": 6081,
-      "column": 63,
-      "operation": "-",
-      "source": "return _xml_unesc of (substr of [inner, gt + 1, endt - gt - 1])",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _tag_text; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_cell_raw",
@@ -50572,35 +50231,13 @@
     {
       "function": "_cell_raw",
       "line": 6105,
-      "column": 49,
+      "column": 37,
       "operation": "+",
-      "source": "local isinner is substr of [inner, isgt + 1, isend - isgt - 1]",
+      "source": "local isinner is inner[isgt + 1:isend]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _cell_raw; not a reduction of cell values."
-    },
-    {
-      "function": "_cell_raw",
-      "line": 6105,
-      "column": 60,
-      "operation": "-",
-      "source": "local isinner is substr of [inner, isgt + 1, isend - isgt - 1]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _cell_raw; not a reduction of cell values."
-    },
-    {
-      "function": "_cell_raw",
-      "line": 6105,
-      "column": 67,
-      "operation": "-",
-      "source": "local isinner is substr of [inner, isgt + 1, isend - isgt - 1]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _cell_raw; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_ws_cells",
@@ -50627,24 +50264,13 @@
     {
       "function": "_ws_cells",
       "line": 6132,
-      "column": 44,
-      "operation": "-",
-      "source": "local tag is substr of [xml, p, gt - p + 1]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _ws_cells; not a reduction of cell values."
-    },
-    {
-      "function": "_ws_cells",
-      "line": 6132,
-      "column": 48,
+      "column": 31,
       "operation": "+",
-      "source": "local tag is substr of [xml, p, gt - p + 1]",
+      "source": "local tag is xml[p:gt + 1]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _ws_cells; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "_ws_cells",
@@ -50682,35 +50308,13 @@
     {
       "function": "_ws_cells",
       "line": 6140,
-      "column": 47,
+      "column": 35,
       "operation": "+",
-      "source": "local inner is substr of [xml, gt + 1, cend - gt - 1]",
+      "source": "local inner is xml[gt + 1:cend]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _ws_cells; not a reduction of cell values."
-    },
-    {
-      "function": "_ws_cells",
-      "line": 6140,
-      "column": 57,
-      "operation": "-",
-      "source": "local inner is substr of [xml, gt + 1, cend - gt - 1]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _ws_cells; not a reduction of cell values."
-    },
-    {
-      "function": "_ws_cells",
-      "line": 6140,
-      "column": 62,
-      "operation": "-",
-      "source": "local inner is substr of [xml, gt + 1, cend - gt - 1]",
-      "occurrence": 0,
-      "kind": "structural",
-      "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in _ws_cells; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "from_xlsx",
@@ -51364,13 +50968,13 @@
     {
       "function": "run",
       "line": 6355,
-      "column": 89,
+      "column": 51,
       "operation": "-",
-      "source": "undo_stack is list_slice of [undo_stack, 0, (len of undo_stack) - 1]",
+      "source": "undo_stack is undo_stack[:-1]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in run; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "run",
@@ -51386,13 +50990,13 @@
     {
       "function": "run",
       "line": 6361,
-      "column": 89,
+      "column": 51,
       "operation": "-",
-      "source": "redo_stack is list_slice of [redo_stack, 0, (len of redo_stack) - 1]",
+      "source": "redo_stack is redo_stack[:-1]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in run; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "run",
@@ -51463,13 +51067,13 @@
     {
       "function": "run",
       "line": 6393,
-      "column": 64,
+      "column": 50,
       "operation": "-",
-      "source": "buf is substr of [buf, 0, (len of buf) - 1]",
+      "source": "buf is buf[:(len of buf) - 1]",
       "occurrence": 0,
       "kind": "structural",
       "entrypoints": [],
-      "reason": "Exact index/counter, string construction, constant sign or storage/UI coordinate arithmetic in run; not a reduction of cell values."
+      "reason": "Byte or element offsets, slice bounds and string construction. No arithmetic on spreadsheet cell values."
     },
     {
       "function": "run",
