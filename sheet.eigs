@@ -74,7 +74,7 @@ define _addr_parts(addr) as:
             i is i + 1
         else:
             i is len of a
-    local digits is substr of [a, len of letters, (len of a) - (len of letters)]
+    local digits is a[len of letters:]
     return {"col": letters, "row": num of digits}
 
 define _col_to_num(letters) as:
@@ -125,13 +125,13 @@ define _tokenize(s) as:
                 if i == estart:
                     # An E without exponent digits is not part of a number.
                     i is ei
-            local rawnum is substr of [s, start, i - start]
+            local rawnum is s[start:i]
             # A digit-prefixed would-be reference is one invalid token, not a
             # number followed by a shiftable cell (for example 2680922A1).
             if i < n and (_is_alpha of (char_at of [s, i])) == 1:
                 loop while i < n and ((_is_alpha of (char_at of [s, i])) == 1 or (_is_digit of (char_at of [s, i])) == 1 or (char_at of [s, i]) == "$"):
                     i is i + 1
-                append of [toks, {"t": "bad", "raw": substr of [s, start, i - start]}]
+                append of [toks, {"t": "bad", "raw": s[start:i]}]
             else:
                 local nv is num of rawnum
                 if nv > 1.7976931348623157e308 or nv < -1.7976931348623157e308:
@@ -151,7 +151,7 @@ define _tokenize(s) as:
             local lstart is j
             loop while j < n and (_is_alpha of (char_at of [s, j])) == 1:
                 j is j + 1
-            local word is _upper of (substr of [s, lstart, j - lstart])
+            local word is _upper of (s[lstart:j])
             local rabs is 0
             local k is j
             if k < n and (char_at of [s, k]) == "$":
@@ -161,12 +161,12 @@ define _tokenize(s) as:
                 local dstart is k
                 loop while k < n and (_is_digit of (char_at of [s, k])) == 1:
                     k is k + 1
-                local row is num of (substr of [s, dstart, k - dstart])
+                local row is num of (s[dstart:k])
                 local col is _col_to_num of word
                 if row < 1 or row > 1048576 or col < 1 or col > 16384:
-                    append of [toks, {"t": "bad", "raw": substr of [s, i, k - i]}]
+                    append of [toks, {"t": "bad", "raw": s[i:k]}]
                 else:
-                    append of [toks, {"t": "cell", "v": word + (substr of [s, dstart, k - dstart]), "cabs": cabs, "rabs": rabs}]
+                    append of [toks, {"t": "cell", "v": word + (s[dstart:k]), "cabs": cabs, "rabs": rabs}]
                 i is k
             elif cabs == 0 and rabs == 0 and (len of word) > 0:
                 append of [toks, {"t": "func", "v": word}]
@@ -626,7 +626,7 @@ define _left(s, k) as:
         m is 0
     if m > n:
         m is n
-    return substr of [s, 0, m]
+    return s[:m]
 
 define _right(s, k) as:
     local n is len of s
@@ -635,7 +635,7 @@ define _right(s, k) as:
         m is 0
     if m > n:
         m is n
-    return substr of [s, n - m, m]
+    return s[n - m:]
 
 define _mid(s, start, k) as:
     local n is len of s
@@ -649,7 +649,7 @@ define _mid(s, start, k) as:
         m is 0
     if (st0 + m) > n:
         m is n - st0
-    return substr of [s, st0, m]
+    return s[st0:st0 + m]
 
 # 0-based index of needle in hay at/after start0 (-1 if absent). cs=1 is
 # case-sensitive (FIND); cs=0 case-insensitive (SEARCH).
@@ -665,7 +665,7 @@ define _find_sub(hay, needle, start0, cs) as:
         return start0
     local i is start0
     loop while (i + ln) <= lh:
-        if (substr of [h, i, ln]) == nd:
+        if (h[i:i + ln]) == nd:
             return i
         i is i + 1
     return 0 - 1
@@ -697,7 +697,7 @@ define _substitute(text, old, new, instance) as:
     local lo is len of old
     local lt is len of text
     loop while i < lt:
-        if (i + lo) <= lt and (substr of [text, i, lo]) == old:
+        if (i + lo) <= lt and (text[i:i + lo]) == old:
             count is count + 1
             if instance == 0 or count == instance:
                 out is out + new
@@ -723,10 +723,10 @@ define _replace_str(text, start1, count, new) as:
     local endpos is s0 + c
     if endpos > lt:
         endpos is lt
-    local pre is substr of [text, 0, s0]
+    local pre is text[:s0]
     local post is ""
     if endpos < lt:
-        post is substr of [text, endpos, lt - endpos]
+        post is text[endpos:lt]
     return pre + new + post
 
 # Repeat text n times.
@@ -1281,24 +1281,24 @@ define _crit_test(cellval, crit) as:
     local op is "="
     local rest is crit
     local n is len of crit
-    if n >= 2 and (substr of [crit, 0, 2]) == ">=":
+    if n >= 2 and (crit[:2]) == ">=":
         op is ">="
-        rest is substr of [crit, 2, n - 2]
-    elif n >= 2 and (substr of [crit, 0, 2]) == "<=":
+        rest is crit[2:n]
+    elif n >= 2 and (crit[:2]) == "<=":
         op is "<="
-        rest is substr of [crit, 2, n - 2]
-    elif n >= 2 and (substr of [crit, 0, 2]) == "<>":
+        rest is crit[2:n]
+    elif n >= 2 and (crit[:2]) == "<>":
         op is "<>"
-        rest is substr of [crit, 2, n - 2]
+        rest is crit[2:n]
     elif n >= 1 and (char_at of [crit, 0]) == ">":
         op is ">"
-        rest is substr of [crit, 1, n - 1]
+        rest is crit[1:n]
     elif n >= 1 and (char_at of [crit, 0]) == "<":
         op is "<"
-        rest is substr of [crit, 1, n - 1]
+        rest is crit[1:n]
     elif n >= 1 and (char_at of [crit, 0]) == "=":
         op is "="
-        rest is substr of [crit, 1, n - 1]
+        rest is crit[1:n]
     if (_is_number of rest) == 1:
         local rn is num of rest
         if (type of cellval) == "num":
@@ -1389,20 +1389,20 @@ define _stats_query_number(text) as:
         parenthesis is (char_at of [normalized, 0]) == "("
         if (char_at of [normalized, 0]) != "+":
             sign is -1
-        normalized is _trim of (substr of [normalized, 1, (len of normalized) - 1])
+        normalized is _trim of (normalized[1:])
         if (len of normalized) == 0 or (char_at of [normalized, 0]) == "+" or (char_at of [normalized, 0]) == "-" or (char_at of [normalized, 0]) == "(":
             return null
     # GetSign / ScanEndString: one sign only; '(' requires its closing ')'.
     if parenthesis:
         if (char_at of [normalized, (len of normalized) - 1]) != ")":
             return null
-        normalized is _trim of (substr of [normalized, 0, (len of normalized) - 1])
+        normalized is _trim of (normalized[:(len of normalized) - 1])
     elif (len of normalized) > 0 and ((char_at of [normalized, (len of normalized) - 1]) == "+" or (char_at of [normalized, (len of normalized) - 1]) == "-"):
         if signed:
             return null
         if (char_at of [normalized, (len of normalized) - 1]) == "-":
             sign is -1
-        normalized is _trim of (substr of [normalized, 0, (len of normalized) - 1])
+        normalized is _trim of (normalized[:(len of normalized) - 1])
     # Measured suffix rule, absent from zforfind :535-569; not a port.
     # It differs from Calc for a comma group after '.'; see #130.
     if (index_of of [normalized, ","]) >= 0:
@@ -1445,12 +1445,12 @@ define _stats_query(cell, criterion) as:
             return cell.k == "blank"
         if criterion == "<>":
             return cell.k != "blank"
-        if (len of text) >= 2 and ((substr of [text, 0, 2]) == ">=" or (substr of [text, 0, 2]) == "<=" or (substr of [text, 0, 2]) == "<>"):
-            op is substr of [text, 0, 2]
-            text is substr of [text, 2, (len of text) - 2]
+        if (len of text) >= 2 and ((text[:2]) == ">=" or (text[:2]) == "<=" or (text[:2]) == "<>"):
+            op is text[:2]
+            text is text[2:]
         elif (len of text) >= 1 and ((char_at of [text, 0]) == ">" or (char_at of [text, 0]) == "<" or (char_at of [text, 0]) == "="):
             op is char_at of [text, 0]
-            text is substr of [text, 1, (len of text) - 1]
+            text is text[1:]
     if cell.k == "blank":
         return by_string and ((op == "=" and text == "") or (op == "<>" and text != ""))
     local value is ""
@@ -3512,7 +3512,7 @@ define recalc(sheet) as:
         local addr is addrs[i]
         local raw is sheet.cells[addr]
         if (len of raw) > 0 and (char_at of [raw, 0]) == "=":
-            local toks is _expand_names of [_tokenize of (substr of [raw, 1, (len of raw) - 1]), sheet.names]
+            local toks is _expand_names of [_tokenize of (raw[1:]), sheet.names]
             dict_set of [formula_toks, addr, toks]
             dict_set of [formula_deps, addr, _deps of toks]
             append of [pending, addr]
@@ -3764,7 +3764,7 @@ define paste_block(sheet, clip, tc, tr) as:
             local raw is clip.rows[i][j]
             local outr is raw
             if (len of raw) > 0 and (char_at of [raw, 0]) == "=":
-                outr is "=" + (_shift_formula of [substr of [raw, 1, (len of raw) - 1], dcol, drow])
+                outr is "=" + (_shift_formula of [raw[1:], dcol, drow])
             dict_set of [sheet.cells, _cell_addr of [(tc + j) + 1, (tr + i) + 1], outr]
             j is j + 1
         i is i + 1
@@ -3782,8 +3782,8 @@ define _number_text(n) as:
     # EigenScript's numeric spelling deliberately preserves the kind of an
     # integral double ("1.0").  Spreadsheet display does not: Calc renders a
     # whole numeric value as "1", irrespective of its internal number kind.
-    if l >= 2 and (substr of [s, l - 2, 2]) == ".0":
-        return substr of [s, 0, l - 2]
+    if l >= 2 and (s[l - 2:]) == ".0":
+        return s[:l - 2]
     return s
 
 define _fmt(n) as:
@@ -3830,11 +3830,11 @@ define _spelling(a) as:
     local lz is 0
     loop while lz < (len of digits) - 1 and (char_at of [digits, lz]) == "0":
         lz is lz + 1
-    digits is substr of [digits, lz, (len of digits) - lz]
+    digits is digits[lz:]
     local tz is len of digits
     loop while tz > 1 and (char_at of [digits, tz - 1]) == "0":
         tz is tz - 1
-    return {"d": substr of [digits, 0, tz], "e": intlen - 1 - lz + ex}
+    return {"d": digits[:tz], "e": intlen - 1 - lz + ex}
 
 # Round a digit string half away from zero so that its last digit sits at
 # decimal place `place`. A result of zero has d == "".
@@ -3847,7 +3847,7 @@ define _round_digits(dg, place) as:
     if keep < 0:
         return {"d": "", "e": place}
     local up is (num of (char_at of [d, keep])) >= 5
-    local head is substr of [d, 0, keep]
+    local head is d[:keep]
     if not up:
         return {"d": head, "e": e}
     if keep == 0:
@@ -3861,7 +3861,7 @@ define _round_digits(dg, place) as:
     if i < 0:
         return {"d": "1" + tail, "e": e + 1}
     local bumped is str of ((num of (char_at of [head, i])) + 1)
-    return {"d": (substr of [head, 0, i]) + bumped + tail, "e": e}
+    return {"d": (head[:i]) + bumped + tail, "e": e}
 
 # The digits Calc writes for a positive finite number (rtl::math's
 # doubleToString): the shortest spelling, rounded half away from zero once,
@@ -4060,13 +4060,13 @@ define _fc_colour(word) as:
     # Indexed colours deliberately require canonical decimal spelling.
     local trimmed is w
     loop while (len of trimmed) > 0 and (char_at of [trimmed, 0]) == " ":
-        trimmed is substr of [trimmed, 1, (len of trimmed) - 1]
+        trimmed is trimmed[1:]
     for name in ["BLACK", "BLUE", "GREEN", "CYAN", "RED", "MAGENTA", "BROWN", "GREY", "YELLOW", "WHITE"]:
         if trimmed == name:
             return 1
-    if word != w or (len of w) < 6 or (len of w) > 7 or (substr of [w, 0, 5]) != "COLOR":
+    if word != w or (len of w) < 6 or (len of w) > 7 or (w[:5]) != "COLOR":
         return 0
-    local nd is substr of [w, 5, (len of w) - 5]
+    local nd is w[5:]
     for i in range of (len of nd):
         if (_is_digit of (char_at of [nd, i])) == 0:
             return 0
@@ -4121,9 +4121,9 @@ define _fc_split(code) as:
                 combining is 1 - combining
                 j is j - 1
             if combining == 0:
-                append of [parts, substr of [code, start, i - start]]
+                append of [parts, code[start:i]]
                 start is i + 1
-    append of [parts, substr of [code, start, (len of code) - start]]
+    append of [parts, code[start:]]
     if (len of parts) > 4:
         return null
     return parts
@@ -4169,7 +4169,7 @@ define _fc_lex(original) as:
                     j is j + 1
                 if j >= n:
                     return null
-                local word is substr of [code, i + 1, j - i - 1]
+                local word is code[i + 1:j]
                 if k == 3 or colour == 1 or locale == 1 or j + 1 >= n:
                     return null
                 if word == "$-409":
@@ -4197,11 +4197,11 @@ define _fc_lex(original) as:
                     # Next_Symbol keeps an unclosed quote at EOF; RemoveQuotes
                     # strips only a pair (zforscan.cxx:938-944,3259-3277).
                     if j >= n:
-                        append of [cur, _fc_sym of ["str", substr of [code, i, n - i]]]
+                        append of [cur, _fc_sym of ["str", code[i:n]]]
                         i is n
                     else:
-                        local token is _fc_sym of ["str", substr of [code, i + 1, j - i - 1]]
-                        token.raw is substr of [code, i, j - i + 1]
+                        local token is _fc_sym of ["str", code[i + 1:j]]
+                        token.raw is code[i:j + 1]
                         append of [cur, token]
                         i is j + 1
                 elif ch == "\\":
@@ -4220,18 +4220,18 @@ define _fc_lex(original) as:
                         if byte < 128 or byte >= 192:
                             break
                         j is j + 1
-                    local token is _fc_sym of ["str", substr of [code, i + 1, j - i - 1]]
-                    token.raw is substr of [code, i, j - i]
+                    local token is _fc_sym of ["str", code[i + 1:j]]
+                    token.raw is code[i:j]
                     append of [cur, token]
                     i is j
                 elif ch == "#" or ch == "0" or ch == "?" or ch == "." or ch == "," or ch == "%" or ch == "-" or ch == " " or ch == "/":
                     append of [cur, _fc_sym of ["del", ch]]
                     i is i + 1
-                elif (substr of [code, i, 2]) == " " or (substr of [code, i, 3]) == "​":
+                elif (code[i:min of [len of code, i + 2]]) == " " or (code[i:min of [len of code, i + 3]]) == "​":
                     local width is 2
-                    if (substr of [code, i, 3]) == "​":
+                    if (code[i:min of [len of code, i + 3]]) == "​":
                         width is 3
-                    append of [cur, _fc_sym of ["headspace", substr of [code, i, width]]]
+                    append of [cur, _fc_sym of ["headspace", code[i:i + width]]]
                     i is i + width
                 elif ch == ";" or ch == "$" or ch == "+" or ch == "(" or ch == ")" or ch == "\t":
                     local kind is "str"
@@ -4264,7 +4264,7 @@ define _fc_lex(original) as:
                     return null
                 mutable_last is char_at of [code, i - 1]
         append of [secs, cur]
-        append of [bodies, substr of [code, body_start, n - body_start]]
+        append of [bodies, code[body_start:n]]
     local scanned_index is (len of parts) - 1
     # :1252 tests the ORIGINAL final character, even if that semicolon
     # was part of a quoted string or consumed by a combining control.
@@ -4690,7 +4690,7 @@ define _fc_parse(code) as:
     return secs
 
 define _fc_insert(s, k, t) as:
-    return (substr of [s, 0, k]) + t + (substr of [s, k, (len of s) - k])
+    return (s[:k]) + t + (s[k:])
 
 # ImpDigitFill (zformat.cxx 4750): the digits left of k down to `start`,
 # grouped when the section groups.
@@ -4801,10 +4801,10 @@ define _fc_decimal_fill(sec, s, decpos, j, integer) as:
                         if c == "0":
                             filled is 1
                         elif c == "?":
-                            s is (substr of [s, 0, k]) + " " + (substr of [s, k + 1, (len of s) - k - 1])
+                            s is (s[:k]) + " " + (s[k + 1:])
                             filled is 1
                         elif filled == 0:
-                            s is (substr of [s, 0, k]) + (substr of [s, k + 1, (len of s) - k - 1])
+                            s is (s[:k]) + (s[k + 1:])
             j is j - 1
     return _fc_fill_thousands of [sec, s, k, j, filled]
 
@@ -4855,7 +4855,7 @@ define _fc_number(sec, value, nix) as:
         local lz is 0
         loop while lz < (len of ints) and (char_at of [ints, lz]) == "0":
             lz is lz + 1
-        ints is substr of [ints, lz, (len of ints) - lz]
+        ints is ints[lz:]
         s is ints + fracs
         decpos is len of ints
         integer is _fc_all_zero of fracs
@@ -4864,7 +4864,7 @@ define _fc_number(sec, value, nix) as:
         local lz is 0
         loop while lz < (len of ints) and (char_at of [ints, lz]) == "0":
             lz is lz + 1
-        s is substr of [ints, lz, (len of ints) - lz]
+        s is ints[lz:]
     if sign == 1 and (_fc_all_zero of s) == 1:
         sign is 0
     s is _fc_decimal_fill of [sec, s, decpos, (len of sec.toks) - 1, integer]
@@ -4890,7 +4890,7 @@ define _fc_e_string(a, decimals) as:
         d is d + "0"
     local m is char_at of [d, 0]
     if places > 0:
-        m is m + "." + (substr of [d, 1, places])
+        m is m + "." + (d[1:places + 1])
     if (_is_neg_zero of a) == 1:
         m is "-" + m
     return {"m": m, "x": ex}
@@ -5426,7 +5426,7 @@ define _replace_lit(text, old, new, cs) as:
     local lo is len of old
     local lt is len of text
     loop while i < lt:
-        if (i + lo) <= lt and (substr of [hay, i, lo]) == ndl:
+        if (i + lo) <= lt and (hay[i:i + lo]) == ndl:
             out is out + new
             i is i + lo
         else:
@@ -5935,7 +5935,7 @@ define _sfind(hay, needle, start) as:
     local nl is len of needle
     local i is start
     loop while i <= hl - nl:
-        if (substr of [hay, i, nl]) == needle:
+        if (hay[i:i + nl]) == needle:
             return i
         i is i + 1
     return 0 - 1
@@ -5949,19 +5949,19 @@ define _xml_unesc(s) as:
         local ch is char_at of [s, i]
         if ch == "&":
             local rem is n - i
-            if rem >= 5 and (substr of [s, i, 5]) == "&amp;":
+            if rem >= 5 and (s[i:i + 5]) == "&amp;":
                 out is out + "&"
                 i is i + 5
-            elif rem >= 4 and (substr of [s, i, 4]) == "&lt;":
+            elif rem >= 4 and (s[i:i + 4]) == "&lt;":
                 out is out + "<"
                 i is i + 4
-            elif rem >= 4 and (substr of [s, i, 4]) == "&gt;":
+            elif rem >= 4 and (s[i:i + 4]) == "&gt;":
                 out is out + ">"
                 i is i + 4
-            elif rem >= 6 and (substr of [s, i, 6]) == "&quot;":
+            elif rem >= 6 and (s[i:i + 6]) == "&quot;":
                 out is out + "\""
                 i is i + 6
-            elif rem >= 6 and (substr of [s, i, 6]) == "&apos;":
+            elif rem >= 6 and (s[i:i + 6]) == "&apos;":
                 out is out + "'"
                 i is i + 6
             else:
@@ -6050,7 +6050,7 @@ define _sst_parse(xml, path) as:
                 else:
                     local tend is _sfind of [xml, "</t>", tgt]
                     assert of [tend >= 0 and tend <= siend, "from_xlsx: " + path + ": unterminated <t> element"]
-                    s is s + (_xml_unesc of (substr of [xml, tgt + 1, tend - tgt - 1]))
+                    s is s + (_xml_unesc of (xml[tgt + 1:tend]))
                     tp is _sfind of [xml, "<t", tend]
             append of [out, s]
             p is _sfind of [xml, "<si", siend]
@@ -6065,7 +6065,7 @@ define _attr(tag, name, path) as:
     local start is i + (len of key)
     local endq is _sfind of [tag, "\"", start]
     assert of [endq >= 0, "from_xlsx: " + path + ": unterminated " + name + " attribute"]
-    return substr of [tag, start, endq - start]
+    return tag[start:endq]
 
 # unescaped text of the first <tag ...>..</tag> inside `inner`, or null if none
 define _tag_text(inner, tag, path) as:
@@ -6078,7 +6078,7 @@ define _tag_text(inner, tag, path) as:
         return ""
     local endt is _sfind of [inner, "</" + tag + ">", gt]
     assert of [endt >= 0, "from_xlsx: " + path + ": unterminated <" + tag + "> element"]
-    return _xml_unesc of (substr of [inner, gt + 1, endt - gt - 1])
+    return _xml_unesc of (inner[gt + 1:endt])
 
 # the raw cell content (as set_cell would receive it) for one <c> body, given
 # its type attribute `ct` and the shared-string table `sst`. null = skip.
@@ -6102,7 +6102,7 @@ define _cell_raw(inner, ct, sst, path) as:
             return ""
         local isend is _sfind of [inner, "</is>", isgt]
         assert of [isend >= 0, "from_xlsx: " + path + ": unterminated <is> element"]
-        local isinner is substr of [inner, isgt + 1, isend - isgt - 1]
+        local isinner is inner[isgt + 1:isend]
         local t is _tag_text of [isinner, "t", path]
         if t == null:
             return ""
@@ -6129,7 +6129,7 @@ define _ws_cells(xml, sst, path) as:
     loop while p >= 0:
         local gt is _sfind of [xml, ">", p]
         assert of [gt >= 0, "from_xlsx: " + path + ": unterminated <c> opening tag"]
-        local tag is substr of [xml, p, gt - p + 1]
+        local tag is xml[p:gt + 1]
         local addr is _attr of [tag, "r", path]
         local ct is _attr of [tag, "t", path]
         if (char_at of [xml, gt - 1]) == "/":
@@ -6137,7 +6137,7 @@ define _ws_cells(xml, sst, path) as:
         else:
             local cend is _sfind of [xml, "</c>", gt]
             assert of [cend >= 0, "from_xlsx: " + path + ": unterminated <c> element"]
-            local inner is substr of [xml, gt + 1, cend - gt - 1]
+            local inner is xml[gt + 1:cend]
             local raw is _cell_raw of [inner, ct, sst, path]
             if addr != "" and raw != null:
                 append of [out, {"addr": addr, "raw": raw}]
@@ -6352,13 +6352,13 @@ define run() as:
                     if (len of undo_stack) > 0:
                         append of [redo_stack, _copy_cells of s.cells]
                         s.cells is undo_stack[(len of undo_stack) - 1]
-                        undo_stack is list_slice of [undo_stack, 0, (len of undo_stack) - 1]
+                        undo_stack is undo_stack[:-1]
                         recalc of s
                 elif ctrl and key == "y":
                     if (len of redo_stack) > 0:
                         append of [undo_stack, _copy_cells of s.cells]
                         s.cells is redo_stack[(len of redo_stack) - 1]
-                        redo_stack is list_slice of [redo_stack, 0, (len of redo_stack) - 1]
+                        redo_stack is redo_stack[:-1]
                         recalc of s
                 elif key == "delete":
                     append of [undo_stack, _copy_cells of s.cells]
@@ -6390,7 +6390,7 @@ define run() as:
                     cur_r is sel_r
                 elif key == "backspace":
                     if editing == 1 and (len of buf) > 0:
-                        buf is substr of [buf, 0, (len of buf) - 1]
+                        buf is buf[:(len of buf) - 1]
                 elif key == "left" or key == "right" or key == "up" or key == "down":
                     if editing == 1:
                         append of [undo_stack, _copy_cells of s.cells]
