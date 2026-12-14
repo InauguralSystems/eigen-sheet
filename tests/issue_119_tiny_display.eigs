@@ -19,12 +19,12 @@ define _fmt_small(n) as:
     else:
         out is char_at of [dg.d, 0]
         if (len of dg.d) > 1:
-            out is out + "." + (substr of [dg.d, 1, (len of dg.d) - 1])
+            out is out + "." + (dg.d[1:])
     if (index_of of [out, "."]) >= 0:
         loop while (ends_with of [out, "0"]):
-            out is substr of [out, 0, (len of out) - 1]
+            out is out[:(len of out) - 1]
         if (ends_with of [out, "."]):
-            out is substr of [out, 0, (len of out) - 1]
+            out is out[:(len of out) - 1]
     if not fixed:
         local ex is str of (abs of dg.e)
         if (len of ex) < 2:
