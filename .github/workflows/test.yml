@@ -214,10 +214,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb x11-apps xdotool python3-pil libsdl2-2.0-0 libsdl2-ttf-2.0-0
-      - name: Build EigenScript (gfx) from source
+      - name: Build EigenScript (hosted release) from source
         run: |
           git clone --depth 1 --branch phase2-consumers-4 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
-          make -C "$RUNNER_TEMP/eigs" -s gfx
+          make -C "$RUNNER_TEMP/eigs" -s build
           echo "EIGENSCRIPT=$RUNNER_TEMP/eigs/src/eigenscript" >> "$GITHUB_ENV"
       - name: Render-vs-model UI oracle
         run: xvfb-run -a -s "-screen 0 1400x768x24" python3 tests/ui_oracle.py
