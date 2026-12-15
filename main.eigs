@@ -1,6 +1,6 @@
 # Standalone launcher for eigen-sheet.
 #
-#   make gfx -C <EigenScript>      # once, for a gfx-capable build
+#   make -C <EigenScript>      # once, for a gfx-capable build
 #   eigenscript main.eigs          # opens the grid view (demo sheet)
 #
 # The recalc engine lives in sheet.eigs as a pure, importable core; this
