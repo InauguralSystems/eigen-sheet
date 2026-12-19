@@ -9,7 +9,8 @@ The population follows the pinned reducers/readers/query paths documented in
  once per cell and is diagnostic. Both ordinary and test-only tiny display
  arms protect recorded/live main matches, require every recorded fix, and
  reject unlisted recording-relative fixes. --baseline re-measures both main
- display columns from the fixture's pinned source. No production display edit.
+ display columns from the fixture's pinned source using BASELINE_EIGENSCRIPT.
+ No production display edit.
 """
 import argparse
 from collections import Counter
@@ -204,8 +205,8 @@ def main():
     if args.baseline:
         baseline = args.baseline.read_text()
         assert hashlib.sha256(baseline.encode()).hexdigest() == frozen['main_source_sha256']
-        assert sheet_text(cells, cases, baseline) == frozen['main'], 'main measurement changed'
-        assert sheet_text(cells, cases, tiny_source(baseline)) == frozen['main_tiny'], 'tiny main measurement changed'
+        assert sheet_text(cells, cases, baseline, historical=True) == frozen['main'], 'main measurement changed'
+        assert sheet_text(cells, cases, tiny_source(baseline), historical=True) == frozen['main_tiny'], 'tiny main measurement changed'
     source = args.source.read_text()
     got = sheet_text(cells, cases, source)
     tiny = sheet_text(cells, cases, tiny_source(source))

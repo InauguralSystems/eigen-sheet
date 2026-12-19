@@ -7,6 +7,7 @@ enumerates source paths, not arbitrary numeric inputs. The display arms keep
 the recorded main results, main-match/fix eligibility, and fixed-row list,
 and also protect every row where main matches LIVE Calc's display. CI uses
 --baseline to re-measure the recorded main column from its pinned source.
+BASELINE_EIGENSCRIPT selects the legacy runtime for that rerun only.
 Unlisted-fix accounting remains relative to the recording. Their Calc target is the recorded
 display where live Calc agrees, otherwise that row's live display; the tiny
 PMT arm follows the same rule. The raw arm always compares HEAD with LIVE Calc
@@ -410,7 +411,7 @@ def main():
     if args.baseline:
         baseline = args.baseline.read_text()
         assert hashlib.sha256(baseline.encode()).hexdigest() == frozen['main_source_sha256']
-        assert sheet_text(cells, cases, baseline) == frozen['main'], 'main measurement changed'
+        assert sheet_text(cells, cases, baseline, historical=True) == frozen['main'], 'main measurement changed'
     source = args.source.read_text()
     got = sheet_text(cells, cases, source)
     stored = sheet_values(cells, cases, source)

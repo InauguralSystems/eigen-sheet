@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build EigenScript from source
         run: |
-          git clone --depth 1 --branch phase2-consumers-4 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
+          git clone --depth 1 --branch v0.49.0 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
           make -C "$RUNNER_TEMP/eigs" -s
           echo "EIGENSCRIPT=$RUNNER_TEMP/eigs/src/eigenscript" >> "$GITHUB_ENV"
       - name: Release metadata agrees
@@ -100,11 +100,20 @@ jobs:
         run: python3 tools/check_calc_version.py
       - name: Build EigenScript from source (with zlib for xlsx import inflate)
         run: |
-          git clone --depth 1 --branch phase2-consumers-4 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
+          git clone --depth 1 --branch v0.49.0 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
           make -C "$RUNNER_TEMP/eigs" -s zlib
           # Use the variant artifact directly, rather than the mutable convenience
           # alias, so the oracle cannot accidentally run a non-zlib profile.
           echo "EIGENSCRIPT=$RUNNER_TEMP/eigs/build/zlib/eigenscript" >> "$GITHUB_ENV"
+      - name: Build the historical runtime for both issue 119 baselines
+        run: |
+          # Both pinned sheet.eigs revisions use substr, removed in v0.49.0.
+          # Build phase2-consumers-4 separately so EIGENSCRIPT stays on the release.
+          baseline_ref=dded338c3598d72dda352040e0a6b3faaf055b65
+          git -C "$RUNNER_TEMP/eigs" fetch --no-tags --depth=1 origin "$baseline_ref"
+          git -C "$RUNNER_TEMP/eigs" worktree add --detach "$RUNNER_TEMP/eigs-baseline" "$baseline_ref"
+          make -C "$RUNNER_TEMP/eigs-baseline" -s zlib
+          echo "BASELINE_EIGENSCRIPT=$RUNNER_TEMP/eigs-baseline/build/zlib/eigenscript" >> "$GITHUB_ENV"
       - name: Issue 119 financial source paths vs Calc and re-measured baseline
         run: |
           # checkout@v4 is shallow: fetch the fixture's pinned base revision,
@@ -184,7 +193,7 @@ jobs:
           sudo apt-get install -y qpdf poppler-utils
       - name: Build freestanding EigenScript runtime
         run: |
-          git clone --depth 1 --branch phase2-consumers-4 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
+          git clone --depth 1 --branch v0.49.0 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
           make -C "$RUNNER_TEMP/eigs" -s
           echo "EIGENSCRIPT=$RUNNER_TEMP/eigs/src/eigenscript" >> "$GITHUB_ENV"
       - name: Issue 100 freestanding shared PDF library
@@ -216,7 +225,7 @@ jobs:
           sudo apt-get install -y xvfb x11-apps xdotool python3-pil libsdl2-2.0-0 libsdl2-ttf-2.0-0
       - name: Build EigenScript (hosted release) from source
         run: |
-          git clone --depth 1 --branch phase2-consumers-4 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
+          git clone --depth 1 --branch v0.49.0 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
           make -C "$RUNNER_TEMP/eigs" -s build
           echo "EIGENSCRIPT=$RUNNER_TEMP/eigs/src/eigenscript" >> "$GITHUB_ENV"
       - name: Render-vs-model UI oracle
