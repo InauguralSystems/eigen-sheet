@@ -2,7 +2,8 @@
 """#118: binary +/- and SUM against live Calc DISPLAYED text.
 
 The pinned main outputs are measurements from 96dd3d3, independent of git
-history. Every committed fixed row must stay fixed. No row matching Calc on
+history. For optional --baseline reruns, set BASELINE_EIGENSCRIPT to a
+substr-capable runtime (phase2-consumers-3). Every committed fixed row must stay fixed. No row matching Calc on
 main may differ on the candidate. Every remaining
 mismatch is printed and recorded, with its owning issue/reason.
 Formula inputs enter both readers as strings. Numeric fixtures without '='
@@ -142,7 +143,8 @@ def calc_text(cells, cases):
         return version, [rows[int(case["cell"][1:]) - 1][ord(case["cell"][0]) - ord("A")] for case in cases]
 
 
-def sheet_text(cells, cases, source):
+def sheet_text(cells, cases, source, *, historical=False):
+    runtime = os.environ.get("BASELINE_EIGENSCRIPT", EIGS) if historical else EIGS
     with tempfile.TemporaryDirectory(prefix="sheet-cancel-eigs-") as tmp:
         base = Path(tmp)
         module = base / "eigs_modules/sheet"
@@ -158,7 +160,7 @@ def sheet_text(cells, cases, source):
             lines.append("print of (sheet.display of [s, %s])" % json.dumps(case["cell"]))
         app = base / "app.eigs"
         app.write_text("\n".join(lines) + "\n")
-        r = subprocess.run([EIGS, str(app)], cwd=tmp, capture_output=True,
+        r = subprocess.run([runtime, str(app)], cwd=tmp, capture_output=True,
                            text=True, timeout=180)
         assert r.returncode == 0, r.stdout + r.stderr
         result = r.stdout.splitlines()
@@ -321,7 +323,7 @@ def main():
         main_values = frozen["batches"][name]
         assert len(main_values) == len(cases) == len(want)
         if args.baseline:
-            assert sheet_text(cells, cases, baseline) == main_values, "main baseline measurement changed"
+            assert sheet_text(cells, cases, baseline, historical=True) == main_values, "main baseline measurement changed"
         got = sheet_text(cells, cases, candidate)
         records.extend(dict(case, population=name, calc=c, main=m, candidate=h)
                        for case, c, m, h in zip(cases, want, main_values, got))
