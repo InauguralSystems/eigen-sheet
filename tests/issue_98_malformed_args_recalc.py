@@ -11,8 +11,7 @@ each filed with its own Done-when:
   * #96  a missing operand under an error-capturing function becomes a
          value (=ISERROR(*) is TRUE), so the (*) shapes here only assert
          "no abort";
-  * #97  XLOOKUP with a return array of another size or shape returns a
-         value.
+  * #97  tests/issue_97_xlookup_shape.py checks XLOOKUP array dimensions.
 
 The function population is DERIVED from the formula dispatcher (every
 `fname == "X"` in sheet.eigs), not hand-listed, and pinned by a floor so it

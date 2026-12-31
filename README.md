@@ -197,6 +197,13 @@ detection, and a sparse cell store so the full Calc addressing extent
 could not be parsed) propagate through cell
 references and ranges — a formula reading an errored cell yields that error,
 not a silent `0` — and `IFERROR` / `IFNA` / `NA()` catch or raise them.
+**XLOOKUP** returns one cell. Use two single columns of equal height or
+two single rows of equal width. A scalar counts as one cell. Mismatched
+dimensions and two-dimensional ranges give `#VALUE!`, even with a
+fallback for missing keys. For example, `=XLOOKUP(2,A1:A3,B1:C3)` gives
+`#VALUE!` because the sheet cannot spill a result across two columns.
+Use `B1:B3` for the first result column or `C1:C3` for the second.
+
 **Text:** string literals
 (`"..."`, `""` escapes a quote), the `&` concatenation operator (looser than
 arithmetic, tighter than comparison, coercing numbers to text so `=5&"x"` is
