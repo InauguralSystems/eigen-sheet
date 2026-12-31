@@ -43,6 +43,8 @@ jobs:
         run: python3 tests/issue_70_blank_lookups.py
       - name: Issue 90 blank exact-lookup regression
         run: python3 tests/issue_90_exact_blank_lookups.py
+      - name: Issue 97 XLOOKUP array shapes
+        run: python3 tests/issue_97_xlookup_shape.py
       - name: Issue 103 signed zeros from MIN, MAX and MOD
         run: python3 tests/issue_103_negative_zero.py
       - name: Issue 103 a formatted 1E309 shows #NUM! instead of hanging
