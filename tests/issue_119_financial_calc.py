@@ -41,6 +41,9 @@ from issue_118_arith_cancellation import ROOT, sheet_text
 
 BASE = '977766e2bc443b4f367759b3d0bb94cb69ef8782'
 DATA = ROOT / 'tests/issue_119_financial_calc.json'
+# Pin the reviewed cells separately from the recording. Dropping a cell
+# and regressing its display together used to pass both comparisons (#127).
+FIXED_CELLS_SHA256 = '3a54ba669588a7c937ec7da19fe074193a224c1f3222d2ca7e68c723d1b07fb5'
 VENDOR = ROOT / 'tests/vendor/libreoffice-d1b4743f/interpr2-financial.cxx'
 
 # The sheet exposes worksheet categories, not all of Calc's internal codes.
@@ -403,6 +406,11 @@ def main():
     display_drift_checks()
     cells, cases = population()
     frozen = json.loads(DATA.read_text())
+    required = frozen.get('fixed_cells')
+    if not isinstance(required, list) or not all(isinstance(cell, str) for cell in required):
+        raise SystemExit('fixed_cells must be a list of cell addresses')
+    if hashlib.sha256(json.dumps(sorted(required)).encode()).hexdigest() != FIXED_CELLS_SHA256:
+        raise SystemExit('fixed_cells changed since review. Check the protected financial formulas.')
     assert frozen['main_commit'] == BASE
     assert frozen['inputs_sha256'] == inputs_hash(cells, cases), 'population changed since measurement'
     assert frozen['vendor_sha256'] == hashlib.sha256(VENDOR.read_bytes()).hexdigest()
@@ -422,7 +430,6 @@ def main():
     assert len(rows) == len(cases) == len(frozen['main']) == len(calc) == len(got) > 0
     assert len(stored) == len(calc_values) == len(rows)
     raw_bad = [r for r in rows if not raw_equal(r['calc_raw'], r['candidate_raw'])]
-    required = frozen['fixed_cells']
     regressions, fixed, lost, unlisted = display_checks(rows, required)
     assert len(set(required)) == len(required) > 0
     assert set(required) <= {r['cell'] for r in rows}
