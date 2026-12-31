@@ -23,6 +23,8 @@ jobs:
         run: python3 tests/release_tools_test.py
       - name: CI wiring (every tests/*.py|*.sh runs in a workflow or is allowlisted)
         run: python3 tools/check_ci_wiring.py --self-test
+      - name: Duplicate keys in the numeric Calc oracle
+        run: python3 tests/issue_85_calc_keys.py
       - name: Arithmetic inventory live mutation witnesses
         run: python3 tools/accumulation_inventory.py --selftest
       - name: Every arithmetic site and formula alias has a reviewed classification
@@ -130,11 +132,8 @@ jobs:
           python3 tests/issue_119_stats_calc.py --baseline "$RUNNER_TEMP/issue119-stats-main.eigs"
       - name: Differential oracle vs LibreOffice Calc (numeric)
         run: |
-          python3 tests/diff_vs_calc.py; rc=$?
-          # exit 2 = skipped (no working Calc). In CI Calc is installed, so a
-          # skip means the check silently didn't run — fail loudly instead.
-          if [ $rc -eq 2 ]; then echo "external oracle skipped in CI — that's a gap"; exit 1; fi
-          exit $rc
+          # Missing Calc and duplicate case keys both exit 2 and fail CI.
+          python3 tests/diff_vs_calc.py
 
       - name: Issue 72 documented standalone runtime regression
         run: python3 tests/issue_72_readme_standalone.py
