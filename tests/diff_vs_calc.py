@@ -13,11 +13,51 @@ Error semantics (#CYCLE, div-by-zero) and cursor/selection behavior differ
 across engines, so they are NOT checked here — they live in the model oracle.
 This oracle owns the numeric consensus only.
 
+Duplicate case keys are a setup error (exit 2 with both source lines).
 Skips (exit 2) when openpyxl or a working LibreOffice *Calc* is unavailable —
 e.g. a box with libreoffice-core but not libreoffice-calc. CI installs both
 and treats a skip as failure, so the check is never silently dropped there.
 """
+import ast
 import csv, glob, os, re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+
+def check_case_keys():
+    """Check the source before Python collapses repeated dictionary keys."""
+    tree = ast.parse(Path(__file__).read_text(encoding="utf-8"), filename=__file__)
+    seen = {}
+    for stmt in tree.body:
+        if isinstance(stmt, ast.Assign):
+            target = stmt.targets[0]
+        elif isinstance(stmt, ast.AnnAssign):
+            target = stmt.target
+        else:
+            continue
+        if not isinstance(target, ast.Name):
+            continue
+        name, table = target.id, stmt.value
+        if isinstance(table, ast.Dict):
+            keys = table.keys
+        elif isinstance(table, ast.List) and all(
+                isinstance(row, ast.Tuple) and len(row.elts) == 2 for row in table.elts):
+            keys = [row.elts[0] for row in table.elts]
+        else:
+            continue
+        # All *_CELLS additions populate one grid. Tolerances and formula
+        # overrides intentionally reuse grid addresses in separate tables.
+        group = "CELLS" if name.endswith("_CELLS") else name
+        for node in keys:
+            key = ast.literal_eval(node)
+            if (group, key) in seen:
+                first = seen[group, key]
+                print(f"{name}: duplicate key {key!r} on lines {first} and {node.lineno}",
+                      file=sys.stderr)
+                sys.exit(2)
+            seen[group, key] = node.lineno
+
+
+check_case_keys()
 
 EIGS = os.environ.get("EIGENSCRIPT", "eigenscript")
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -284,15 +324,9 @@ EXPONENT_CELLS = {
     "ZZ1": "1E5", "ZZ2": "2.5E-3", "ZZ3": "-1E5", "ZZ4": "1e+20",
     "ZY1": "=ZZ1*2", "ZY2": "=ZZ2*2", "ZY3": "=ZZ3*2", "ZY4": "=SUM(ZZ4,5)",
 }
-assert not (set(CELLS) & set(EXPONENT_CELLS)), "duplicate CELLS key"
 CELLS.update(EXPONENT_CELLS)
 
-# Per-cell comparison tolerance (default 1e-9). The iterative financial
-# functions (RATE/IRR) converge to their own epsilon in each engine, so pin a
-# looser — but still tight — bound rather than demanding bit-equality.
-
-# Issue #90 uses fresh columns and a tuple list so duplicate addresses are
-# detectable before insertion into the keyed test grid.
+# Issue #90: exact lookups across blank cells.
 ISSUE_90_CELLS = [
     ("CZ4", "0"), ("DA1", "11"), ("DA2", "22"), ("DA3", "33"), ("DA4", "44"),
     ("DE1", "0"), ("DB2", "11"), ("DC2", "22"), ("DD2", "33"), ("DE2", "44"),
@@ -305,11 +339,11 @@ ISSUE_90_CELLS = [
     ("DG3", "=HLOOKUP(0,DB1:DE2,2,0)"),
     ("DG4", "=XLOOKUP(0,CZ1:CZ4,DA1:DA4)"),
 ]
-_issue_90_keys = [key for key, _ in ISSUE_90_CELLS]
-assert len(_issue_90_keys) == len(set(_issue_90_keys)), "duplicate issue #90 cell key"
-assert not set(_issue_90_keys).intersection(CELLS), "issue #90 cell key already used"
 CELLS.update(ISSUE_90_CELLS)
 
+# Per-cell comparison tolerance (default 1e-9). The iterative financial
+# functions (RATE/IRR) converge to their own epsilon in each engine, so pin a
+# looser — but still tight — bound rather than demanding bit-equality.
 TOL = {
     "AY1": 1e-6,
     "AY2": 1e-6,

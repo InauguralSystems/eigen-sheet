@@ -1,0 +1,1 @@
+- The numeric Calc comparison now reports duplicate case keys and both source lines before a later entry can hide a test (#85).
